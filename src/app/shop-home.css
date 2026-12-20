@@ -30,11 +30,12 @@ body:has(.shopHome)>header{background:#0b182c}
 .shopHome .proof .wrap{padding-block:42px}
 .shopHome .proof .actions{gap:16px 28px}
  .shopHome .pale{background:#eaf1f4}
- .shopHome .grid{display:grid;grid-template-columns:1fr 1fr;gap:42px 7%;margin-top:48px}
- .shopHome .grid div{border-top:1px solid #a3b0bf;padding-top:25px}
- .shopHome .grid h3 a{text-decoration:none}
- .shopHome .grid h3 a:after{content:" →";color:#aa410f}
- .shopHome .grid p{margin-bottom:0}
+ .shopHome .shopChannels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:42px 4%;margin-top:48px}
+ .shopHome .shopChannels svg{display:block;color:#a44012;margin-bottom:14px}
+ .shopHome .shopChannels div{border-top:1px solid #a3b0bf;padding-top:25px}
+ .shopHome .shopChannels h3 a{text-decoration:none}
+ .shopHome .shopChannels h3 a:after{content:" →";color:#aa410f}
+ .shopHome .shopChannels p{margin-bottom:0}
  .shopHome details{border-top:1px solid #bdc7d0;padding:19px 0}
  .shopHome summary{cursor:pointer;font-weight:700}
  .shopHome .deep{background:#122743;color:white}
@@ -42,6 +43,7 @@ body:has(.shopHome)>header{background:#0b182c}
  .shopHome .deep a:not(.primary):hover{color:#ff955d}
  .shopHome .wrap.faqs{max-width:860px}
  @media(max-width:900px){
+ .shopHome .shopChannels{grid-template-columns:repeat(2,minmax(0,1fr))}
  .shopHome .wrap{padding:52px 0}
  .shopHome .split{grid-template-columns:1fr;gap:32px}
  .shopHome figure{max-width:560px}
@@ -51,7 +53,7 @@ body:has(.shopHome)>header{background:#0b182c}
  }
  @media(max-width:620px){
  .shopHome{font-size:16px}
- .shopHome .grid{grid-template-columns:1fr;gap:30px}
+ .shopHome .shopChannels{grid-template-columns:1fr;gap:30px}
  .shopHome .actions{gap:16px}
  .shopHome h1{font-size:clamp(36px,10vw,48px)}
  .shopHome .paper{padding:18px}

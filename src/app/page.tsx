@@ -1,3 +1,4 @@
+import { IconTarget, IconMap, IconSearch, IconSparkle, IconLayout, IconList } from "@/components/Icons";
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
@@ -62,11 +63,13 @@ const faqSchema = {
 
 
 const channels = [
- ["Google Ads","google-ads","Reach drivers searching for the work you want. We separate chip repairs from replacements so you can see what each type of inquiry costs."],
- ["Local SEO","local-seo","See where you appear on Google Maps across your service area. We work on your Business Profile and the pages drivers find in each town."],
- ["Auto glass websites","web-design","Give drivers a short path from a broken window to a quote. They can share the vehicle, insurance details and a damage photo from their phone."],
- ["Directory placement","directory","Show drivers your services and reviews on Windshield Repair HQ. Local SEO clients also get a labeled Partner listing."],
-];
+  ["Google Ads", "google-ads", IconTarget, "Put your shop in front of drivers searching for a windshield replacement, chip repair or another service you want more of."],
+  ["Google Maps", "local-seo", IconMap, "Help nearby drivers find your shop when they search for “auto glass near me.” We keep your Google Business Profile up to date with your hours, services and service area."],
+  ["Google Search", "local-seo", IconSearch, "We build pages for the jobs you do and the towns you serve so drivers can find you in Google’s unpaid search results."],
+  ["AI Search", "local-seo", IconSparkle, "We make your shop’s services and coverage clear across the web so tools like ChatGPT and Gemini can find accurate answers about your business."],
+  ["Websites", "web-design", IconLayout, "Make it easy for drivers to call or request a quote from their phone. They can send vehicle details and a photo of the damage."],
+  ["Online Directories", "directory", IconList, "Show up where drivers compare local shops, including Windshield Repair HQ. Give them your services, reviews and a way to request a quote."],
+] as const;
 
 const jobs = [
   ["Windshield replacements with ADAS", "windshield-adas"],
@@ -103,8 +106,16 @@ export default function Home() {
  <div className="paper"><small>Start your free audit</small>
  {jobs.map(([label,key])=><Link key={key} href={"/audit?job="+key}>{label}</Link>)}</div>
  </section>
- <section className="pale"><div className="wrap"><small>Our services</small><h2>How drivers find your shop</h2>
- <div className="grid">{channels.map(([name,slug,copy])=><div key={slug}><h3><Link href={"/services/"+slug}>{name}</Link></h3><p>{copy}</p></div>)}</div>
+ <section className="pale"><div className="wrap"><small>Our services</small><h2>Be everywhere drivers look for auto glass.</h2>
+ <div className="shopChannels">
+   {channels.map(([name, slug, Icon, copy]) => (
+     <div key={name}>
+       <Icon width={32} height={32} aria-hidden="true" />
+       <h3><Link href={"/services/" + slug}>{name}</Link></h3>
+       <p>{copy}</p>
+     </div>
+   ))}
+ </div>
  </div></section>
  <section className="wrap split">
  <div><small>Windshield Repair HQ</small><h2>Look up your shop like a driver would.</h2>
