@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  auditGuard, eventContext, firstTouch, formFields, makeEvent, tapKind,
+  auditGuard, eventContext, firstTouch, formFields, legacyAttribution, makeEvent, tapKind,
 } from "../src/lib/lead-attribution.ts";
 
 const url = path => new URL(path, "https://example.test");
@@ -88,4 +88,24 @@ test("native form fields cannot be overridden by query values", () => {
     landing: "/audit", page: "/audit", kind: "form", eventId: "test-id-123",
     job: "mobile-repair", city: "Denver", utm_term: "7", gclid: "a_12",
   });
+});
+
+test("disabled intake preserves the legacy attribution shape without new identifiers", () => {
+  assert.deepEqual(legacyAttribution(first), {
+    landing: "/rank", rank: "7", city: "Denver", utm_source: "wrhq",
+    utm_medium: "referral", utm_campaign: "rank-reveal", referrer: "https://ref.test",
+  });
+  const taggedJob = firstTouch(url("/audit?job=mobile-repair&utm_campaign=legacy&gclid=sample"), "", null);
+  assert.deepEqual(legacyAttribution(taggedJob), { utm_campaign: "legacy", landing: "/audit" });
+});
+
+test("disabled intake does not lock first touch on an untagged or new-fields-only arrival", () => {
+  for (const entry of ["/", "/audit?job=mobile-repair", "/?gclid=sample&utm_term=keyword"]) {
+    const legacy = legacyAttribution(firstTouch(url(entry), "", null));
+    assert.deepEqual(legacy, {});
+    const stored = Object.keys(legacy).length ? JSON.stringify(legacy) : null;
+    assert.deepEqual(legacyAttribution(firstTouch(url("/rank?rank=7&utm_source=wrhq"), "", stored)), {
+      rank: "7", utm_source: "wrhq", landing: "/rank",
+    });
+  }
 });

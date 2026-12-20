@@ -49,6 +49,19 @@ export function firstTouch(url: URL, referrer: string, saved: string | null) {
   return fields(k => url.searchParams.get(k), url.pathname, url.origin, referrer);
 }
 
+// While intake is disabled, keep the old webhook contract: only attributed
+// sessions are stored, and no new click IDs, job choice or event fields leave
+// the browser. Referrers remain reduced to an origin to avoid URL leakage.
+export function legacyAttribution(first: Attribution) {
+  const legacy: Partial<Attribution> = {};
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "rank", "city", "referrer"] as const) {
+    const value = first[key];
+    if (value) legacy[key] = value;
+  }
+  if (Object.keys(legacy).length) legacy.landing = first.landing;
+  return legacy;
+}
+
 export function eventContext(first: Attribution, url: URL) {
   // Read the current choice on each conversion, even after client navigation.
   const job = url.searchParams.get("job");

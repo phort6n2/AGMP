@@ -5,7 +5,7 @@ import Clarity from "@microsoft/clarity";
 import { site } from "@/lib/site";
 import {
   LEAD_INTAKE_READY, STORAGE_KEY, auditGuard, eventContext,
-  firstTouch, makeEvent, tapKind,
+  firstTouch, legacyAttribution, makeEvent, tapKind,
 } from "@/lib/lead-attribution";
 
 function capture() {
@@ -18,7 +18,12 @@ function capture() {
   }
   const first = firstTouch(url, document.referrer, saved);
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(first));
+    const stored = LEAD_INTAKE_READY ? first : legacyAttribution(first);
+    // Pre-A3, an untagged arrival did not lock first-touch storage. Preserve
+    // that behavior until intake is ready, and never store new IDs yet.
+    if (Object.keys(stored).length) {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    }
   } catch {
     // Storage is optional.
   }
@@ -45,7 +50,7 @@ export function AuditConversion() {
 
     const onSubmit = () => {
       const key = widget();
-      if (!accept(window.location.pathname + ":" + key, performance.now())) return;
+      if (LEAD_INTAKE_READY && !accept(window.location.pathname + ":" + key, performance.now())) return;
       try {
         Clarity.event("audit_submitted");
         if (key) Clarity.setTag("widget", key);
@@ -57,11 +62,10 @@ export function AuditConversion() {
         send(makeEvent("audit", first, current(), key));
       } else {
         // Keep new identifiers off the old webhook-only route during rollout.
-        const { utm_source, utm_medium, utm_campaign, rank, city, landing, referrer } = first;
         send({
           event: "audit_submitted", submittedAt: new Date().toISOString(),
           page: window.location.pathname, widgetKey: key,
-          utm_source, utm_medium, utm_campaign, rank, city, landing, referrer,
+          ...legacyAttribution(first),
         });
       }
     };
