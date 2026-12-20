@@ -54,5 +54,7 @@ pub "empty output: retry"            retry      success   "$tmp/empty.md" "$H"
 pub "output without verdict: retry"  retry      success   "$tmp/noverdict.md" "$H"
 pub "head moved: superseded"         superseded success   "$tmp/good.md"  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 pub "complete review of head: post"  post       success   "$tmp/good.md"  "$H"
+printf 'Verdict:\n' > "$tmp/incomplete.md"
+pub "bare verdict header: retry"     retry      success   "$tmp/incomplete.md" "$H"
 rm -rf "$tmp"
 [ "$fails" -eq 0 ] && echo "all decide.sh cases passed" || { echo "$fails failed"; exit 1; }
