@@ -64,9 +64,9 @@ const faqSchema = {
 
 const channels = [
   ["Google Ads", "google-ads", IconTarget, "Put your shop in front of drivers searching for a windshield replacement, chip repair or another service you want more of."],
-  ["Google Maps", "local-seo", IconMap, "Help nearby drivers find your shop when they search for “auto glass near me.” We keep your Google Business Profile up to date with your hours, services and service area."],
-  ["Google Search", "local-seo", IconSearch, "We build pages for the jobs you do and the towns you serve so drivers can find you in Google’s unpaid search results."],
-  ["AI Search", "local-seo", IconSparkle, "We make your shop’s services and coverage clear across the web so tools like ChatGPT and Gemini can find accurate answers about your business."],
+  ["Google Maps", "local-seo#google-maps", IconMap, "Help nearby drivers find your shop when they search for “auto glass near me.” We keep your Google Business Profile up to date with your hours, services and service area."],
+  ["Google Search", "local-seo#google-search", IconSearch, "We build pages for the jobs you do and the towns you serve so drivers can find you in Google’s unpaid search results."],
+  ["AI Search", "local-seo#ai-search", IconSparkle, "We make your shop’s services and coverage clear across the web so tools like ChatGPT and Google’s AI answers can find accurate information about your business."],
   ["Websites", "web-design", IconLayout, "Make it easy for drivers to call or request a quote from their phone. They can send vehicle details and a photo of the damage."],
   ["Online Directories", "directory", IconList, "Show up where drivers compare local shops, including Windshield Repair HQ. Give them your services, reviews and a way to request a quote."],
 ] as const;
@@ -107,6 +107,7 @@ export default function Home() {
  {jobs.map(([label,key])=><Link key={key} href={"/audit?job="+key}>{label}</Link>)}</div>
  </section>
  <section className="pale"><div className="wrap"><small>Our services</small><h2>Be everywhere drivers look for auto glass.</h2>
+ <p>Google Maps, Google Search and AI Search are all part of our local SEO service.</p>
  <div className="shopChannels">
    {channels.map(([name, slug, Icon, copy]) => (
      <div key={name}>
@@ -121,7 +122,7 @@ export default function Home() {
  <div><small>Windshield Repair HQ</small><h2>Look up your shop like a driver would.</h2>
  <p>We run Windshield Repair HQ. Search your city and check three things. Can a driver tell if you come to them, see the services you offer and request a quote?</p>
  <a href={directoryLink("/directory")} target="_blank" rel="noopener">Search your city ↗</a></div>
- <div className="paper"><small>Check your listing</small><h3 style={{marginTop:22}}>Give your shop an accurate profile.</h3><p>Find your shop or browse the directory by location. Check the services, contact details and coverage shown to drivers. Directory placement and Google Maps rankings are separate.</p>
+ <div className="paper"><small>Check your listing</small><h3 className="listingHeading">Give your shop an accurate profile.</h3><p>Find your shop or browse the directory by location. Check the services, contact details and coverage shown to drivers. Directory placement and Google Maps rankings are separate.</p>
  <a href={directoryLink("/directory/search")} target="_blank" rel="noopener">Find your shop</a><a href={directoryLink("/directory/claim")} target="_blank" rel="noopener">Claim your free listing</a></div>
  </section>
  <section className="deep"><div className="wrap split"><div><small>Track what matters</small><h2>What happened after the phone rang?</h2></div><div><p>See how our marketing clients track calls and quote requests together. When a job is booked, the portal helps connect the outcome back to the marketing that produced the inquiry.</p><Link href="/platform">See how lead tracking works →</Link></div></div></section>

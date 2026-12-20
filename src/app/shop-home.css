@@ -62,3 +62,5 @@ body:has(.shopHome)>header{background:#0b182c}
  .shopHome figcaption{font-size:12px;padding:7px 12px}
  .shopHome .primary{width:100%;text-align:center}
  }
+
+.shopHome .listingHeading{margin-top:22px}

@@ -9,7 +9,7 @@ import { Mockup, type MockupKind } from "./Mockups";
  * there must be true of what the platform actually does.
  */
 
-export type Feature = { title: string; what: string; why: string };
+export type Feature = { title: string; what: string; why: string; anchor?: string };
 export type Rhythm = {
   intro: string;
   daily: string[];
@@ -37,7 +37,7 @@ export function TopFeatures({
         </div>
         <div className="mt-12 grid gap-5 md:grid-cols-2">
           {features.map((f, i) => (
-            <div key={f.title} className="glass-card rounded-2xl p-6 sm:p-7">
+            <div key={f.title} id={f.anchor} className="glass-card scroll-mt-28 rounded-2xl p-6 sm:p-7">
               <div className="flex items-center gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-glass-500/15 font-display text-sm font-bold text-glass-300">
                   {i + 1}
@@ -133,7 +133,7 @@ export function IncludedGrid({
   items,
 }: {
   title: string;
-  items: { title: string; body: string }[];
+  items: { title: string; body: string; anchor?: string }[];
 }) {
   return (
     <section className="py-12">
@@ -146,7 +146,7 @@ export function IncludedGrid({
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((f) => (
-            <div key={f.title} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+            <div key={f.title} id={f.anchor} className="flex scroll-mt-28 gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
               <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal/15 text-signal">
                 <IconCheck className="h-3.5 w-3.5" />
               </span>

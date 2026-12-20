@@ -182,7 +182,7 @@ export default async function ServiceDetailPage({
         </Container>
       </section>
 
-      {s.aiVisibility && <AiVisibility copy={s.aiVisibility} />}
+      {s.aiVisibility && <AiVisibility copy={s.aiVisibility} anchor={slug === "local-seo" ? "ai-search" : undefined} />}
       {s.alwaysOn && <AlwaysOn copy={s.alwaysOn} />}
       {slug === "google-ads" && <AdsLandingPage />}
       {s.proof && <DirectoryProof copy={s.proof} />}
