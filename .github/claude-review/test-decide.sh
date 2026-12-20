@@ -56,5 +56,15 @@ pub "head moved: superseded"         superseded success   "$tmp/good.md"  bbbbbb
 pub "complete review of head: post"  post       success   "$tmp/good.md"  "$H"
 printf 'Verdict:\n' > "$tmp/incomplete.md"
 pub "bare verdict header: retry"     retry      success   "$tmp/incomplete.md" "$H"
+for line in '**Verdict: Ready**' '**Verdict:** Changes needed' 'Verdict: Blocked' 'verdict: ready' 'Verdict: Changes needed — details'; do
+  printf '%s\n' "$line" > "$tmp/verdict.md"
+  pub "$line: post" post success "$tmp/verdict.md" "$H"
+done
+for line in 'Verdict: Maybe' 'Verdict: Ready-ish' 'Verdict: Readyish' 'Verdict:Ready'; do
+  printf '%s\n' "$line" > "$tmp/verdict.md"
+  pub "$line: retry" retry success "$tmp/verdict.md" "$H"
+done
+printf '\nVerdict: Ready\n' > "$tmp/verdict.md"
+pub "blank first line: retry" retry success "$tmp/verdict.md" "$H"
 rm -rf "$tmp"
 [ "$fails" -eq 0 ] && echo "all decide.sh cases passed" || { echo "$fails failed"; exit 1; }

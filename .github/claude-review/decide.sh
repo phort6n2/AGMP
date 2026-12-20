@@ -23,7 +23,7 @@ set -euo pipefail
 if [ "$1" = publish ]; then
   result=$2 review=$3 head=$4 current=$5
   if [ "$current" != "$head" ]; then echo superseded
-  elif [ "$result" = success ] && [ -s "$review" ] && sed -n '1p' "$review" | grep -qiE '^\**verdict:\**[[:space:]]+\**(ready|changes needed|blocked)([[:space:][:punct:]]|$)'; then echo post
+  elif [ "$result" = success ] && [ -s "$review" ] && sed -n '1p' "$review" | grep -qiE '^\**verdict:\**[[:space:]]+\**(ready|changes needed|blocked)\**([[:space:],.:;!]|$)'; then echo post
   else echo retry; fi
   exit 0
 fi
