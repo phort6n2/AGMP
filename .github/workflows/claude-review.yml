@@ -80,6 +80,9 @@ jobs:
     permissions:
       contents: read
       issues: write
+      # Commenting on a PR's conversation needs pull-requests: write;
+      # issues: write alone answered 403 on the first real run (AGMP #3).
+      pull-requests: write
     outputs:
       id: ${{ steps.c.outputs.id }}
       won: ${{ steps.c.outputs.won }}
@@ -220,7 +223,7 @@ jobs:
     permissions:
       contents: read
       issues: write
-      pull-requests: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
         with:
