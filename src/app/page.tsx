@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
+import "./shop-home.css";
 
 export const metadata: Metadata = {
   title: { absolute: "Auto Glass Marketing Agency | More Booked Jobs | AGMP" },
@@ -67,72 +68,29 @@ const channels = [
  ["Directory placement","directory","Show drivers your services and reviews on Windshield Repair HQ. Local SEO clients also get a labeled Partner listing."],
 ];
 
+const jobs = [
+  ["Windshield replacements with ADAS", "windshield-adas"],
+  ["Insurance replacements", "insurance-replacement"],
+  ["Mobile repairs closer to home", "mobile-repair"],
+  ["Door and back glass", "door-back-glass"],
+  ["A better mix of jobs", "job-mix"],
+] as const;
+
+function directoryLink(path: string) {
+  const url = new URL(path, site.directory.url);
+  url.searchParams.set("utm_source", "agmp");
+  url.searchParams.set("utm_medium", "referral");
+  url.searchParams.set("utm_campaign", "shop-home");
+  return url.toString();
+}
+
 export default function Home() {
  return <div className="shopHome">
- <style>{`
- body:has(.shopHome)>header{background:#0b182c}
- .shopHome{background:#fcfaf5;color:#101f36;color-scheme:light;padding-top:64px;font:17px/1.65 var(--font-inter),sans-serif}
- .shopHome .wrap{width:min(1110px,89%);margin:auto;padding:84px 0}
- .shopHome .split{display:grid;grid-template-columns:1.18fr 1fr;gap:7%;align-items:center}
- .shopHome h1,.shopHome h2,.shopHome h3{font-family:var(--font-sora),sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.052em;text-wrap:balance}
- .shopHome h1{font-size:clamp(46px,5vw,70px);margin:22px 0}
- .shopHome h2{font-size:clamp(34px,3.6vw,48px);margin:16px 0 24px}
- .shopHome h3{font-size:25px}
- .shopHome p{max-width:56ch;margin:16px 0 24px;color:#415065}
- .shopHome small{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
- .shopHome small:before{content:"";background:#fa6928;width:31px;height:4px;transform:skew(-25deg)}
- .shopHome a{text-decoration:underline;text-underline-offset:5px;font-weight:650}
- .shopHome a:hover{color:#a44012}
- .shopHome .actions{display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:16px}
- .shopHome .primary{background:#ff783b;color:#0b182c;text-decoration:none;border-radius:7px;padding:16px 21px;font-weight:750;display:inline-block}
- .shopHome .primary:hover{background:#ff955d;color:#0b182c}
- .shopHome figure{position:relative}
- .shopHome figure img{width:100%;aspect-ratio:1.08;object-fit:cover;border-radius:6px 66px 6px 6px}
- .shopHome figcaption{position:absolute;bottom:20px;left:-17px;padding:11px 19px;background:white;border-left:5px solid #ff783b;font-size:14px;box-shadow:0 5px 24px #00112a18}
- .shopHome .strip{border-block:1px solid #cfd6de;background:white}
- .shopHome .strip .wrap{padding:24px 0;display:flex;justify-content:space-between;gap:15px;font-size:15px;font-weight:650}
- .shopHome .strip span:before{content:"✓";color:#14705e;margin-right:9px}
- .shopHome .paper{background:white;border:1px solid #d6d9df;box-shadow:0 12px 35px #26395409;padding:30px;border-radius:6px}
- .shopHome .paper a{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;text-decoration:none;min-height:65px;border-bottom:1px solid #d6d9df}
- .shopHome .paper a:last-child{border:0}
- .shopHome .paper a:after{content:"↗";color:#b04417}
- .shopHome .pale{background:#eaf1f4}
- .shopHome .grid{display:grid;grid-template-columns:1fr 1fr;gap:42px 7%;margin-top:48px}
- .shopHome .grid div{border-top:1px solid #a3b0bf;padding-top:25px}
- .shopHome .grid h3 a{text-decoration:none}
- .shopHome .grid h3 a:after{content:" →";color:#aa410f}
- .shopHome .grid p{margin-bottom:0}
- .shopHome details{border-top:1px solid #bdc7d0;padding:19px 0}
- .shopHome summary{cursor:pointer;font-weight:700}
- .shopHome .deep{background:#122743;color:white}
- .shopHome .deep p{color:#d4dfed}
- .shopHome .deep a:not(.primary):hover{color:#ff955d}
- .shopHome .wrap.faqs{max-width:860px}
- @media(max-width:900px){
- .shopHome .wrap{padding:52px 0}
- .shopHome .split{grid-template-columns:1fr;gap:32px}
- .shopHome figure{max-width:560px}
- .shopHome figure img{aspect-ratio:1.5;object-position:50% 30%}
- .shopHome figcaption{left:0;bottom:8px}
- .shopHome .strip .wrap{flex-wrap:wrap}
- }
- @media(max-width:620px){
- .shopHome{font-size:16px}
- .shopHome .grid{grid-template-columns:1fr;gap:30px}
- .shopHome .actions{gap:16px}
- .shopHome h1{font-size:clamp(36px,10vw,48px)}
- .shopHome .paper{padding:18px}
- .shopHome .wrap{padding:40px 0}
- .shopHome .strip .wrap{display:grid;gap:8px}
- .shopHome figcaption{font-size:12px;padding:7px 12px}
- .shopHome .primary{width:100%;text-align:center}
- }
- `}</style>
  <section className="wrap split">
   <div><small>For independent shops</small>
   <h1>Auto glass marketing built around the jobs you want.</h1>
   <p>Want more windshield replacements with calibration? More mobile jobs close to home? We manage Google Ads, local SEO and websites for auto glass shops, and track which calls turn into work.</p>
-  <div className="actions"><Link className="primary" href="/audit">Get my free shop audit →</Link><a href={site.smsHref}>Text Matt</a></div>
+  <div className="actions"><Link className="primary" href="/audit">Get my free shop audit →</Link><Link href="/about">Meet Matt</Link></div>
   </div>
   <figure><Image priority src="/founder.webp" alt="Matt Lubbes, founder of Auto Glass Marketing Pros" width={860} height={860} sizes="(max-width:900px) 90vw, 490px"/><figcaption><strong>Matt Lubbes</strong> &nbsp; / &nbsp; Founder</figcaption></figure>
  </section>
@@ -140,10 +98,10 @@ export default function Home() {
  <section className="wrap split">
  <div><small>Start with your schedule</small><h2>Which jobs would you take more of?</h2>
  <p>A call for a chip repair 45 miles away and a windshield replacement down the street can look identical in an ad report. They mean very different things to your shop.</p>
- <p>Pick the work you want. You’ll get a draft text to me that you can edit before sending.</p>
- <a href={"mailto:"+site.email}>Prefer email? Write to Matt</a></div>
- <div className="paper"><small>Text Matt · {site.phone}</small>
- {["Windshield replacements with ADAS","Insurance replacements","Mobile repairs closer to home","Door and back glass","A better mix of jobs"].map(job=><a key={job} href={"sms:+18557128500?&body="+encodeURIComponent("Hi Matt, can we talk about getting more of this work? "+job+". My shop and city are ")}>{job}</a>)}</div>
+ <p>Choose the kind of work you want to grow. Open a free audit on any device, or tell me which jobs you want when we talk through your results.</p>
+ <div className="actions"><a href={site.smsHref}>Text Matt</a><a href={"mailto:"+site.email}>Email Matt</a></div></div>
+ <div className="paper"><small>Start your free audit</small>
+ {jobs.map(([label,key])=><Link key={key} href={"/audit?job="+key}>{label}</Link>)}</div>
  </section>
  <section className="pale"><div className="wrap"><small>Our services</small><h2>How drivers find your shop</h2>
  <div className="grid">{channels.map(([name,slug,copy])=><div key={slug}><h3><Link href={"/services/"+slug}>{name}</Link></h3><p>{copy}</p></div>)}</div>
@@ -151,11 +109,12 @@ export default function Home() {
  <section className="wrap split">
  <div><small>Windshield Repair HQ</small><h2>Look up your shop like a driver would.</h2>
  <p>We run Windshield Repair HQ. Search your city and check three things. Can a driver tell if you come to them, see the services you offer and request a quote?</p>
- <a href="https://windshieldrepairhq.com/directory" target="_blank" rel="noreferrer">Search your city ↗</a></div>
- <div className="paper"><small>Live example · Little Elm, TX</small><h3 style={{marginTop:22}}>NorthStar Auto Glass</h3><p>See how a mobile shop presents its service area and gives drivers a way to request a quote. This is a directory listing. Google Maps rankings are separate.</p>
- <a href="https://windshieldrepairhq.com/directory/tx/little-elm" target="_blank" rel="noreferrer">Open the city listing</a><a href="https://windshieldrepairhq.com/directory/claim" target="_blank" rel="noreferrer">Claim your free listing</a></div>
+ <a href={directoryLink("/directory")} target="_blank" rel="noopener">Search your city ↗</a></div>
+ <div className="paper"><small>Check your listing</small><h3 style={{marginTop:22}}>Give your shop an accurate profile.</h3><p>Find your shop or browse the directory by location. Check the services, contact details and coverage shown to drivers. Directory placement and Google Maps rankings are separate.</p>
+ <a href={directoryLink("/directory/search")} target="_blank" rel="noopener">Find your shop</a><a href={directoryLink("/directory/claim")} target="_blank" rel="noopener">Claim your free listing</a></div>
  </section>
- <section className="deep"><div className="wrap split"><div><small>Inside GlassLeads</small><h2>What happened after the phone rang?</h2></div><div><p>Open your shop portal to see calls and quote requests together. Mark the jobs you book so you can see which marketing brought those customers to you.</p><Link href="/platform">Explore the shop portal →</Link></div></div></section>
+ <section className="deep"><div className="wrap split"><div><small>Track what matters</small><h2>What happened after the phone rang?</h2></div><div><p>See how our marketing clients track calls and quote requests together. When a job is booked, the portal helps connect the outcome back to the marketing that produced the inquiry.</p><Link href="/platform">See how lead tracking works →</Link></div></div></section>
+ <section className="proof"><div className="wrap"><h2>Learn how we work with glass shops.</h2><p>See what shop owners have shared and how we approach your marketing. We start with your own baseline and measure the work against your goals.</p><div className="actions"><Link href="/reviews">Read client reviews</Link><Link href="/framework">Explore the ClearPath Framework</Link><Link href="/about">About the founder</Link></div></div></section>
  <section className="wrap faqs"><small>Before we talk</small><h2>Questions shop owners ask</h2>
  {faqs.map(f=><details key={f.question}><summary>{f.question}</summary><p>{f.answer}</p></details>)}
  </section>
