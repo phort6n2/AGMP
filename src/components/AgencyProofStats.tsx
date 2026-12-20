@@ -1,6 +1,7 @@
 import "server-only";
 
 import { Container, Button } from "./ui";
+import styles from "./AgencyProofStats.module.css";
 import { AGENCY_STATS_READY, readAgencyStats, snapshotDate, snapshotMonth } from "@/lib/agency-stats-display";
 
 const formatCount = new Intl.NumberFormat("en-US");
@@ -10,19 +11,19 @@ export async function AgencyProofStats() {
   const snapshot = await readAgencyStats(AGENCY_STATS_READY, () => process.env.AGENCY_LEAD_SECRET);
 
   return (
-    <section className="py-12 sm:py-16" aria-labelledby="agency-proof-heading">
-      <Container>
-        <div className="rounded-3xl border border-white/10 bg-ink-850 px-6 py-8 sm:p-10">
+    <section className={`${styles.root} py-12 sm:py-16`} aria-labelledby="agency-proof-heading">
+      <Container className={styles.container}>
+        <div className={`${styles.panel} rounded-3xl border border-white/10 bg-ink-850 px-6 py-8 sm:p-10`}>
           <div className="grid gap-7 lg:grid-cols-[1fr_1.15fr] lg:items-start">
             <div>
               <h2 id="agency-proof-heading" className="font-display text-3xl font-bold leading-tight text-white">
-                See the enquiries your marketing brings in.
+                See the inquiries your marketing brings in.
               </h2>
               <p className="mt-3 max-w-lg leading-relaxed text-ink-200">
                 We track quote requests and calls to help auto glass shops understand how customers reach them.
               </p>
               <div className="mt-6">
-                <Button href="/audit" variant="outline" withArrow>Get your free audit</Button>
+                <Button href="/audit" variant="outline" className={styles.cta} withArrow>Get your free audit</Button>
               </div>
             </div>
             {snapshot ? (
@@ -32,23 +33,23 @@ export async function AgencyProofStats() {
                 </p>
                 <dl className="mt-3 grid gap-3 sm:grid-cols-2">
                   {snapshot.leadsDelivered !== undefined && (
-                    <div className="rounded-2xl border border-white/10 bg-ink-900 p-5">
-                      <dt className="font-semibold text-ink-100">Leads delivered</dt>
-                      <dd className="mt-2 break-words font-display text-3xl font-extrabold tabular-nums text-glass-200">
+                    <div className={`${styles.card} rounded-2xl border border-white/10 bg-ink-900 p-5`}>
+                      <dt className={`${styles.metricLabel} font-semibold text-ink-100`}>Leads delivered</dt>
+                      <dd className={`${styles.metricValue} mt-2 break-words font-display text-3xl font-extrabold tabular-nums text-glass-200`}>
                         {formatCount.format(snapshot.leadsDelivered)}
                       </dd>
-                      <dd className="mt-2 text-sm leading-relaxed text-ink-200">
+                      <dd className={`${styles.metricText} mt-2 text-sm leading-relaxed text-ink-200`}>
                         Quote forms, calls and texts, counted once per person per shop per day.
                       </dd>
                     </div>
                   )}
                   {snapshot.callsTracked !== undefined && (
-                    <div className="rounded-2xl border border-white/10 bg-ink-900 p-5">
-                      <dt className="font-semibold text-ink-100">Calls tracked</dt>
-                      <dd className="mt-2 break-words font-display text-3xl font-extrabold tabular-nums text-glass-200">
+                    <div className={`${styles.card} rounded-2xl border border-white/10 bg-ink-900 p-5`}>
+                      <dt className={`${styles.metricLabel} font-semibold text-ink-100`}>Calls tracked</dt>
+                      <dd className={`${styles.metricValue} mt-2 break-words font-display text-3xl font-extrabold tabular-nums text-glass-200`}>
                         {formatCount.format(snapshot.callsTracked)}
                       </dd>
-                      <dd className="mt-2 text-sm leading-relaxed text-ink-200">
+                      <dd className={`${styles.metricText} mt-2 text-sm leading-relaxed text-ink-200`}>
                         Calls to tracked shop numbers, answered or unanswered.
                       </dd>
                     </div>
@@ -60,7 +61,7 @@ export async function AgencyProofStats() {
                 </p>
               </div>
             ) : (
-              <div className="rounded-2xl border border-white/10 bg-ink-900 p-6">
+              <div className={`${styles.card} rounded-2xl border border-white/10 bg-ink-900 p-6`}>
                 <h3 className="font-display text-lg font-bold text-white">Monthly agency results</h3>
                 <p className="mt-2 leading-relaxed text-ink-200">
                   Only combined results from enough participating shops are published.

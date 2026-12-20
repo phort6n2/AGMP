@@ -1,0 +1,80 @@
+/* The redesign uses a light canvas and higher-specificity typography rules.
+ * Keep the dark homepage treatment intact; adapt only inside .shopHome.
+ * This avoids a dependency on the unmerged redesign or global CSS changes.
+ */
+:global(.shopHome) .root {
+  padding-block: 0 42px;
+}
+
+:global(.shopHome) .root .container {
+  width: min(1110px, 89%);
+  max-width: none;
+  padding-inline: 0;
+}
+
+:global(.shopHome) .root .panel {
+  background: #fff;
+  color: #101f36;
+  border-color: #cfd6de;
+  border-radius: 6px;
+}
+
+:global(.shopHome) .root .card {
+  min-width: 0;
+  background: #eaf1f4;
+  border-color: #cfd6de;
+  border-radius: 6px;
+}
+
+:global(.shopHome) .root h2,
+:global(.shopHome) .root h3 {
+  color: #101f36;
+  margin: 0;
+}
+
+:global(.shopHome) .root h2 {
+  font-size: clamp(30px, 3vw, 40px);
+}
+
+:global(.shopHome) .root h3 {
+  font-size: 20px;
+}
+
+:global(.shopHome) .root p {
+  color: #415065;
+  margin: 12px 0 0;
+}
+
+:global(.shopHome) .root .metricLabel {
+  color: #101f36;
+}
+
+:global(.shopHome) .root .metricValue {
+  color: #a44012;
+}
+
+:global(.shopHome) .root .metricText {
+  color: #415065;
+}
+
+:global(.shopHome) .root .cta {
+  display: inline-flex;
+  min-height: 44px;
+  border-color: #415065;
+  border-radius: 7px;
+  background: #fff;
+  color: #101f36;
+  padding: 10px 16px;
+  text-decoration: none;
+}
+
+:global(.shopHome) .root .cta:hover {
+  color: #101f36;
+  background: #eaf1f4;
+  border-color: #a44012;
+}
+
+:global(.shopHome) .root .cta:focus-visible {
+  outline: 3px solid #a44012;
+  outline-offset: 4px;
+}
