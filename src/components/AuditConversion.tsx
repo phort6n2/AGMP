@@ -2,118 +2,98 @@
 
 import { useEffect } from "react";
 import Clarity from "@microsoft/clarity";
+import { site } from "@/lib/site";
+import {
+  LEAD_INTAKE_READY, STORAGE_KEY, auditGuard, eventContext,
+  firstTouch, makeEvent, tapKind,
+} from "@/lib/lead-attribution";
 
-/**
- * Captures audit conversions and the attribution MyWebAudit can't see.
- *
- * The MWA widget dispatches a `mwaWidgetAfterSubmit` event on `document` when a
- * lead submits. MWA records the shop's name, email and website — but not that
- * the visitor arrived from Windshield Repair HQ ranked #7 in Denver, because
- * that lives in our URL, not in their form. That context is the wedge for the
- * whole post-audit sequence (see docs/post-audit-nurture.md), so we capture it
- * here at the moment of conversion and POST it to /api/lead.
- *
- * Attribution is stashed in sessionStorage on arrival, since the visitor may
- * navigate (e.g. /rank -> /audit) before submitting and the params would
- * otherwise be gone by then.
- */
-const KEY = "agmp_attribution";
-
-type Attribution = {
-  utm_source?: string;
-  utm_medium?: string;
-  utm_campaign?: string;
-  rank?: string;
-  city?: string;
-  landing?: string;
-  referrer?: string;
-};
-
-function captureAttribution(): void {
-  if (typeof window === "undefined") return;
+function capture() {
+  const url = new URL(window.location.href);
+  let saved = null;
   try {
-    const params = new URLSearchParams(window.location.search);
-    const existing = sessionStorage.getItem(KEY);
-
-    // First touch wins — don't let a later internal navigation overwrite the
-    // original source.
-    if (existing) return;
-
-    const attribution: Attribution = {};
-    for (const k of [
-      "utm_source",
-      "utm_medium",
-      "utm_campaign",
-      "rank",
-      "city",
-    ] as const) {
-      const v = params.get(k);
-      if (v) attribution[k] = v.slice(0, 100);
-    }
-
-    // Only store if there's something worth attributing, or an external referrer.
-    const ref = document.referrer;
-    const externalRef =
-      ref && !ref.includes(window.location.host) ? ref.slice(0, 200) : undefined;
-
-    if (Object.keys(attribution).length === 0 && !externalRef) return;
-
-    attribution.landing = window.location.pathname;
-    if (externalRef) attribution.referrer = externalRef;
-    sessionStorage.setItem(KEY, JSON.stringify(attribution));
+    saved = sessionStorage.getItem(STORAGE_KEY);
   } catch {
-    // sessionStorage can throw in private modes — attribution is best-effort.
+    // Private browsing may block storage. Retain first touch in this layout.
   }
+  const first = firstTouch(url, document.referrer, saved);
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(first));
+  } catch {
+    // Storage is optional.
+  }
+  return first;
 }
 
-function readAttribution(): Attribution {
-  try {
-    const raw = sessionStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Attribution) : {};
-  } catch {
-    return {};
-  }
+function send(payload: object) {
+  void fetch("/api/lead", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    keepalive: true,
+  }).catch(() => {
+    // Neither a widget conversion nor a phone link waits on analytics.
+  });
 }
 
 export function AuditConversion() {
   useEffect(() => {
-    captureAttribution();
+    const first = capture();
+    const accept = auditGuard();
+    const current = () => new URL(window.location.href);
+    const widget = () => document.querySelector<HTMLElement>("[id^='mwa-key-']")?.dataset.key ?? null;
 
     const onSubmit = () => {
-      const attribution = readAttribution();
-      // Which audit converted — the widget key is on the container element.
-      const widget = document.querySelector<HTMLElement>("[id^='mwa-key-']");
-      const payload = {
-        event: "audit_submitted",
-        widgetKey: widget?.dataset.key ?? null,
-        page: window.location.pathname,
-        submittedAt: new Date().toISOString(),
-        ...attribution,
-      };
-
-      // Mark the conversion in Clarity so recordings of converting sessions
-      // are filterable (and upgraded in Clarity's own prioritization).
+      const key = widget();
+      if (!accept(window.location.pathname + ":" + key, performance.now())) return;
       try {
         Clarity.event("audit_submitted");
-        if (payload.widgetKey) Clarity.setTag("widget", payload.widgetKey);
+        if (key) Clarity.setTag("widget", key);
         Clarity.upgrade("audit_submitted");
       } catch {
-        // Clarity may not be initialized yet; never block the conversion beacon.
+        // Analytics is optional.
       }
+      if (LEAD_INTAKE_READY) {
+        send(makeEvent("audit", first, current(), key));
+      } else {
+        // Keep new identifiers off the old webhook-only route during rollout.
+        const { utm_source, utm_medium, utm_campaign, rank, city, landing, referrer } = first;
+        send({
+          event: "audit_submitted", submittedAt: new Date().toISOString(),
+          page: window.location.pathname, widgetKey: key,
+          utm_source, utm_medium, utm_campaign, rank, city, landing, referrer,
+        });
+      }
+    };
 
-      // keepalive so the request survives the widget's post-submit redirect.
-      fetch("/api/lead", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        keepalive: true,
-      }).catch(() => {
-        // Never let analytics failure affect the visitor's experience.
-      });
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || !(event.target instanceof Element)) return;
+      const href = event.target.closest("a[href]")?.getAttribute("href");
+      const kind = href && tapKind(href, site.phone);
+      if (kind) send(makeEvent(kind, first, current(), widget()));
+    };
+
+    const onFormData = (event: FormDataEvent) => {
+      if (!(event.target instanceof HTMLFormElement) || event.target.id !== "audit-fallback") return;
+      // Replace the server-rendered landing defaults on internal navigation.
+      // The browser still submits once, via a native same-origin POST.
+      const data = event.formData;
+      for (const k of Array.from(data.keys())) {
+        if (!["kind", "eventId", "company", "email"].includes(k)) data.delete(k);
+      }
+      for (const [k, v] of Object.entries(eventContext(first, current()))) data.set(k, v);
     };
 
     document.addEventListener("mwaWidgetAfterSubmit", onSubmit);
-    return () => document.removeEventListener("mwaWidgetAfterSubmit", onSubmit);
+    if (LEAD_INTAKE_READY) {
+      document.addEventListener("click", onClick);
+      document.addEventListener("formdata", onFormData);
+    }
+    return () => {
+      document.removeEventListener("mwaWidgetAfterSubmit", onSubmit);
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("formdata", onFormData);
+    };
   }, []);
 
   return null;
