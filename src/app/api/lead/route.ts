@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { agencyLeadEvent, forwardAgencyLead } from "@/lib/agency-lead-forward";
+import { agencyLeadEvent, forwardAgencyLead, type AgencyLeadEvent } from "@/lib/agency-lead-forward";
 
 /**
  * Audit conversion events from <AuditConversion/>.
@@ -12,7 +12,7 @@ import { agencyLeadEvent, forwardAgencyLead } from "@/lib/agency-lead-forward";
  * It ALSO forwards a signed copy to GlassLeads (AGENCY_LEAD_SECRET), which
  * keeps the agency's own record of its leads: see lib/agency-lead-forward.ts.
  * The two forwards are independent; neither one failing affects the other or
- * what this route answers.
+ * what this route answers. Only an audit goes to LEAD_WEBHOOK_URL (see POST).
  *
  * The webhook URL lives server-side so it isn't exposed to the browser, where
  * anyone could POST junk into the sequence. Without the env var set, events are
@@ -26,7 +26,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
 
-  const [forwarded] = await Promise.all([forwardToWebhook(data), forwardToGlassLeads(data)]);
+  const event = agencyLeadEvent(data as Record<string, unknown>, new Date());
+  // ONLY AN AUDIT STARTS THE NURTURE SEQUENCE, exactly as before: until now
+  // nothing but `audit_submitted` was ever posted here. The call/text taps and
+  // the fallback form the browser will send (A3) are recorded in GlassLeads but
+  // must not enrol anybody in an email sequence: a tap carries no contact, and
+  // whether a form should is a separate decision.
+  const nurture = event?.kind === "audit" || (data as Record<string, unknown>).event === "audit_submitted";
+  const [forwarded] = await Promise.all([
+    nurture ? forwardToWebhook(data) : Promise.resolve(false),
+    forwardToGlassLeads(event),
+  ]);
   return NextResponse.json({ ok: true, forwarded });
 }
 
@@ -51,8 +61,7 @@ async function forwardToWebhook(data: object): Promise<boolean> {
   }
 }
 
-async function forwardToGlassLeads(data: object): Promise<void> {
-  const event = agencyLeadEvent(data as Record<string, unknown>, new Date());
+async function forwardToGlassLeads(event: AgencyLeadEvent | null): Promise<void> {
   if (!event) {
     console.log("[lead] not forwarded to GlassLeads: not a known event kind");
     return;
