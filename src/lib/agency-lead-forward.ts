@@ -79,10 +79,15 @@ export function agencyLeadEvent(
   now: Date,
   makeId: () => string = () => `srv-${randomUUID()}`,
 ): AgencyLeadEvent | null {
+  // A `kind` that is present decides on its own: an unknown one is refused,
+  // never rescued by a legacy `event` field riding beside it. Only a payload
+  // with NO kind is read the legacy way (Codex's review of a7faa28).
   const claimedKind = text(data.kind, 20);
   const kind: Kind | undefined =
-    claimedKind && (KINDS as readonly string[]).includes(claimedKind)
-      ? (claimedKind as Kind)
+    claimedKind !== undefined
+      ? (KINDS as readonly string[]).includes(claimedKind)
+        ? (claimedKind as Kind)
+        : undefined
       : data.event === "audit_submitted"
         ? "audit"
         : undefined;
@@ -118,9 +123,13 @@ export function signAgencyBody(secret: string, body: string): string {
   return createHmac("sha256", secret).update(body).digest("hex");
 }
 
+/**
+ * `status` is GlassLeads' HTTP status when it answered; absent when nothing
+ * was sent (no secret) or the request itself failed (timeout, network).
+ */
 export type ForwardResult =
   | { forwarded: true; status: number }
-  | { forwarded: false; reason: string };
+  | { forwarded: false; reason: string; status?: number };
 
 /** Signs and posts one event. Reports; never throws. */
 export async function forwardAgencyLead(
@@ -150,7 +159,7 @@ export async function forwardAgencyLead(
     // GlassLeads with no secret set. Each is named in the log.
     return res.ok
       ? { forwarded: true, status: res.status }
-      : { forwarded: false, reason: `HTTP ${res.status}` };
+      : { forwarded: false, reason: `HTTP ${res.status}`, status: res.status };
   } catch (error) {
     return { forwarded: false, reason: error instanceof Error ? error.name : "fetch failed" };
   }

@@ -1,22 +1,38 @@
 import { NextResponse } from "next/server";
-import { agencyLeadEvent, forwardAgencyLead, type AgencyLeadEvent } from "@/lib/agency-lead-forward";
+import {
+  agencyLeadEvent,
+  forwardAgencyLead,
+  type AgencyLeadEvent,
+  type ForwardResult,
+} from "@/lib/agency-lead-forward";
 
 /**
- * Audit conversion events from <AuditConversion/>.
+ * Lead events from the AGMP site: the audit conversion from <AuditConversion/>
+ * today, and the call/text taps and no-script fallback form next (A3).
  *
- * Forwards the lead — enriched with attribution MyWebAudit doesn't capture
- * (utm_source, rank, city, which widget converted) — to whatever automation
- * runs the post-audit nurture sequence: LEAD_WEBHOOK_URL, typically a Zapier or
- * Make inbound hook, or a CRM endpoint.
+ * TWO DESTINATIONS, decided per event:
+ *  - GlassLeads gets a signed copy of every known event, so the agency keeps
+ *    its own record of its leads (lib/agency-lead-forward.ts).
+ *  - LEAD_WEBHOOK_URL, the post-audit nurture sequence (a Zapier/Make hook or a
+ *    CRM), gets REAL AUDITS ONLY, exactly as before. A tap carries no contact
+ *    and must never enrol anybody; a test audit must not either; whether a
+ *    fallback-form lead should is a separate decision. The kind is the
+ *    normalised one, so a tap that also carries the legacy
+ *    `event: "audit_submitted"` is still a tap.
  *
- * It ALSO forwards a signed copy to GlassLeads (AGENCY_LEAD_SECRET), which
- * keeps the agency's own record of its leads: see lib/agency-lead-forward.ts.
- * The two forwards are independent; neither one failing affects the other or
- * what this route answers. Only an audit goes to LEAD_WEBHOOK_URL (see POST).
+ * WHAT THE ROUTE ANSWERS:
+ *  - An audit answers `{ ok: true, forwarded }` whatever happens downstream,
+ *    as it always has: the visitor already converted inside the MyWebAudit
+ *    widget, and its fire-and-forget post has nothing to show.
+ *  - Anything else has GlassLeads as its ONLY destination, so the answer is
+ *    GlassLeads' outcome: 200 when it was accepted, 422 when it was refused
+ *    (a form with no email or phone; not worth retrying), 503 when it could
+ *    not be delivered (no secret here, GlassLeads down or unconfigured; worth
+ *    retrying). A fallback form that silently lost a lead would be the worst
+ *    outcome on the page.
  *
- * The webhook URL lives server-side so it isn't exposed to the browser, where
- * anyone could POST junk into the sequence. Without the env var set, events are
- * logged and nothing breaks — the endpoint stays safe to deploy unconfigured.
+ * LOGS carry the kind, the event id and the outcome, never the payload: it
+ * holds the visitor's contact details.
  *
  * See docs/post-audit-nurture.md.
  */
@@ -27,46 +43,56 @@ export async function POST(request: Request) {
   }
 
   const event = agencyLeadEvent(data as Record<string, unknown>, new Date());
-  // ONLY AN AUDIT STARTS THE NURTURE SEQUENCE, exactly as before: until now
-  // nothing but `audit_submitted` was ever posted here. The call/text taps and
-  // the fallback form the browser will send (A3) are recorded in GlassLeads but
-  // must not enrol anybody in an email sequence: a tap carries no contact, and
-  // whether a form should is a separate decision.
-  const nurture = event?.kind === "audit" || (data as Record<string, unknown>).event === "audit_submitted";
-  const [forwarded] = await Promise.all([
-    nurture ? forwardToWebhook(data) : Promise.resolve(false),
+  const nurture = event?.kind === "audit" && event.isTest !== true;
+
+  if (event && event.kind === "form" && !event.contact?.email && !event.contact?.phone) {
+    console.log(`[lead] form ${event.eventId} refused: no email or phone`);
+    return NextResponse.json({ ok: false, error: "An email or phone number is needed." }, { status: 422 });
+  }
+
+  const [forwarded, glass] = await Promise.all([
+    nurture ? forwardToWebhook(data, event!) : Promise.resolve(false),
     forwardToGlassLeads(event),
   ]);
-  return NextResponse.json({ ok: true, forwarded });
+
+  if (!event || event.kind === "audit") return NextResponse.json({ ok: true, forwarded });
+
+  if (glass?.forwarded) return NextResponse.json({ ok: true, recorded: true });
+  if (glass && !glass.forwarded && glass.status === 422) {
+    return NextResponse.json({ ok: false, error: "The lead was refused." }, { status: 422 });
+  }
+  return NextResponse.json({ ok: false, error: "Could not be recorded; try again." }, { status: 503 });
 }
 
-async function forwardToWebhook(data: object): Promise<boolean> {
+async function forwardToWebhook(data: object, event: AgencyLeadEvent): Promise<boolean> {
   const webhook = process.env.LEAD_WEBHOOK_URL;
   if (!webhook) {
-    console.log("[lead] audit conversion (no LEAD_WEBHOOK_URL set):", data);
+    console.log(`[lead] ${event.kind} ${event.eventId}: no LEAD_WEBHOOK_URL set, not sent to nurture`);
     return false;
   }
   try {
-    await fetch(webhook, {
+    const res = await fetch(webhook, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
-    return true;
+    if (!res.ok) console.error(`[lead] nurture webhook answered HTTP ${res.status} for ${event.eventId}`);
+    return res.ok;
   } catch (error) {
     // Swallow: a broken automation must never surface to the visitor, who has
     // already converted successfully inside the MyWebAudit widget.
-    console.error("[lead] webhook forward failed:", error);
+    console.error(`[lead] nurture webhook failed for ${event.eventId}: ${error instanceof Error ? error.name : "error"}`);
     return false;
   }
 }
 
-async function forwardToGlassLeads(event: AgencyLeadEvent | null): Promise<void> {
+async function forwardToGlassLeads(event: AgencyLeadEvent | null): Promise<ForwardResult | null> {
   if (!event) {
     console.log("[lead] not forwarded to GlassLeads: not a known event kind");
-    return;
+    return null;
   }
   const result = await forwardAgencyLead(event);
   if (result.forwarded) console.log(`[lead] GlassLeads ${result.status} for ${event.kind} ${event.eventId}`);
   else console.error(`[lead] GlassLeads forward failed for ${event.kind} ${event.eventId}: ${result.reason}`);
+  return result;
 }

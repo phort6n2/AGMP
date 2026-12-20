@@ -87,6 +87,11 @@ async function main() {
     assert.equal(agencyLeadEvent({}, now, fixedId), null);
   });
 
+  await check("a present kind decides alone: the legacy event field never rescues or overrides it", () => {
+    assert.equal(agencyLeadEvent({ kind: "purchase", event: "audit_submitted" }, now, fixedId), null);
+    assert.equal(agencyLeadEvent({ kind: "call_tap", event: "audit_submitted" }, now, fixedId)?.kind, "call_tap");
+  });
+
   await check("a bad or missing time is the arrival time", () => {
     assert.equal(agencyLeadEvent({ kind: "audit", occurredAt: "nope" }, now, fixedId)?.occurredAt, now.toISOString());
     assert.equal(agencyLeadEvent({ kind: "audit" }, now, fixedId)?.occurredAt, now.toISOString());
@@ -136,7 +141,7 @@ async function main() {
 
   await check("a refusal is reported with its status", async () => {
     const r = await forwardAgencyLead(event, { secret: "s" }, (async () => new Response(null, { status: 401 })) as typeof fetch);
-    assert.deepEqual(r, { forwarded: false, reason: "HTTP 401" });
+    assert.deepEqual(r, { forwarded: false, reason: "HTTP 401", status: 401 });
   });
 
   await check("a fetch that throws is reported, never thrown", async () => {
