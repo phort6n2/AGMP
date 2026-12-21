@@ -1,42 +1,174 @@
 import { NextResponse } from "next/server";
+import {
+  agencyLeadEvent,
+  forwardAgencyLead,
+  type AgencyLeadEvent,
+  type ForwardResult,
+} from "@/lib/agency-lead-forward";
+import { formPage } from "@/lib/lead-form-page";
 
 /**
- * Audit conversion events from <AuditConversion/>.
+ * Lead events from the AGMP site: the audit conversion from <AuditConversion/>
+ * today, and the call/text taps and no-script fallback form next (A3).
  *
- * Forwards the lead — enriched with attribution MyWebAudit doesn't capture
- * (utm_source, rank, city, which widget converted) — to whatever automation
- * runs the post-audit nurture sequence: LEAD_WEBHOOK_URL, typically a Zapier or
- * Make inbound hook, or a CRM endpoint.
+ * TWO DESTINATIONS, decided per event:
+ *  - GlassLeads gets a signed copy of every known event, so the agency keeps
+ *    its own record of its leads (lib/agency-lead-forward.ts).
+ *  - LEAD_WEBHOOK_URL, the post-audit nurture sequence (a Zapier/Make hook or a
+ *    CRM), gets REAL AUDITS ONLY, exactly as before. A tap carries no contact
+ *    and must never enrol anybody; a test audit must not either; whether a
+ *    fallback-form lead should is a separate decision. The kind is the
+ *    normalised one, so a tap that also carries the legacy
+ *    `event: "audit_submitted"` is still a tap.
  *
- * The webhook URL lives server-side so it isn't exposed to the browser, where
- * anyone could POST junk into the sequence. Without the env var set, events are
- * logged and nothing breaks — the endpoint stays safe to deploy unconfigured.
+ * WHAT THE ROUTE ANSWERS:
+ *  - An audit answers `{ ok: true, forwarded }` whatever happens downstream,
+ *    as it always has: the visitor already converted inside the MyWebAudit
+ *    widget, and its fire-and-forget post has nothing to show.
+ *  - Anything else has GlassLeads as its ONLY destination, so the answer is
+ *    GlassLeads' outcome: 200 when it was accepted, 422 when it was refused
+ *    (a form with no email or phone; not worth retrying), 503 when it could
+ *    not be delivered (no secret here, GlassLeads down or unconfigured; worth
+ *    retrying). A fallback form that silently lost a lead would be the worst
+ *    outcome on the page.
+ *
+ * A NATIVE FORM POST (urlencoded, the no-script fallback form) is the same
+ * event with flat fields, and gets the same decision as a page instead of
+ * JSON (lib/lead-form-page.ts): accepted only when GlassLeads accepted it,
+ * otherwise a page that says so and keeps the visitor's way back.
+ *
+ * LOGS carry the kind, the event id and the outcome, never the payload: it
+ * holds the visitor's contact details.
  *
  * See docs/post-audit-nurture.md.
  */
+/** GlassLeads refuses a body over 20,000 characters; refuse it here first. */
+const MAX_BODY = 20_000;
+
+/** The audit form's own email pattern (src/app/audit/page.tsx). */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * A native (no-script) form post: urlencoded, flat fields. Only a `form` is
+ * accepted this way; an audit or a tap is sent by script, as JSON, and one
+ * arriving as a form post is not one of ours. The flat contact fields are
+ * gathered into `contact`, the shape the JSON path and GlassLeads use. One
+ * value per key: a repeated key keeps its first, so a query string cannot
+ * append a second email.
+ */
+function nativeForm(raw: string): Record<string, unknown> | null {
+  const params = new URLSearchParams(raw);
+  const flat: Record<string, string> = {};
+  for (const [k, v] of params) if (!(k in flat)) flat[k] = v;
+  if (flat.kind !== "form") return null;
+  const contact: Record<string, string> = {};
+  for (const k of ["name", "email", "phone", "company", "website"]) {
+    if (flat[k] !== undefined) contact[k] = flat[k];
+    delete flat[k];
+  }
+  delete flat.isTest; // a test flag is never set from a public form
+  return { ...flat, contact };
+}
+
 export async function POST(request: Request) {
-  const data = await request.json().catch(() => null);
-  if (!data || typeof data !== "object") {
+  const type = (request.headers.get("content-type") ?? "").toLowerCase();
+  const native = type.startsWith("application/x-www-form-urlencoded");
+  const raw = await request.text().catch(() => null);
+
+  if (raw !== null && raw.length > MAX_BODY) {
+    return native ? formPage("too_large") : NextResponse.json({ ok: false }, { status: 413 });
+  }
+
+  let data: unknown = null;
+  if (raw !== null) {
+    if (native) data = nativeForm(raw);
+    else {
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        data = null;
+      }
+    }
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    if (native) {
+      console.log("[lead] native post refused: not a form");
+      return formPage("bad_request");
+    }
     return NextResponse.json({ ok: false }, { status: 400 });
   }
 
-  const webhook = process.env.LEAD_WEBHOOK_URL;
-  if (!webhook) {
-    console.log("[lead] audit conversion (no LEAD_WEBHOOK_URL set):", data);
-    return NextResponse.json({ ok: true, forwarded: false });
+  const event = agencyLeadEvent(data as Record<string, unknown>, new Date());
+  const nurture = event?.kind === "audit" && event.isTest !== true;
+
+  // The no-script form is the AUDIT form: its confirmation says we have the
+  // shop name and the email and will send the audit there, so both must be
+  // here and the email must look like one. A phone alone is fine for the JSON
+  // contact contract, never for this page (Codex's review of 702779b).
+  if (
+    native &&
+    event?.kind === "form" &&
+    (!event.contact?.company || !EMAIL.test(event.contact.email ?? ""))
+  ) {
+    console.log(`[lead] native form ${event.eventId} refused: no shop name or valid email`);
+    return formPage("refused", event.job);
   }
 
+  if (event && event.kind === "form" && !event.contact?.email && !event.contact?.phone) {
+    console.log(`[lead] form ${event.eventId} refused: no email or phone`);
+    if (native) return formPage("refused", event.job);
+    return NextResponse.json({ ok: false, error: "An email or phone number is needed." }, { status: 422 });
+  }
+
+  const [forwarded, glass] = await Promise.all([
+    nurture ? forwardToWebhook(data, event!) : Promise.resolve(false),
+    forwardToGlassLeads(event),
+  ]);
+
+  if (!event || event.kind === "audit") return NextResponse.json({ ok: true, forwarded });
+
+  const outcome = glass?.forwarded
+    ? "accepted"
+    : glass && glass.status === 422
+      ? "refused"
+      : "unavailable";
+  if (native) return formPage(outcome, event.job);
+  if (outcome === "accepted") return NextResponse.json({ ok: true, recorded: true });
+  if (outcome === "refused") {
+    return NextResponse.json({ ok: false, error: "The lead was refused." }, { status: 422 });
+  }
+  return NextResponse.json({ ok: false, error: "Could not be recorded; try again." }, { status: 503 });
+}
+
+async function forwardToWebhook(data: object, event: AgencyLeadEvent): Promise<boolean> {
+  const webhook = process.env.LEAD_WEBHOOK_URL;
+  if (!webhook) {
+    console.log(`[lead] ${event.kind} ${event.eventId}: no LEAD_WEBHOOK_URL set, not sent to nurture`);
+    return false;
+  }
   try {
-    await fetch(webhook, {
+    const res = await fetch(webhook, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
-    return NextResponse.json({ ok: true, forwarded: true });
+    if (!res.ok) console.error(`[lead] nurture webhook answered HTTP ${res.status} for ${event.eventId}`);
+    return res.ok;
   } catch (error) {
     // Swallow: a broken automation must never surface to the visitor, who has
     // already converted successfully inside the MyWebAudit widget.
-    console.error("[lead] webhook forward failed:", error);
-    return NextResponse.json({ ok: true, forwarded: false });
+    console.error(`[lead] nurture webhook failed for ${event.eventId}: ${error instanceof Error ? error.name : "error"}`);
+    return false;
   }
+}
+
+async function forwardToGlassLeads(event: AgencyLeadEvent | null): Promise<ForwardResult | null> {
+  if (!event) {
+    console.log("[lead] not forwarded to GlassLeads: not a known event kind");
+    return null;
+  }
+  const result = await forwardAgencyLead(event);
+  if (result.forwarded) console.log(`[lead] GlassLeads ${result.status} for ${event.kind} ${event.eventId}`);
+  else console.error(`[lead] GlassLeads forward failed for ${event.kind} ${event.eventId}: ${result.reason}`);
+  return result;
 }
