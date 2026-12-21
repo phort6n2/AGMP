@@ -3,6 +3,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { homeDirectoryLink } from "../src/lib/home-directory-links.ts";
+import { site } from "../src/lib/site.ts";
 import { servicesContent } from "../src/lib/services-content.ts";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -49,4 +51,20 @@ test("AI Search targets the existing AI visibility section on local SEO", () => 
 test("all three anchored sections allow clearance for the fixed header", () => {
   assert.equal((sections.match(/id=\{f\.anchor\} className="[^"]*scroll-mt-28/g) ?? []).length, 2);
   assert.match(ai, /id=\{anchor\} className="[^"]*scroll-mt-28/);
+});
+
+test("directory referrals retain campaign tags, and claims have an explicit WRHQ entry source", () => {
+  const paths = ["/directory", "/directory/search", "/directory/claim"];
+  assert.deepEqual([...home.matchAll(/homeDirectoryLink\("([^"]+)", site\.directory\.url\)/g)].map(m => m[1]), paths);
+  for (const path of paths) {
+    const url = new URL(homeDirectoryLink(path, site.directory.url));
+    assert.equal(url.origin, "https://windshieldrepairhq.com");
+    assert.equal(url.pathname, path);
+    assert.equal(url.searchParams.get("utm_source"), "agmp");
+    assert.equal(url.searchParams.get("utm_medium"), "referral");
+    assert.equal(url.searchParams.get("utm_campaign"), "shop-home");
+    assert.equal(url.searchParams.get("source"), path === "/directory/claim" ? "agmp-shop-home" : null);
+    assert.equal(url.searchParams.has("intent"), false);
+    assert.equal(url.searchParams.has("shop"), false);
+  }
 });

@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
+import { homeDirectoryLink } from "@/lib/home-directory-links";
 import "./shop-home.css";
 
 export const metadata: Metadata = {
@@ -79,14 +80,6 @@ const jobs = [
   ["A better mix of jobs", "job-mix"],
 ] as const;
 
-function directoryLink(path: string) {
-  const url = new URL(path, site.directory.url);
-  url.searchParams.set("utm_source", "agmp");
-  url.searchParams.set("utm_medium", "referral");
-  url.searchParams.set("utm_campaign", "shop-home");
-  return url.toString();
-}
-
 export default function Home() {
  return <div className="shopHome">
  <section className="wrap split">
@@ -121,9 +114,9 @@ export default function Home() {
  <section className="wrap split">
  <div><small>Windshield Repair HQ</small><h2>Look up your shop like a driver would.</h2>
  <p>We run Windshield Repair HQ. Search your city and check three things. Can a driver tell if you come to them, see the services you offer and request a quote?</p>
- <a href={directoryLink("/directory")} target="_blank" rel="noopener">Search your city ↗</a></div>
+ <a href={homeDirectoryLink("/directory", site.directory.url)} target="_blank" rel="noopener">Search your city ↗</a></div>
  <div className="paper"><small>Check your listing</small><h3 className="listingHeading">Give your shop an accurate profile.</h3><p>Find your shop or browse the directory by location. Check the services, contact details and coverage shown to drivers. Directory placement and Google Maps rankings are separate.</p>
- <a href={directoryLink("/directory/search")} target="_blank" rel="noopener">Find your shop</a><a href={directoryLink("/directory/claim")} target="_blank" rel="noopener">Claim your free listing</a></div>
+ <a href={homeDirectoryLink("/directory/search", site.directory.url)} target="_blank" rel="noopener">Find your shop</a><a href={homeDirectoryLink("/directory/claim", site.directory.url)} target="_blank" rel="noopener">Claim your free listing</a></div>
  </section>
  <section className="deep"><div className="wrap split"><div><small>Track what matters</small><h2>What happened after the phone rang?</h2></div><div><p>See how our marketing clients track calls and quote requests together. When a job is booked, the portal helps connect the outcome back to the marketing that produced the inquiry.</p><Link href="/platform">See how lead tracking works →</Link></div></div></section>
  <section className="proof"><div className="wrap"><h2>Learn how we work with glass shops.</h2><p>See what shop owners have shared and how we approach your marketing. We start with your own baseline and measure the work against your goals.</p><div className="actions"><Link href="/reviews">Read client reviews</Link><Link href="/framework">Explore the ClearPath Framework</Link><Link href="/about">About the founder</Link></div></div></section>
