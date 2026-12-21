@@ -5,6 +5,7 @@ import { Container, Button, Badge, SectionHeading, Eyebrow } from "@/components/
 import { CtaBand } from "@/components/CtaBand";
 import { LogoMarquee } from "@/components/LogoMarquee";
 import { DirectoryProof } from "@/components/DirectoryProof";
+import { AgencyProofStats } from "@/components/AgencyProofStats";
 import { Guarantee } from "@/components/Guarantee";
 import { MarketingJobFlow } from "@/components/MarketingJobFlow";
 import { services, stages, site } from "@/lib/site";
@@ -203,6 +204,7 @@ export default function Home() {
 
       {/* Real, inspectable proof belongs near the promise. */}
       <DirectoryProof />
+      <AgencyProofStats />
 
       {/* ---------- PROBLEM / CALLOUT ---------- */}
       <section className="py-20 sm:py-28">
