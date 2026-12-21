@@ -34,19 +34,27 @@ function fields(get: (key: string) => unknown, path: string, origin: string, ref
   return a;
 }
 
+function hasTags(a: Attribution) {
+  return clicks.some(k => a[k]) || tags.some(k => a[k]);
+}
+
 export function firstTouch(url: URL, referrer: string, saved: string | null) {
+  const incoming = fields(k => url.searchParams.get(k), url.pathname, url.origin, referrer);
   // Revalidate old sessions too. Never spread arbitrary storage into a POST.
   if (saved) {
     try {
       const a = JSON.parse(saved);
       if (typeof a?.landing === "string" && /^\/(?!\/)/.test(a.landing)) {
-        return fields(k => a[k], a.landing, url.origin, a.referrer);
+        const prior = fields(k => a[k], a.landing, url.origin, a.referrer);
+        // A direct landing alone shouldn't mask a later campaign in this tab.
+        if (!prior.referrer && !hasTags(prior) && hasTags(incoming)) return incoming;
+        return prior;
       }
     } catch {
       // Replace damaged session data.
     }
   }
-  return fields(k => url.searchParams.get(k), url.pathname, url.origin, referrer);
+  return incoming;
 }
 
 // While intake is disabled, keep the old webhook contract: only attributed
@@ -70,9 +78,34 @@ export function eventContext(first: Attribution, url: URL) {
   return context;
 }
 
-export function formFields(params: Record<string, string | string[] | undefined>, eventId: string) {
+export function formFields(params: Record<string, string | string[] | undefined>) {
   const a = fields(k => Array.isArray(params[k]) ? params[k][0] : params[k], "/audit", "", "");
-  return { ...a, page: "/audit", kind: "form", eventId };
+  return { ...a, page: "/audit", kind: "form" };
+}
+
+function newEventId() {
+  try {
+    const api = globalThis.crypto;
+    if (typeof api?.randomUUID === "function") return api.randomUUID();
+    if (typeof api?.getRandomValues === "function") {
+      return Array.from(api.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
+    }
+  } catch {
+    // Restricted webviews may expose a crypto API that throws.
+  }
+  // A2 assigns an ID on receipt. Never drop a conversion over a missing ID.
+  return undefined;
+}
+
+export function prepareForm(data: FormData, first: Attribution, url: URL) {
+  // Back can restore the same form for another shop. Generate the ID on
+  // serialization so a browser replay of the same POST still has the same ID.
+  for (const k of Array.from(data.keys())) {
+    if (!["kind", "company", "email"].includes(k)) data.delete(k);
+  }
+  const id = newEventId();
+  if (id) data.set("eventId", id);
+  for (const [k, v] of Object.entries(eventContext(first, url))) data.set(k, v);
 }
 
 // Count only links to the agency. Never send the link, phone or SMS body.
@@ -85,10 +118,8 @@ export function tapKind(href: string, phone: string) {
 
 export function makeEvent(kind: "audit" | "call_tap" | "text_tap", first: Attribution, url: URL, widgetKey: string | null) {
   const occurredAt = new Date().toISOString();
-  const eventId = typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
-  const common = { ...eventContext(first, url), eventId, kind, occurredAt, widgetKey };
+  const eventId = newEventId();
+  const common = { ...eventContext(first, url), ...(eventId ? { eventId } : {}), kind, occurredAt, widgetKey };
   return kind === "audit" ? { ...common, event: "audit_submitted", submittedAt: occurredAt } : common;
 }
 

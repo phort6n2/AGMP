@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Clarity from "@microsoft/clarity";
 import { site } from "@/lib/site";
 import {
-  LEAD_INTAKE_READY, STORAGE_KEY, auditGuard, eventContext,
+  LEAD_INTAKE_READY, STORAGE_KEY, auditGuard, prepareForm,
   firstTouch, legacyAttribution, makeEvent, tapKind,
 } from "@/lib/lead-attribution";
 
@@ -81,11 +81,7 @@ export function AuditConversion() {
       if (!(event.target instanceof HTMLFormElement) || event.target.id !== "audit-fallback") return;
       // Replace the server-rendered landing defaults on internal navigation.
       // The browser still submits once, via a native same-origin POST.
-      const data = event.formData;
-      for (const k of Array.from(data.keys())) {
-        if (!["kind", "eventId", "company", "email"].includes(k)) data.delete(k);
-      }
-      for (const [k, v] of Object.entries(eventContext(first, current()))) data.set(k, v);
+      prepareForm(event.formData, first, current());
     };
 
     document.addEventListener("mwaWidgetAfterSubmit", onSubmit);

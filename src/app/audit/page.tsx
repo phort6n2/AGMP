@@ -5,7 +5,6 @@ import { MyWebAuditWidget } from "@/components/MyWebAuditWidget";
 import { AuditHeader } from "@/components/AuditHeader";
 import { AuditFooter } from "@/components/AuditFooter";
 import { IconCheck, IconChart, IconShield } from "@/components/Icons";
-import { randomUUID } from "node:crypto";
 import { LEAD_INTAKE_READY, formFields } from "@/lib/lead-attribution";
 import { site } from "@/lib/site";
 
@@ -51,10 +50,9 @@ type AuditProps = {
 };
 
 async function AuditFallback({ searchParams }: AuditProps) {
-  // Reading searchParams makes this request-specific. Never cache an event
-  // ID across visitors. Native POST keeps contact information out of the URL.
-  const params = await searchParams;
-  const fields = formFields(params, randomUUID());
+  // A page-scoped ID can silently discard a second submission after Back.
+  // Without JS, let /api/lead assign a fresh ID per native POST.
+  const fields = formFields(await searchParams);
   const input = "mt-1 block w-full rounded-lg border border-white/25 bg-ink-950 px-3 py-3 text-base text-white focus:outline-2 focus:outline-glass-300";
   return (
     <details className="glass-card relative z-10 mb-5 rounded-2xl p-4 text-ink-100">

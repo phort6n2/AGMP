@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  auditGuard, eventContext, firstTouch, formFields, legacyAttribution, makeEvent, tapKind,
+  auditGuard, eventContext, firstTouch, formFields, legacyAttribution, makeEvent, prepareForm, tapKind,
 } from "../src/lib/lead-attribution.ts";
 
 const url = path => new URL(path, "https://example.test");
@@ -84,8 +84,8 @@ test("native form fields cannot be overridden by query values", () => {
   assert.deepEqual(formFields({
     kind: "audit", event: "audit_submitted", eventId: "override", email: "omit",
     city: ["Denver", "other"], job: "mobile-repair", utm_term: "7", gclid: "a_12",
-  }, "test-id-123"), {
-    landing: "/audit", page: "/audit", kind: "form", eventId: "test-id-123",
+  }), {
+    landing: "/audit", page: "/audit", kind: "form",
     job: "mobile-repair", city: "Denver", utm_term: "7", gclid: "a_12",
   });
 });
@@ -107,5 +107,65 @@ test("disabled intake does not lock first touch on an untagged or new-fields-onl
     assert.deepEqual(legacyAttribution(firstTouch(url("/rank?rank=7&utm_source=wrhq"), "", stored)), {
       rank: "7", utm_source: "wrhq", landing: "/rank",
     });
+  }
+});
+
+test("direct sessions yield to a valid campaign but subsequent tags don't overwrite it", () => {
+  const direct = JSON.stringify({ landing: "/", job: "mobile-repair" });
+  for (const tag of ["gclid", "gbraid", "wbraid", "utm_source", "utm_campaign"]) {
+    const paid = firstTouch(url("/offer?" + tag + "=new"), "https://ad.test/path", direct);
+    assert.deepEqual(paid, { landing: "/offer", [tag]: "new", referrer: "https://ad.test" });
+    assert.deepEqual(firstTouch(landing, "", JSON.stringify(paid)), paid);
+  }
+  for (const path of ["/audit", "/?gclid=bad%20id", "/?utm_source=%20"]) {
+    assert.deepEqual(firstTouch(url(path), "", direct), JSON.parse(direct));
+  }
+});
+
+test("restoring a form for another shop produces a distinct ID and preserves contact fields", () => {
+  const data = new FormData();
+  data.set("kind", "form");
+  data.set("eventId", "old-render-id");
+  data.set("company", "Shop A");
+  data.set("email", "a@example.test");
+  prepareForm(data, first, audit);
+  const original = new URLSearchParams(data).toString();
+  const id = data.get("eventId");
+  assert.match(id, /^[A-Za-z0-9_-]{8,100}$/);
+  assert.notEqual(id, "old-render-id");
+  data.set("company", "Shop B");
+  data.set("email", "b@example.test");
+  prepareForm(data, first, audit);
+  assert.match(data.get("eventId"), /^[A-Za-z0-9_-]{8,100}$/);
+  assert.notEqual(data.get("eventId"), id);
+  assert.equal(new URLSearchParams(original).get("eventId"), id);
+  assert.equal(data.get("company"), "Shop B");
+  assert.equal(data.get("email"), "b@example.test");
+  assert.equal(data.get("kind"), "form");
+  assert.equal(data.get("gclid"), "one");
+  assert.equal(data.get("job"), "windshield-adas");
+});
+
+test("missing or restricted crypto leaves IDs to intake and retains conversions", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+  try {
+    for (const value of [undefined, {}, { randomUUID() { throw new Error("blocked"); } }]) {
+      Object.defineProperty(globalThis, "crypto", { configurable: true, value });
+      const payload = makeEvent("audit", first, audit, "demo");
+      assert.equal("eventId" in payload, false);
+      assert.equal(payload.event, "audit_submitted");
+      assert.equal(payload.gclid, "one");
+      const data = new FormData();
+      data.set("eventId", "stale-id");
+      data.set("email", "a@example.test");
+      prepareForm(data, first, audit);
+      assert.equal(data.has("eventId"), false);
+      assert.equal(data.get("email"), "a@example.test");
+    }
+    const value = { getRandomValues: bytes => bytes.fill(15) };
+    Object.defineProperty(globalThis, "crypto", { configurable: true, value });
+    assert.equal(makeEvent("text_tap", first, audit, null).eventId, "0f".repeat(16));
+  } finally {
+    Object.defineProperty(globalThis, "crypto", descriptor);
   }
 });
