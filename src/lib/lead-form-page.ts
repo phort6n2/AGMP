@@ -46,7 +46,7 @@ function copy(outcome: FormOutcome, back: string): { title: string; body: string
       return {
         title: "We need your shop name and email",
         body: `<p>Your request was not sent: we need your shop name and a working email address to send the audit to.</p>
-<p>Use your browser's Back button to keep what you typed and add it, or <a href="${back}">start the form again</a>.</p>`,
+<p>Use your browser's Back button to keep what you typed and add what is missing, or <a href="${back}">start the form again</a>.</p>`,
       };
     case "unavailable":
       return {
