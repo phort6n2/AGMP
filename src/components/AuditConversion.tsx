@@ -8,13 +8,15 @@ import {
   firstTouch, legacyAttribution, makeEvent, tapKind,
 } from "@/lib/lead-attribution";
 
-function capture() {
+function capture(previous?: ReturnType<typeof firstTouch>) {
   const url = new URL(window.location.href);
-  let saved = null;
-  try {
-    saved = sessionStorage.getItem(STORAGE_KEY);
-  } catch {
-    // Private browsing may block storage. Retain first touch in this layout.
+  let saved: string | null = previous ? JSON.stringify(previous) : null;
+  if (!previous) {
+    try {
+      saved = sessionStorage.getItem(STORAGE_KEY);
+    } catch {
+      // Private browsing may block storage. Retain first touch in this layout.
+    }
   }
   const first = firstTouch(url, document.referrer, saved);
   try {
@@ -43,9 +45,16 @@ function send(payload: object) {
 
 export function AuditConversion() {
   useEffect(() => {
-    const first = capture();
+    let first = capture();
     const accept = auditGuard();
     const current = () => new URL(window.location.href);
+    // A client-side navigation can change campaign tags without remounting the
+    // root layout. Recheck the current URL before sending or serializing, while
+    // retaining the first attributed touch even when storage is unavailable.
+    const currentTouch = () => {
+      first = capture(first);
+      return first;
+    };
     const widget = () => document.querySelector<HTMLElement>("[id^='mwa-key-']")?.dataset.key ?? null;
 
     const onSubmit = () => {
@@ -59,7 +68,7 @@ export function AuditConversion() {
         // Analytics is optional.
       }
       if (LEAD_INTAKE_READY) {
-        send(makeEvent("audit", first, current(), key));
+        send(makeEvent("audit", currentTouch(), current(), key));
       } else {
         // Keep new identifiers off the old webhook-only route during rollout.
         send({
@@ -74,14 +83,14 @@ export function AuditConversion() {
       if (event.defaultPrevented || event.button !== 0 || !(event.target instanceof Element)) return;
       const href = event.target.closest("a[href]")?.getAttribute("href");
       const kind = href && tapKind(href, site.phone);
-      if (kind) send(makeEvent(kind, first, current(), widget()));
+      if (kind) send(makeEvent(kind, currentTouch(), current(), widget()));
     };
 
     const onFormData = (event: FormDataEvent) => {
       if (!(event.target instanceof HTMLFormElement) || event.target.id !== "audit-fallback") return;
       // Replace the server-rendered landing defaults on internal navigation.
       // The browser still submits once, via a native same-origin POST.
-      prepareForm(event.formData, first, current());
+      prepareForm(event.formData, currentTouch(), current());
     };
 
     document.addEventListener("mwaWidgetAfterSubmit", onSubmit);
