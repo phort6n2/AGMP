@@ -48,11 +48,27 @@ const PASSED = [
 
 const CONTACT = ["name", "email", "phone", "company", "website"] as const;
 
+/**
+ * The homepage's "which jobs do you want more of?" choice, carried to /audit
+ * as `?job=`. Its OWN field, never rank, city or a UTM (Codex's A3 claim on
+ * phort6n2/claude#165). An allowlist: the value comes from a public URL, and
+ * anything off the list is simply not sent. GlassLeads applies the same list.
+ */
+export const JOBS = [
+  "windshield-adas",
+  "insurance-replacement",
+  "mobile-repair",
+  "door-back-glass",
+  "job-mix",
+] as const;
+export type Job = (typeof JOBS)[number];
+
 export type AgencyLeadEvent = {
   eventId: string;
   kind: Kind;
   occurredAt: string;
   contact?: Partial<Record<(typeof CONTACT)[number], string>>;
+  job?: Job;
   isTest?: boolean;
 } & Partial<Record<(typeof PASSED)[number], string>>;
 
@@ -115,6 +131,8 @@ export function agencyLeadEvent(
     }
     if (Object.keys(contact).length) event.contact = contact;
   }
+  const job = text(data.job, 40)?.toLowerCase();
+  if (job && (JOBS as readonly string[]).includes(job)) event.job = job as Job;
   if (data.isTest === true) event.isTest = true;
   return event;
 }
