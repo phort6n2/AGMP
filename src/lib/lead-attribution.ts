@@ -38,7 +38,7 @@ function hasTags(a: Attribution) {
   return clicks.some(k => a[k]) || tags.some(k => a[k]);
 }
 
-export function firstTouch(url: URL, referrer: string, saved: string | null) {
+export function firstTouch(url: URL, referrer: string, saved: string | null, intakeReady = LEAD_INTAKE_READY) {
   const incoming = fields(k => url.searchParams.get(k), url.pathname, url.origin, referrer);
   // Revalidate old sessions too. Never spread arbitrary storage into a POST.
   if (saved) {
@@ -46,8 +46,12 @@ export function firstTouch(url: URL, referrer: string, saved: string | null) {
       const a = JSON.parse(saved);
       if (typeof a?.landing === "string" && /^\/(?!\/)/.test(a.landing)) {
         const prior = fields(k => a[k], a.landing, url.origin, a.referrer);
-        // A direct landing alone shouldn't mask a later campaign in this tab.
-        if (!prior.referrer && !hasTags(prior) && hasTags(incoming)) return incoming;
+        // Preserve the first tagged campaign, including directory referrals.
+        // Only enabled intake can retain a click ID over a bare referrer.
+        if (!hasTags(prior)) {
+          if (!prior.referrer && hasTags(incoming)) return incoming;
+          if (intakeReady && clicks.some(k => incoming[k])) return incoming;
+        }
         return prior;
       }
     } catch {

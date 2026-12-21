@@ -169,3 +169,20 @@ test("missing or restricted crypto leaves IDs to intake and retains conversions"
     Object.defineProperty(globalThis, "crypto", descriptor);
   }
 });
+
+test("only a valid ad click can displace a bare referral and explicit campaigns stay first", () => {
+  const prior = { landing: "/start", referrer: "https://search.test" };
+  const saved = JSON.stringify(prior);
+  for (const key of ["gclid", "gbraid", "wbraid"]) {
+    const arrival = url("/services?" + key + "=test_id&utm_medium=cpc");
+    const paid = firstTouch(arrival, "", saved, true);
+    assert.deepEqual(paid, { landing: "/services", [key]: "test_id", utm_medium: "cpc" });
+    assert.deepEqual(firstTouch(arrival, "", saved, false), prior);
+    for (const tagged of [paid, { ...prior, utm_source: "partner" }, { ...prior, rank: "7", city: "Denver" }]) {
+      assert.deepEqual(firstTouch(landing, "", JSON.stringify(tagged), true), tagged);
+    }
+  }
+  for (const query of ["gclid=bad%20id", "utm_source=other", "job=job-mix"]) {
+    assert.deepEqual(firstTouch(url("/?" + query), "", saved, true), prior);
+  }
+});

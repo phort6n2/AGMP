@@ -15,17 +15,17 @@ const source = readFileSync(new URL("../src/components/AuditConversion.tsx", imp
   .replace("export function AuditConversion()", "function AuditConversion()");
 const code = stripTypeScriptTypes(source, { mode: "strip" });
 
-function setup(ready, blockedStorage = false) {
+function setup(ready, blockedStorage = false, initial = {}) {
   const listeners = new Map();
   const sent = [];
-  let saved = null;
-  const location = { href: "https://example.test/", get pathname() { return new URL(this.href).pathname; } };
+  let saved = initial.saved ?? null;
+  const location = { href: initial.href ?? "https://example.test/", get pathname() { return new URL(this.href).pathname; } };
   class Element {
     closest() { return { getAttribute: () => "tel:+18555550100" }; }
   }
   class HTMLFormElement { id = "audit-fallback"; }
   const document = {
-    referrer: "",
+    referrer: initial.referrer ?? "",
     querySelector: () => ({ dataset: { key: "synthetic-widget" } }),
     addEventListener: (key, fn) => listeners.set(key, fn),
     removeEventListener: key => listeners.delete(key),
@@ -165,4 +165,26 @@ test("disabled intake never mounts the route observer or writes new identifiers"
   app.submit();
   assert.equal(app.saved(), null);
   assert.equal("gclid" in app.sent[0], false);
+});
+
+test("a paid reload after a referral keeps the click through to conversion only with intake on", () => {
+  const organic = setup(true, false, { referrer: "https://search.test/results?q=ignored" });
+  const initial = { saved: JSON.stringify(organic.saved()), href: "https://example.test/services?gclid=Glater3" };
+  organic.cleanup();
+
+  const paid = setup(true, false, initial);
+  paid.navigate("https://example.test/audit?job=mobile-repair");
+  paid.tap();
+  assert.deepEqual(paid.saved(), { landing: "/services", gclid: "Glater3" });
+  assert.equal(paid.sent[0].gclid, "Glater3");
+  assert.equal(paid.sent[0].job, "mobile-repair");
+  assert.equal("referrer" in paid.sent[0], false);
+  paid.cleanup();
+
+  const legacy = setup(false, false, initial);
+  legacy.submit();
+  assert.deepEqual(legacy.saved(), { landing: "/", referrer: "https://search.test" });
+  assert.equal(legacy.sent[0].referrer, "https://search.test");
+  assert.equal("gclid" in legacy.sent[0], false);
+  legacy.cleanup();
 });

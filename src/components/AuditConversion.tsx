@@ -19,7 +19,7 @@ function capture(previous?: ReturnType<typeof firstTouch>) {
       // Private browsing may block storage. Retain first touch in this layout.
     }
   }
-  const first = firstTouch(url, document.referrer, saved);
+  const first = firstTouch(url, document.referrer, saved, LEAD_INTAKE_READY);
   try {
     const stored = LEAD_INTAKE_READY ? first : legacyAttribution(first);
     // Pre-A3, an untagged arrival did not lock first-touch storage. Preserve
