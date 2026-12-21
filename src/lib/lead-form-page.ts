@@ -9,7 +9,7 @@ import { JOBS } from "@/lib/agency-lead-forward";
  * `{"ok":false}` on a white screen, which is the worst moment on the site to
  * show one. So each outcome is a short, readable page:
  *  - accepted: the request is in;
- *  - refused (no email): says what is missing and links back;
+ *  - refused (no shop name or valid email): says what is missing and links back;
  *  - not delivered: says nothing was recorded, tells the visitor that the
  *    Back button keeps what they typed, and gives the agency's own email and
  *    number, so the lead is never stranded on our failure.
@@ -44,8 +44,8 @@ function copy(outcome: FormOutcome, back: string): { title: string; body: string
       };
     case "refused":
       return {
-        title: "We need an email address",
-        body: `<p>Your request was not sent: we need an email address to send the audit to.</p>
+        title: "We need your shop name and email",
+        body: `<p>Your request was not sent: we need your shop name and a working email address to send the audit to.</p>
 <p>Use your browser's Back button to keep what you typed and add it, or <a href="${back}">start the form again</a>.</p>`,
       };
     case "unavailable":

@@ -45,6 +45,9 @@ import { formPage } from "@/lib/lead-form-page";
 /** GlassLeads refuses a body over 20,000 characters; refuse it here first. */
 const MAX_BODY = 20_000;
 
+/** The audit form's own email pattern (src/app/audit/page.tsx). */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /**
  * A native (no-script) form post: urlencoded, flat fields. Only a `form` is
  * accepted this way; an audit or a tap is sent by script, as JSON, and one
@@ -97,6 +100,19 @@ export async function POST(request: Request) {
 
   const event = agencyLeadEvent(data as Record<string, unknown>, new Date());
   const nurture = event?.kind === "audit" && event.isTest !== true;
+
+  // The no-script form is the AUDIT form: its confirmation says we have the
+  // shop name and the email and will send the audit there, so both must be
+  // here and the email must look like one. A phone alone is fine for the JSON
+  // contact contract, never for this page (Codex's review of 702779b).
+  if (
+    native &&
+    event?.kind === "form" &&
+    (!event.contact?.company || !EMAIL.test(event.contact.email ?? ""))
+  ) {
+    console.log(`[lead] native form ${event.eventId} refused: no shop name or valid email`);
+    return formPage("refused", event.job);
+  }
 
   if (event && event.kind === "form" && !event.contact?.email && !event.contact?.phone) {
     console.log(`[lead] form ${event.eventId} refused: no email or phone`);

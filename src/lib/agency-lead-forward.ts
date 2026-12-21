@@ -97,16 +97,18 @@ export function agencyLeadEvent(
 ): AgencyLeadEvent | null {
   // A `kind` that is present decides on its own: an unknown one is refused,
   // never rescued by a legacy `event` field riding beside it. Only a payload
-  // with NO kind is read the legacy way (Codex's review of a7faa28).
-  const claimedKind = text(data.kind, 20);
-  const kind: Kind | undefined =
-    claimedKind !== undefined
-      ? (KINDS as readonly string[]).includes(claimedKind)
-        ? (claimedKind as Kind)
-        : undefined
-      : data.event === "audit_submitted"
-        ? "audit"
-        : undefined;
+  // with NO kind PROPERTY is read the legacy way (Codex's reviews of a7faa28
+  // and 702779b): a kind that is there but null, blank, a number, an array or
+  // an object is an invalid kind, not an absent one, and goes nowhere.
+  const hasKind = Object.prototype.hasOwnProperty.call(data, "kind");
+  const claimedKind = typeof data.kind === "string" ? data.kind.trim() : undefined;
+  const kind: Kind | undefined = hasKind
+    ? claimedKind && (KINDS as readonly string[]).includes(claimedKind)
+      ? (claimedKind as Kind)
+      : undefined
+    : data.event === "audit_submitted"
+      ? "audit"
+      : undefined;
   if (!kind) return null;
 
   const claimedId = typeof data.eventId === "string" ? data.eventId : "";

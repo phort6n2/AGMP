@@ -87,6 +87,13 @@ async function main() {
     assert.equal(agencyLeadEvent({}, now, fixedId), null);
   });
 
+  await check("a present but malformed kind is invalid, not absent: never read as a legacy audit", () => {
+    for (const kind of [null, "", "   ", ["audit"], { a: 1 }, 7, true]) {
+      assert.equal(agencyLeadEvent({ kind, event: "audit_submitted" }, now, fixedId), null, JSON.stringify(kind));
+    }
+    assert.equal(agencyLeadEvent({ event: "audit_submitted" }, now, fixedId)?.kind, "audit");
+    assert.equal(agencyLeadEvent({ kind: " audit " }, now, fixedId)?.kind, "audit");
+  });
   await check("a present kind decides alone: the legacy event field never rescues or overrides it", () => {
     assert.equal(agencyLeadEvent({ kind: "purchase", event: "audit_submitted" }, now, fixedId), null);
     assert.equal(agencyLeadEvent({ kind: "call_tap", event: "audit_submitted" }, now, fixedId)?.kind, "call_tap");

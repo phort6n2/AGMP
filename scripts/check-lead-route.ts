@@ -77,6 +77,16 @@ async function main() {
     assert.equal(r.status, 200);
   });
 
+  for (const [label, kind] of [
+    ["null", null], ["empty", ""], ["whitespace", "   "], ["an array", ["audit"]],
+    ["an object", { a: "audit" }], ["a number", 7],
+  ] as const) {
+    await check(`a present but ${label} kind beside the legacy audit event: no destination`, async () => {
+      await post({ kind, event: "audit_submitted" });
+      assert.deepEqual(calls, []);
+    });
+  }
+
   await check("a test audit never reaches nurture (GlassLeads still records it)", async () => {
     await post({ kind: "audit", eventId: "brw_test_123", isTest: true });
     await post({ event: "audit_submitted", isTest: true });
@@ -216,9 +226,34 @@ async function main() {
     const { email: _e, ...noEmail } = a3;
     const r = await native(noEmail);
     assert.equal(r.status, 422);
-    assert.match(r.html, /role="alert"[^>]*>We need an email address/);
+    assert.match(r.html, /role="alert"[^>]*>We need your shop name and email/);
     assert.match(r.html, /href="\/audit\?job=mobile-repair"/);
     assert.deepEqual(calls, []);
+  });
+  for (const [label, change] of [
+    ["a phone but no email", { email: undefined, phone: "5550000000" }],
+    ["a phone and an invalid email", { email: "not-an-email", phone: "5550000000" }],
+    ["an email with a space", { email: "a b@example.test" }],
+    ["no shop name", { company: undefined }],
+    ["a blank shop name", { company: "   " }],
+  ] as const) {
+    await check(`native form with ${label}: 422 page, nothing sent, never "is in"`, async () => {
+      const fields: Record<string, string> = { ...a3 };
+      for (const [k, v] of Object.entries(change)) {
+        if (v === undefined) delete fields[k];
+        else fields[k] = v;
+      }
+      const r = await native(fields);
+      assert.equal(r.status, 422);
+      assert.match(r.html, /We need your shop name and email/);
+      assert.equal(r.html.includes("is in"), false);
+      assert.deepEqual(calls, []);
+    });
+  }
+  await check("the JSON contact contract is unchanged: a phone-only form is still recorded", async () => {
+    const r = await post({ kind: "form", eventId: "brw_phone_only1", contact: { phone: "5550000000" } });
+    assert.equal(r.status, 200);
+    assert.deepEqual(calls, [GLASS]);
   });
   for (const [label, s] of [["503", 503], ["500", 500], ["401", 401], ["a network failure", "throw"]] as const) {
     await check(`native form, GlassLeads ${label}: a recoverable 503 page, never "is in"`, async () => {
