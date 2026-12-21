@@ -8,6 +8,9 @@ const formatCount = new Intl.NumberFormat("en-US");
 
 /** The homepage only receives the last eligible month and approved figures. */
 export async function AgencyProofStats() {
+  // A disabled rollout must leave the homepage unchanged, including the CTA.
+  if (!AGENCY_STATS_READY) return null;
+
   const snapshot = await readAgencyStats(AGENCY_STATS_READY, () => process.env.AGENCY_LEAD_SECRET);
 
   return (
@@ -17,10 +20,10 @@ export async function AgencyProofStats() {
           <div className="grid gap-7 lg:grid-cols-[1fr_1.15fr] lg:items-start">
             <div>
               <h2 id="agency-proof-heading" className="font-display text-3xl font-bold leading-tight text-white">
-                See the inquiries your marketing brings in.
+                Monthly results across participating auto glass shops
               </h2>
               <p className="mt-3 max-w-lg leading-relaxed text-ink-200">
-                We track quote requests and calls to help auto glass shops understand how customers reach them.
+                Each figure covers a group of shops. We keep individual shop results private.
               </p>
               <div className="mt-6">
                 <Button href="/audit" variant="outline" className={styles.cta} withArrow>Get your free audit</Button>
@@ -29,7 +32,7 @@ export async function AgencyProofStats() {
             {snapshot ? (
               <div>
                 <p className="text-sm font-semibold text-ink-100">
-                  Across participating auto glass shops · {snapshotMonth(snapshot.month)}
+                  {snapshotMonth(snapshot.month)}
                 </p>
                 <dl className="mt-3 grid gap-3 sm:grid-cols-2">
                   {snapshot.leadsDelivered !== undefined && (
@@ -55,6 +58,11 @@ export async function AgencyProofStats() {
                     </div>
                   )}
                 </dl>
+                {snapshot.leadsDelivered !== undefined && snapshot.callsTracked !== undefined && (
+                  <p className="mt-4 text-sm text-ink-200">
+                    A tracked call can also count as a lead. Adding these figures could count the same inquiry twice.
+                  </p>
+                )}
                 <p className="mt-4 text-sm text-ink-200">
                   Shop-local calendar month. As of {snapshotDate(snapshot.asOf)} (Mountain time).
                   Only figures meeting our privacy threshold are shown.

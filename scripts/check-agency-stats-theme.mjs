@@ -62,3 +62,24 @@ test("both fallback and eligible-stat text colors meet 4.5:1 on the light surfac
   // The redesign's paragraph color must not be applied on the dark card.
   assert.ok(contrast(rule(" p").color, "#0f1424") < 4.5);
 });
+
+test("disabled stats return before reading the snapshot or rendering the fallback", () => {
+  assert.match(component, /async function AgencyProofStats\(\)\s*\{\s*(?:\/\/[^\n]*\s*)?if \(!AGENCY_STATS_READY\) return null;\s*const snapshot = await readAgencyStats\(/);
+});
+
+test("dark homepage text meets 4.5:1 against the panel and metric cards", () => {
+  const globals = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const colors = new Map([...globals.matchAll(/--color-([\w-]+):\s*(#[\da-f]+);/gi)]
+    .map(([, name, hex]) => [name, hex]));
+  colors.set("white", "#fff");
+  const backgrounds = new Set([...component.matchAll(/\bbg-([\w-]+)/g)].map(m => m[1]));
+  const foregrounds = new Set([...component.matchAll(/\btext-([\w-]+)/g)]
+    .map(m => m[1]).filter(name => colors.has(name)));
+  assert.deepEqual(backgrounds, new Set(["ink-850", "ink-900"]));
+  assert.deepEqual(foregrounds, new Set(["white", "ink-100", "ink-200", "glass-200"]));
+  for (const bg of backgrounds) {
+    for (const fg of foregrounds) {
+      assert.ok(contrast(colors.get(fg), colors.get(bg)) >= 4.5, fg + " on " + bg);
+    }
+  }
+});
