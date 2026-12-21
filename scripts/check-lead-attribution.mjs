@@ -182,7 +182,37 @@ test("only a valid ad click can displace a bare referral and explicit campaigns 
       assert.deepEqual(firstTouch(landing, "", JSON.stringify(tagged), true), tagged);
     }
   }
-  for (const query of ["gclid=bad%20id", "utm_source=other", "job=job-mix"]) {
+  for (const query of ["gclid=bad%20id", "utm_source=other"]) {
     assert.deepEqual(firstTouch(url("/?" + query), "", saved, true), prior);
   }
+});
+
+
+test("enabled intake keeps the most recent allowed job independently of campaign credit", () => {
+  for (const prior of [
+    { landing: "/" },
+    { landing: "/", referrer: "https://search.test" },
+    { landing: "/", utm_source: "wrhq", rank: "7" },
+    { landing: "/", gclid: "first" },
+  ]) {
+    const selected = firstTouch(url("/audit?job=windshield-adas"), "", JSON.stringify(prior), true);
+    assert.deepEqual(selected, { ...prior, job: "windshield-adas" });
+    const changed = firstTouch(url("/audit?job=mobile-repair"), "", JSON.stringify(selected), true);
+    assert.deepEqual(changed, { ...prior, job: "mobile-repair" });
+    const revisited = firstTouch(url("/audit?job=unlisted"), "", JSON.stringify(changed), true);
+    assert.deepEqual(revisited, changed);
+    assert.equal(makeEvent("audit", revisited, url("/audit"), null).job, "mobile-repair");
+    const form = new FormData();
+    form.set("kind", "form");
+    prepareForm(form, revisited, url("/audit"));
+    assert.equal(form.get("job"), "mobile-repair");
+  }
+});
+
+test("a later first paid click keeps the job without overwriting earlier campaign rules", () => {
+  const prior = { landing: "/", referrer: "https://search.test", job: "mobile-repair" };
+  const paid = firstTouch(url("/services?gclid=first"), "", JSON.stringify(prior), true);
+  assert.deepEqual(paid, { landing: "/services", gclid: "first", job: "mobile-repair" });
+  const updated = firstTouch(url("/audit?job=job-mix&gclid=second"), "", JSON.stringify(paid), true);
+  assert.deepEqual(updated, { ...paid, job: "job-mix" });
 });

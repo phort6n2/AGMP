@@ -48,11 +48,18 @@ export function firstTouch(url: URL, referrer: string, saved: string | null, int
         const prior = fields(k => a[k], a.landing, url.origin, a.referrer);
         // Preserve the first tagged campaign, including directory referrals.
         // Only enabled intake can retain a click ID over a bare referrer.
-        if (!hasTags(prior)) {
-          if (!prior.referrer && hasTags(incoming)) return incoming;
-          if (intakeReady && clicks.some(k => incoming[k])) return incoming;
-        }
-        return prior;
+        const replaceTouch = !hasTags(prior) && (
+          (!prior.referrer && hasTags(incoming)) ||
+          (intakeReady && clicks.some(k => incoming[k]))
+        );
+        const touch = replaceTouch ? incoming : prior;
+        // Job preference is the latest explicit choice, independent of the
+        // marketing touch. Keep it when the visitor returns without a query
+        // or an initial untagged/referral touch yields to a paid arrival.
+        // While intake is disabled, preserve the original legacy behavior.
+        if (!intakeReady) return touch;
+        const job = incoming.job ?? prior.job;
+        return job ? { ...touch, job } : touch;
       }
     } catch {
       // Replace damaged session data.

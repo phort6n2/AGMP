@@ -175,7 +175,7 @@ test("a paid reload after a referral keeps the click through to conversion only 
   const paid = setup(true, false, initial);
   paid.navigate("https://example.test/audit?job=mobile-repair");
   paid.tap();
-  assert.deepEqual(paid.saved(), { landing: "/services", gclid: "Glater3" });
+  assert.deepEqual(paid.saved(), { landing: "/services", gclid: "Glater3", job: "mobile-repair" });
   assert.equal(paid.sent[0].gclid, "Glater3");
   assert.equal(paid.sent[0].job, "mobile-repair");
   assert.equal("referrer" in paid.sent[0], false);
@@ -187,4 +187,26 @@ test("a paid reload after a referral keeps the click through to conversion only 
   assert.equal(legacy.sent[0].referrer, "https://search.test");
   assert.equal("gclid" in legacy.sent[0], false);
   legacy.cleanup();
+});
+
+
+test("the latest explicit job survives a query-free audit after a tagged landing", () => {
+  for (const blockedStorage of [false, true]) {
+    const app = setup(true, blockedStorage, { href: "https://example.test/?gclid=first_click&utm_source=google" });
+    app.navigate("https://example.test/audit?job=windshield-adas");
+    app.navigate("https://example.test/audit?job=door-back-glass");
+    app.navigate("https://example.test/audit");
+    app.submit();
+    assert.equal(app.sent[0].job, "door-back-glass");
+    assert.equal(app.sent[0].gclid, "first_click");
+    assert.equal(app.sent[0].landing, "/");
+    if (!blockedStorage) {
+      assert.equal(app.saved().job, "door-back-glass");
+      const reloaded = setup(true, false, { saved: JSON.stringify(app.saved()), href: "https://example.test/audit" });
+      reloaded.tap();
+      assert.equal(reloaded.sent[0].job, "door-back-glass");
+      reloaded.cleanup();
+    }
+    app.cleanup();
+  }
 });
