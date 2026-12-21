@@ -12,6 +12,7 @@ export async function AgencyProofStats() {
   if (!AGENCY_STATS_READY) return null;
 
   const snapshot = await readAgencyStats(AGENCY_STATS_READY, () => process.env.AGENCY_LEAD_SECRET);
+  if (!snapshot) return null;
 
   return (
     <section className={`${styles.root} py-12 sm:py-16`} aria-labelledby="agency-proof-heading">
@@ -29,56 +30,44 @@ export async function AgencyProofStats() {
                 <Button href="/audit" variant="outline" className={styles.cta} withArrow>Get your free audit</Button>
               </div>
             </div>
-            {snapshot ? (
-              <div>
-                <p className="text-sm font-semibold text-ink-100">
-                  {snapshotMonth(snapshot.month)}
-                </p>
-                <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {snapshot.leadsDelivered !== undefined && (
-                    <div className={`${styles.card} rounded-2xl border border-white/10 bg-ink-900 p-5`}>
-                      <dt className={`${styles.metricLabel} font-semibold text-ink-100`}>Leads delivered</dt>
-                      <dd className={`${styles.metricValue} mt-2 break-words font-display text-3xl font-extrabold tabular-nums text-glass-200`}>
-                        {formatCount.format(snapshot.leadsDelivered)}
-                      </dd>
-                      <dd className={`${styles.metricText} mt-2 text-sm leading-relaxed text-ink-200`}>
-                        Quote forms, calls and texts, counted once per person per shop per day.
-                      </dd>
-                    </div>
-                  )}
-                  {snapshot.callsTracked !== undefined && (
-                    <div className={`${styles.card} rounded-2xl border border-white/10 bg-ink-900 p-5`}>
-                      <dt className={`${styles.metricLabel} font-semibold text-ink-100`}>Calls tracked</dt>
-                      <dd className={`${styles.metricValue} mt-2 break-words font-display text-3xl font-extrabold tabular-nums text-glass-200`}>
-                        {formatCount.format(snapshot.callsTracked)}
-                      </dd>
-                      <dd className={`${styles.metricText} mt-2 text-sm leading-relaxed text-ink-200`}>
-                        Calls to tracked shop numbers, answered or unanswered.
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-                {snapshot.leadsDelivered !== undefined && snapshot.callsTracked !== undefined && (
-                  <p className="mt-4 text-sm text-ink-200">
-                    A tracked call can also count as a lead. Adding these figures could count the same inquiry twice.
-                  </p>
+            <div>
+              <p className="text-sm font-semibold text-ink-100">
+                {snapshotMonth(snapshot.month)}
+              </p>
+              <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                {snapshot.leadsDelivered !== undefined && (
+                  <div className={`${styles.card} rounded-2xl border border-white/10 bg-ink-900 p-5`}>
+                    <dt className={`${styles.metricLabel} font-semibold text-ink-100`}>Leads delivered</dt>
+                    <dd className={`${styles.metricValue} mt-2 break-words font-display text-3xl font-extrabold tabular-nums text-glass-200`}>
+                      {formatCount.format(snapshot.leadsDelivered)}
+                    </dd>
+                    <dd className={`${styles.metricText} mt-2 text-sm leading-relaxed text-ink-200`}>
+                      Quote forms, calls and texts, counted once per person per shop per day.
+                    </dd>
+                  </div>
                 )}
+                {snapshot.callsTracked !== undefined && (
+                  <div className={`${styles.card} rounded-2xl border border-white/10 bg-ink-900 p-5`}>
+                    <dt className={`${styles.metricLabel} font-semibold text-ink-100`}>Calls tracked</dt>
+                    <dd className={`${styles.metricValue} mt-2 break-words font-display text-3xl font-extrabold tabular-nums text-glass-200`}>
+                      {formatCount.format(snapshot.callsTracked)}
+                    </dd>
+                    <dd className={`${styles.metricText} mt-2 text-sm leading-relaxed text-ink-200`}>
+                      Calls to tracked shop numbers, answered or unanswered.
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              {snapshot.leadsDelivered !== undefined && snapshot.callsTracked !== undefined && (
                 <p className="mt-4 text-sm text-ink-200">
-                  Shop-local calendar month. As of {snapshotDate(snapshot.asOf)} (Mountain time).
-                  Only figures meeting our privacy threshold are shown.
+                  A tracked call can also count as a lead. Adding these figures could count the same inquiry twice.
                 </p>
-              </div>
-            ) : (
-              <div className={`${styles.card} rounded-2xl border border-white/10 bg-ink-900 p-6`}>
-                <h3 className="font-display text-lg font-bold text-white">Monthly agency results</h3>
-                <p className="mt-2 leading-relaxed text-ink-200">
-                  Only combined results from enough participating shops are published.
-                </p>
-                <p className="mt-4 text-sm text-ink-200">
-                  Monthly figures are currently unavailable.
-                </p>
-              </div>
-            )}
+              )}
+              <p className="mt-4 text-sm text-ink-200">
+                Shop-local calendar month. As of {snapshotDate(snapshot.asOf)} (Mountain time).
+                Only figures meeting our privacy threshold are shown.
+              </p>
+            </div>
           </div>
         </div>
       </Container>

@@ -46,10 +46,10 @@ test("light theme hooks are scoped to this component inside the redesigned homep
   assert.match(rule(" .cta:focus-visible").outline, /^3px solid /);
 });
 
-test("both fallback and eligible-stat text colors meet 4.5:1 on the light surfaces", () => {
+test("eligible-stat text colors meet 4.5:1 on the light surfaces", () => {
   const panel = rule(" .panel").background;
   const card = rule(" .card").background;
-  for (const selector of [" h2", " h3", " p"]) {
+  for (const selector of [" h2", " p"]) {
     for (const bg of [panel, card]) assert.ok(contrast(rule(selector).color, bg) >= 4.5, selector);
   }
   for (const selector of [" .metricLabel", " .metricValue", " .metricText"]) {
@@ -63,7 +63,7 @@ test("both fallback and eligible-stat text colors meet 4.5:1 on the light surfac
   assert.ok(contrast(rule(" p").color, "#0f1424") < 4.5);
 });
 
-test("disabled stats return before reading the snapshot or rendering the fallback", () => {
+test("disabled stats return before reading the snapshot", () => {
   assert.match(component, /async function AgencyProofStats\(\)\s*\{\s*(?:\/\/[^\n]*\s*)?if \(!AGENCY_STATS_READY\) return null;\s*const snapshot = await readAgencyStats\(/);
 });
 
@@ -82,4 +82,9 @@ test("dark homepage text meets 4.5:1 against the panel and metric cards", () => 
       assert.ok(contrast(colors.get(fg), colors.get(bg)) >= 4.5, fg + " on " + bg);
     }
   }
+});
+
+test("an unavailable snapshot hides the whole section, including its audit link", () => {
+  assert.match(component, /const snapshot = await readAgencyStats\([^\n]+\);\s*if \(!snapshot\) return null;\s*return \(\s*<section/);
+  assert.doesNotMatch(component, /figures are currently unavailable/i);
 });
