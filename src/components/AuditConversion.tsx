@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { createElement, Suspense, useEffect, useRef, type RefObject } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import Clarity from "@microsoft/clarity";
 import { site } from "@/lib/site";
 import {
@@ -43,7 +44,19 @@ function send(payload: object) {
   });
 }
 
+// Observe both pathname and query changes. This has its own Suspense boundary
+// so reading search params cannot opt the entire static layout into CSR.
+function AttributionNavigation({ refresh }: { refresh: RefObject<(() => void) | null> }) {
+  const pathname = usePathname();
+  const query = useSearchParams()?.toString();
+  useEffect(() => {
+    refresh.current?.();
+  }, [pathname, query, refresh]);
+  return null;
+}
+
 export function AuditConversion() {
+  const refresh = useRef<(() => void) | null>(null);
   useEffect(() => {
     let first = capture();
     const accept = auditGuard();
@@ -55,6 +68,7 @@ export function AuditConversion() {
       first = capture(first);
       return first;
     };
+    if (LEAD_INTAKE_READY) refresh.current = currentTouch;
     const widget = () => document.querySelector<HTMLElement>("[id^='mwa-key-']")?.dataset.key ?? null;
 
     const onSubmit = () => {
@@ -99,11 +113,16 @@ export function AuditConversion() {
       document.addEventListener("formdata", onFormData);
     }
     return () => {
+      refresh.current = null;
       document.removeEventListener("mwaWidgetAfterSubmit", onSubmit);
       document.removeEventListener("click", onClick);
       document.removeEventListener("formdata", onFormData);
     };
   }, []);
 
-  return null;
+  // Remain mounted independently of route suspension. When intake is off,
+  // do not mount the navigation reader or change the legacy capture behavior.
+  return LEAD_INTAKE_READY
+    ? createElement(Suspense, { fallback: null }, createElement(AttributionNavigation, { refresh }))
+    : null;
 }

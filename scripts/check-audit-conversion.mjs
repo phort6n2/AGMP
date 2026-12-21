@@ -7,7 +7,8 @@ import * as attribution from "../src/lib/lead-attribution.ts";
 // Exercise the actual component's event handlers in a small synthetic DOM.
 // Replace only framework imports and provide no network-capable fetch.
 const source = readFileSync(new URL("../src/components/AuditConversion.tsx", import.meta.url), "utf8")
-  .replace(/^import \{ useEffect \} from "react";\n/m, "")
+  .replace(/^import \{[^\n]+\} from "react";\n/m, "")
+  .replace(/^import \{[^\n]+\} from "next\/navigation";\n/m, "")
   .replace(/^import Clarity from "@microsoft\/clarity";\n/m, "")
   .replace(/^import \{ site \} from "@\/lib\/site";\n/m, "")
   .replace(/import \{[\s\S]*?\} from "@\/lib\/lead-attribution";\n/, "")
@@ -34,9 +35,15 @@ function setup(ready, blockedStorage = false) {
     setItem(key, value) { if (blockedStorage) throw Error("storage blocked"); saved = value; },
   };
   const effects = [];
+  const Suspense = Symbol("Suspense");
   const deps = {
     ...attribution, LEAD_INTAKE_READY: ready,
-    useEffect: fn => effects.push(fn()),
+    useEffect: fn => { const dispose = fn(); if (typeof dispose === "function") effects.push(dispose); },
+    useRef: value => ({ current: value }),
+    usePathname: () => location.pathname,
+    useSearchParams: () => new URL(location.href).searchParams,
+    Suspense,
+    createElement: (type, props, ...children) => ({ type, props, children }),
     Clarity: { event() {}, setTag() {}, upgrade() {} },
     site: { phone: "(855) 555-0100" },
     window: { location }, document, sessionStorage, Element, HTMLFormElement,
@@ -47,8 +54,17 @@ function setup(ready, blockedStorage = false) {
     },
     performance: { now: () => 3000 },
   };
-  new Function(...Object.keys(deps), code + "\nAuditConversion();")(...Object.values(deps));
+  const root = new Function(...Object.keys(deps), code + "\nreturn AuditConversion();")(...Object.values(deps));
+  // Model rerenders of only the navigation observer; the parent listener
+  // remains mounted, just as it does in the Next App Router root layout.
+  function renderObserver(node) {
+    if (!node) return;
+    if (node.type === Suspense) node.children.forEach(renderObserver);
+    else if (typeof node.type === "function") renderObserver(node.type(node.props));
+  }
+  renderObserver(root);
   return {
+    navigate: href => { location.href = href; renderObserver(root); },
     location, sent, saved: () => saved && JSON.parse(saved),
     submit: () => listeners.get("mwaWidgetAfterSubmit")(),
     tap: () => listeners.get("click")({ button: 0, defaultPrevented: false, target: new Element() }),
@@ -114,4 +130,39 @@ test("off leaves the mount-only legacy contract and enables no form or tap liste
   assert.equal(app.listeners.has("formdata"), false);
   assert.equal("gclid" in app.sent[0] || "job" in app.sent[0] || "eventId" in app.sent[0], false);
   assert.equal(app.sent[0].event, "audit_submitted");
+});
+
+test("a tagged intermediate navigation is recorded before an untagged conversion", () => {
+  for (const blockedStorage of [false, true]) {
+    const app = setup(true, blockedStorage);
+    app.navigate("https://example.test/services?utm_source=google&gclid=intermediate");
+    if (!blockedStorage) assert.equal(app.saved().gclid, "intermediate");
+    app.navigate("https://example.test/audit");
+    app.submit();
+    assert.equal(app.sent[0].gclid, "intermediate");
+    assert.equal(app.sent[0].landing, "/services");
+    assert.equal(app.sent[0].page, "/audit");
+    app.cleanup();
+  }
+});
+
+test("query-only navigation captures a tagged arrival and later tags cannot replace it", () => {
+  const app = setup(true);
+  app.navigate("https://example.test/?wbraid=query_only");
+  app.navigate("https://example.test/?gclid=later");
+  app.navigate("https://example.test/contact");
+  app.tap();
+  assert.equal(app.sent[0].wbraid, "query_only");
+  assert.equal("gclid" in app.sent[0], false);
+  assert.equal(app.sent[0].landing, "/");
+  app.cleanup();
+});
+
+test("disabled intake never mounts the route observer or writes new identifiers", () => {
+  const app = setup(false);
+  app.navigate("https://example.test/?gclid=ignored");
+  app.navigate("https://example.test/audit");
+  app.submit();
+  assert.equal(app.saved(), null);
+  assert.equal("gclid" in app.sent[0], false);
 });
