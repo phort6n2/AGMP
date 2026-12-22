@@ -157,7 +157,7 @@ export default function FrameworkPage() {
                   {
                     icon: IconChart,
                     title: "Separate the scoreboards",
-                    body: "Calls and forms measure opportunities. Shop-marked bookings and revenue remain labeled as the shop&apos;s outcomes.",
+                    body: "Calls and forms measure opportunities. Shop-marked bookings and revenue remain labeled as the shop's outcomes.",
                   },
                 ].map((p) => (
                   <div key={p.title} className="flex gap-4">
