@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { agencyLeadEvent } from "../src/lib/agency-lead-forward.ts";
 import { homeDirectoryLink } from "../src/lib/home-directory-links.ts";
 import { getPost } from "../src/lib/posts.ts";
 import { site } from "../src/lib/site.ts";
@@ -90,15 +91,33 @@ test("homepage keyboard focus has at least 3:1 contrast on light and dark sectio
   }
 });
 
-test("every shop plan keeps its supported job value when opening the audit", () => {
-  const plans = home.match(/const jobs = \[([\s\S]*?)\] as const;/)?.[1] ?? "";
-  const keys = [...plans.matchAll(/key: "([^"]+)"/g)].map(m => m[1]);
+const plans = home.match(/const jobs = \[([\s\S]*?)\] as const;/)?.[1] ?? "";
+const keys = [...plans.matchAll(/key: "([^"]+)"/g)].map(m => m[1]);
+
+test("homepage declares five job plans and builds /audit?job= links from their keys", () => {
   assert.deepEqual(keys, [
     "windshield-adas", "insurance-replacement", "mobile-repair", "door-back-glass", "job-mix",
   ]);
   assert.equal((plans.match(/plan: "[^"]+"/g) ?? []).length, keys.length);
   assert.ok(home.includes('href="#jobs"') && home.includes('id="jobs"'));
   assert.ok(home.includes('href={"/audit?job=" + key}'));
+});
+
+// This covers the receiver only. The browser must still supply job at submission.
+test("the lead mapper accepts each supplied homepage job separately from attribution", () => {
+  const now = new Date("2026-01-01T00:00:00Z");
+  const touch = { utm_source: "directory", city: "Test City", rank: "2" };
+  const map = fields => agencyLeadEvent(
+    { event: "audit_submitted", ...touch, ...fields }, now, () => "synthetic-audit",
+  );
+  const baseline = map({});
+  assert.deepEqual(baseline, {
+    eventId: "synthetic-audit", kind: "audit", occurredAt: now.toISOString(), ...touch,
+  });
+  for (const job of keys) {
+    assert.deepEqual(map({ job }), { ...baseline, job });
+  }
+  assert.deepEqual(map({ job: "unsupported" }), baseline);
 });
 
 test("each shop guide links to a distinct published article", () => {
