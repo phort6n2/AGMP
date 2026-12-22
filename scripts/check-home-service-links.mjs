@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { homeDirectoryLink } from "../src/lib/home-directory-links.ts";
+import { getPost } from "../src/lib/posts.ts";
 import { site } from "../src/lib/site.ts";
 import { servicesContent } from "../src/lib/services-content.ts";
 
@@ -87,4 +88,21 @@ test("homepage keyboard focus has at least 3:1 contrast on light and dark sectio
     const ratio = (high + 0.05) / (low + 0.05);
     assert.ok(ratio >= 3, `focus ${ring} on ${background}: ${ratio.toFixed(2)}:1`);
   }
+});
+
+test("every shop plan keeps its supported job value when opening the audit", () => {
+  const plans = home.match(/const jobs = \[([\s\S]*?)\] as const;/)?.[1] ?? "";
+  const keys = [...plans.matchAll(/key: "([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(keys, [
+    "windshield-adas", "insurance-replacement", "mobile-repair", "door-back-glass", "job-mix",
+  ]);
+  assert.equal((plans.match(/plan: "[^"]+"/g) ?? []).length, keys.length);
+  assert.ok(home.includes('href="#jobs"') && home.includes('id="jobs"'));
+  assert.ok(home.includes('href={"/audit?job=" + key}'));
+});
+
+test("each shop guide links to a distinct published article", () => {
+  const slugs = [...home.matchAll(/href="\/blog\/([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(slugs).size, 3);
+  for (const slug of slugs) assert.ok(getPost(slug), slug);
 });

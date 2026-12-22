@@ -6,13 +6,17 @@ import { site } from "@/lib/site";
 import { homeDirectoryLink } from "@/lib/home-directory-links";
 import "./shop-home.css";
 
-export const metadata: Metadata = {
-  title: { absolute: "Auto Glass Marketing Agency | More Booked Jobs | AGMP" },
-  description:
-    "Auto glass marketing for independent shops: local SEO, Google Ads, websites, and AI visibility measured in qualified calls and booked glass jobs.",
-  alternates: { canonical: "/" },
-};
+const title = "Auto Glass Marketing Agency | SEO, Google Ads & Websites";
+const description =
+  "Get a free marketing audit for your auto glass shop. See how Google Ads, local SEO and your website can bring in more of the jobs you want in your service area.";
 
+export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", title, description, url: site.url, siteName: site.name },
+  twitter: { card: "summary_large_image", title, description },
+};
 
 const faqs = [
   {
@@ -23,7 +27,7 @@ const faqs = [
   {
     question: "Why hire an auto glass marketing specialist?",
     answer:
-      "A specialist already understands mobile service areas, cash versus insurance intent, calibration attachment, insurer steering, urgent search behavior, and the difference between a cheap lead and a profitable glass job. That context changes the keywords, landing pages, tracking, and reporting.",
+      "A driver looking for a mobile chip repair needs a different answer than someone replacing a windshield with a camera. We use your service area, calibration options and insurance process to decide which searches to target and what each page should explain.",
   },
   {
     question: "How much does auto glass marketing cost?",
@@ -38,12 +42,12 @@ const faqs = [
   {
     question: "Do you work with mobile-only auto glass businesses?",
     answer:
-      "Yes. Mobile shops need especially careful service-area targeting so ad spend and Maps visibility line up with profitable drive times, technician capacity, and the job types each route can handle.",
+      "Yes. We start with the towns you can reach profitably. A trip that makes sense for a replacement might take too much time for a single chip repair, so we plan the coverage for each service separately.",
   },
   {
     question: "How do you track whether marketing creates real jobs?",
     answer:
-      "We track qualified calls and forms back to the campaign or search channel that created them. When your booking process or CRM supports it, those opportunities can be reconciled with booked jobs so reporting moves beyond clicks and rankings.",
+      "We track calls and quote requests by source. When your team records which ones booked, we can compare the cost per booked job across campaigns. A phone call alone counts as an inquiry.",
   },
   {
     question: "What stays with me if I leave?",
@@ -62,69 +66,184 @@ const faqSchema = {
   })),
 };
 
-
 const channels = [
   ["Google Ads", "google-ads", IconTarget, "Put your shop in front of drivers searching for a windshield replacement, chip repair or another service you want more of."],
-  ["Google Maps", "local-seo#google-maps", IconMap, "Help nearby drivers find your shop when they search for “auto glass near me.” We keep your Google Business Profile up to date with your hours, services and service area."],
+  ["Google Maps", "local-seo#google-maps", IconMap, "We keep your Google Business Profile current and track where your shop shows up for nearby drivers each week."],
   ["Google Search", "local-seo#google-search", IconSearch, "We build pages for the jobs you do and the towns you serve so drivers can find you in Google’s unpaid search results."],
-  ["AI Search", "local-seo#ai-search", IconSparkle, "We make your shop’s services and coverage clear across the web so tools like ChatGPT and Google’s AI answers can find accurate information about your business."],
+  ["AI Search", "local-seo#ai-search", IconSparkle, "We check how AI tools describe your shop and make your services and coverage clear across the web."],
   ["Websites", "web-design", IconLayout, "Make it easy for drivers to call or request a quote from their phone. They can send vehicle details and a photo of the damage."],
   ["Online Directories", "directory", IconList, "Show up where drivers compare local shops, including Windshield Repair HQ. Give them your services, reviews and a way to request a quote."],
 ] as const;
 
 const jobs = [
-  ["Windshield replacements with ADAS", "windshield-adas"],
-  ["Insurance replacements", "insurance-replacement"],
-  ["Mobile repairs closer to home", "mobile-repair"],
-  ["Door and back glass", "door-back-glass"],
-  ["A better mix of jobs", "job-mix"],
+  {
+    label: "Windshield replacements with ADAS",
+    key: "windshield-adas",
+    plan: "Show drivers with a windshield camera how you handle recalibration and where it happens. Ask for the vehicle year, make and model up front so your team can check the glass and quote the right work.",
+  },
+  {
+    label: "Insurance replacements",
+    key: "insurance-replacement",
+    plan: "Send insurance searches to a page explaining how your shop handles a claim. Give drivers a way to ask about their deductible before booking, with coverage confirmed by their insurer.",
+  },
+  {
+    label: "Mobile repairs closer to home",
+    key: "mobile-repair",
+    plan: "Map the towns where a chip repair pays for the drive. Limit repair ads to those areas and ask for the ZIP code and a damage photo before sending a tech.",
+  },
+  {
+    label: "Door and back glass",
+    key: "door-back-glass",
+    plan: "Give a driver with a smashed side window a direct path to a quote. Show your hours and a tap-to-call button, then ask which window broke so your team can check stock.",
+  },
+  {
+    label: "A better mix of jobs",
+    key: "job-mix",
+    plan: "Separate repair, replacement and calibration inquiries. Compare the jobs your team actually booked with the time each one took, then prioritize the work that fits your open bays.",
+  },
 ] as const;
 
 export default function Home() {
- return <div className="shopHome">
- <section className="wrap split">
-  <div><small>For independent shops</small>
-  <h1>Auto glass marketing built around the jobs you want.</h1>
-  <p>Want more windshield replacements with calibration? More mobile jobs close to home? We manage Google Ads, local SEO and websites for auto glass shops, and track which calls turn into work.</p>
-  <div className="actions"><Link className="primary" href="/audit">Get my free shop audit →</Link><Link href="/about">Meet Matt</Link></div>
-  </div>
-  <figure><Image priority src="/founder.webp" alt="Matt Lubbes, founder of Auto Glass Marketing Pros" width={860} height={860} sizes="(max-width:900px) 90vw, 490px"/><figcaption><strong>Matt Lubbes</strong> &nbsp; / &nbsp; Founder</figcaption></figure>
- </section>
- <div className="strip"><div className="wrap"><span>Exclusively auto glass</span><span>Month-to-month service</span><span>You own your Google Ads account</span></div></div>
- <section className="wrap split">
- <div><small>Start with your schedule</small><h2>Which jobs would you take more of?</h2>
- <p>A call for a chip repair 45 miles away and a windshield replacement down the street can look identical in an ad report. They mean very different things to your shop.</p>
- <p>Choose the kind of work you want to grow. Open a free audit on any device, or tell me which jobs you want when we talk through your results.</p>
- <div className="actions"><a href={site.smsHref}>Text Matt</a><a href={"mailto:"+site.email}>Email Matt</a></div></div>
- <div className="paper"><small>Start your free audit</small>
- {jobs.map(([label,key])=><Link key={key} href={"/audit?job="+key}>{label}</Link>)}</div>
- </section>
- <section className="pale"><div className="wrap"><small>Our services</small><h2>Be everywhere drivers look for auto glass.</h2>
- <p>Google Maps, Google Search and AI Search are all part of our local SEO service.</p>
- <div className="shopChannels">
-   {channels.map(([name, slug, Icon, copy]) => (
-     <div key={name}>
-       <Icon width={32} height={32} aria-hidden="true" />
-       <h3><Link href={"/services/" + slug}>{name}</Link></h3>
-       <p>{copy}</p>
-     </div>
-   ))}
- </div>
- </div></section>
- <section className="wrap split">
- <div><small>Windshield Repair HQ</small><h2>Look up your shop like a driver would.</h2>
- <p>We run Windshield Repair HQ. Search your city and check three things. Can a driver tell if you come to them, see the services you offer and request a quote?</p>
- <a href={homeDirectoryLink("/directory", site.directory.url)} target="_blank" rel="noopener">Search your city ↗</a></div>
- <div className="paper"><small>Check your listing</small><h3 className="listingHeading">Give your shop an accurate profile.</h3><p>Find your shop or browse the directory by location. Check the services, contact details and coverage shown to drivers. Directory placement and Google Maps rankings are separate.</p>
- <a href={homeDirectoryLink("/directory/search", site.directory.url)} target="_blank" rel="noopener">Find your shop</a><a href={homeDirectoryLink("/directory/claim", site.directory.url)} target="_blank" rel="noopener">Claim your free listing</a></div>
- </section>
- <section className="deep"><div className="wrap split"><div><small>Track what matters</small><h2>What happened after the phone rang?</h2></div><div><p>See how our marketing clients track calls and quote requests together. When a job is booked, the portal helps connect the outcome back to the marketing that produced the inquiry.</p><Link href="/platform">See how lead tracking works →</Link></div></div></section>
- <section className="proof"><div className="wrap"><h2>Learn how we work with glass shops.</h2><p>See what shop owners have shared and how we approach your marketing. We start with your own baseline and measure the work against your goals.</p><div className="actions"><Link href="/reviews">Read client reviews</Link><Link href="/framework">Explore the ClearPath Framework</Link><Link href="/about">About the founder</Link></div></div></section>
- <section className="wrap faqs"><small>Before we talk</small><h2>Questions shop owners ask</h2>
- {faqs.map(f=><details key={f.question}><summary>{f.question}</summary><p>{f.answer}</p></details>)}
- </section>
- <section className="pale"><div className="wrap split"><div><small>Free marketing audit</small><h2>Where are you missing calls?</h2><p>Start with your Google presence, reviews and website. We can walk through the findings together and decide what’s worth fixing first.</p></div>
- <div className="actions"><Link className="primary" href="/audit">Get my free shop audit →</Link><a href={"mailto:"+site.email}>Email Matt</a></div></div></section>
- <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqSchema)}}/>
- </div>;
+  return (
+    <div className="shopHome">
+      <section className="wrap split hero">
+        <div>
+          <small>For independent glass shops</small>
+          <h1>Auto glass marketing for the <span>jobs you want.</span></h1>
+          <p>Want more replacements with calibration? More repairs close to home? We build your Google Ads, local SEO and website around the work you want to book.</p>
+          <div className="actions">
+            <Link className="primary" href="/audit">Get my free shop audit →</Link>
+            <a href="#jobs">Choose my jobs ↓</a>
+          </div>
+        </div>
+        <Image priority unoptimized src="/shop-windshield.svg" alt="" width={680} height={522} />
+      </section>
+
+      <div className="strip">
+        <div className="wrap">
+          <span>Exclusively auto glass</span>
+          <span>Month-to-month service</span>
+          <span>You own your Google Ads account</span>
+        </div>
+      </div>
+
+      <section className="wrap split jobPicker" id="jobs">
+        <div>
+          <small>Start with your schedule</small>
+          <h2>Which jobs would you take more of?</h2>
+          <p>A chip repair 45 miles away and a windshield replacement down the street can look identical in an ad report. They mean very different things to your shop.</p>
+          <p>Pick a job to see how we’d bring in more of that work.</p>
+        </div>
+        <div className="jobList">
+          {jobs.map(({ label, key, plan }) => (
+            <details key={key}>
+              <summary>{label}</summary>
+              <p>{plan}</p>
+              <Link href={"/audit?job=" + key} aria-label={"Get my free audit for " + label}>
+                Get my free audit →
+              </Link>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="pale">
+        <div className="wrap">
+          <small>Our services</small>
+          <h2>How drivers find your shop</h2>
+          <p>Our auto glass SEO work covers Google Maps, organic search and AI answers. Paid ads can reach drivers while you build local visibility.</p>
+          <div className="shopChannels">
+            {channels.map(([name, slug, Icon, copy]) => (
+              <div key={name}>
+                <Icon width={32} height={32} aria-hidden="true" />
+                <h3><Link href={"/services/" + slug}>{name}</Link></h3>
+                <p>{copy}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="deep">
+        <div className="wrap split">
+          <div>
+            <small>Lead tracking</small>
+            <h2>What happened after the phone rang?</h2>
+            <Link href="/platform">See the shop portal →</Link>
+          </div>
+          <div>
+            <p>Your portal puts calls and quote requests in one place. Mark which ones booked and you can see which campaigns filled your schedule.</p>
+            <div className="actions">
+              <Link href="/reviews">How we measure results</Link>
+              <Link href="/framework">Our ClearPath Framework</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap split">
+        <div>
+          <small>Windshield Repair HQ</small>
+          <h2>Look up your shop like a driver would.</h2>
+          <p>We run Windshield Repair HQ. Search your city. Can a driver tell if you come to them, see which services you offer and request a quote?</p>
+          <a href={homeDirectoryLink("/directory", site.directory.url)} target="_blank" rel="noopener">Search your city ↗</a>
+        </div>
+        <div className="paper">
+          <small>Check your listing</small>
+          <h3>Is your service area right?</h3>
+          <p>Check the towns, hours and contact details on your profile. Directory placement and Google Maps rankings are separate.</p>
+          <a href={homeDirectoryLink("/directory/search", site.directory.url)} target="_blank" rel="noopener">Find your shop</a>
+          <a href={homeDirectoryLink("/directory/claim", site.directory.url)} target="_blank" rel="noopener">Claim your free listing</a>
+        </div>
+      </section>
+
+      <section className="guides">
+        <div className="wrap split">
+          <div>
+            <small>Shop owner guides</small>
+            <h2>Check your marketing yourself.</h2>
+          </div>
+          <div>
+            <Link href="/blog/google-ads-mistakes-auto-glass-shops">Spot wasted Google Ads spend</Link>
+            <Link href="/blog/rank-in-google-map-pack-auto-glass">Improve your Google Maps visibility</Link>
+            <Link href="/blog/auto-glass-website-that-books-jobs">Turn website visits into quotes</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap faqs">
+        <small>Before we talk</small>
+        <h2>Questions shop owners ask</h2>
+        {faqs.map(({ question, answer }) => (
+          <details key={question}>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </section>
+
+      <section className="pale">
+        <div className="wrap split founder">
+          <div>
+            <small>Free marketing audit</small>
+            <h2>Where are you losing calls?</h2>
+            <p>Start with a free check of your Google Business Profile, local visibility, reviews and website. Then you can walk through the findings with me and decide what to fix first.</p>
+            <Link className="primary" href="/audit">Get my free shop audit →</Link>
+          </div>
+          <div className="contact">
+            <Image src="/founder.webp" alt="Matt Lubbes" width={860} height={860} sizes="(max-width:620px) 100px, 150px" />
+            <div>
+              <h3>Matt Lubbes</h3>
+              <Link href="/about">Meet the founder</Link>
+            </div>
+            <div className="actions">
+              <a href={site.smsHref}>Text Matt</a>
+              <a href={"mailto:" + site.email}>Email Matt</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+    </div>
+  );
 }
