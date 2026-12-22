@@ -3,11 +3,10 @@
  *
  * The framework has two axes:
  *   1. STAGES  — where a shop is today (Invisible → Dominant). Diagnostic.
- *   2. PILLARS — the engine that moves a shop to the next stage.
+ *   2. PILLARS — the customer path used to organize the next investigation.
  *
- * Copy is deliberately auto-glass specific (NAGS, TPA steering, ADAS
- * calibration, safe drive-away time). Generic marketing language is what
- * makes shop owners tune out — specificity is the whole differentiator.
+ * Copy stays auto-glass specific while separating observable evidence from
+ * hypotheses that still need to be checked for an individual shop.
  * ------------------------------------------------------------------- */
 
 export type FrameworkStage = {
@@ -16,13 +15,13 @@ export type FrameworkStage = {
   headline: string;
   /** One-liner used in compact/summary contexts. */
   desc: string;
-  /** How an owner recognizes they're here. Self-diagnosis drives conversion. */
+  /** Observable prompts an owner can compare with the shop's evidence. */
   symptoms: string[];
-  /** The single thing actually blocking them. */
+  /** A likely constraint to investigate, not a universal diagnosis. */
   bottleneck: string;
   /** What we do at this stage. */
   moves: string[];
-  /** How progress is judged — jobs, not vanity metrics. */
+  /** The measures that can help evaluate progress at this stage. */
   scoreboard: string[];
   /** Accent for the stage visuals. */
   accent: "amber" | "glass" | "signal";
@@ -32,47 +31,47 @@ export const frameworkStages: FrameworkStage[] = [
   {
     n: "01",
     name: "Invisible",
-    headline: "Google doesn't know your shop exists",
-    desc: "No online presence. You live and die by referrals and hope the phone rings.",
+    headline: "Your shop is hard to find for core local searches",
+    desc: "The shop relies heavily on referrals and repeat customers.",
     symptoms: [
-      "You don't appear in the Map Pack for “windshield replacement near me”",
-      "Referrals and repeat customers are essentially the whole business",
-      "Customers a mile away say “I didn't know you were here”",
-      "Quiet Mondays with no idea why",
+      "Your profile rarely appears for the core searches you track",
+      "Referrals and repeat customers supply most of the known demand",
+      "Nearby drivers still say they did not know the shop was there",
+      "Quiet days are difficult to explain from the available data",
     ],
     bottleneck:
-      "Google has no confident record of your shop as a local auto glass business. Without a verified profile, consistent listings, and review signal, you can't rank, no matter how good your techs are.",
+      "Google may not have enough consistent evidence about the shop, its services, or its location. The profile, listings, reviews, and service pages should be checked before assuming demand is the problem.",
     moves: [
-      "Claim and fully build out your Google Business Profile: services, service area, hours, real photos of your bays and techs",
-      "Fix NAP consistency across directories so your name, address and phone match everywhere",
-      "Build your shop's entity (structured data and connected profiles) so Google has a confident record of who you are",
-      "Build real service pages (chip repair, replacement, ADAS calibration) instead of one thin “services” page",
+      "Review the Google Business Profile: services, service area, hours, and real shop photos",
+      "Check name, address, and phone consistency across the directories that matter",
+      "Connect structured data and owned profiles so the business identity is consistent",
+      "Compare service pages with the jobs the shop actually performs",
     ],
     scoreboard: [
       "Map Pack impressions",
       "Calls directly from your Google profile",
-      "First-page presence for your core terms",
+      "Search visibility for the core terms you track",
     ],
     accent: "amber",
   },
   {
     n: "02",
     name: "Visible",
-    headline: "You show up, but not where the clicks are",
-    desc: "You show up on Google Maps, but the pipeline is inconsistent and unpredictable.",
+    headline: "You appear, but the inquiry flow is inconsistent",
+    desc: "The shop has some visibility, while calls and forms still vary.",
     symptoms: [
-      "You rank sometimes, but rarely in the top 3 of the Map Pack",
-      "Call volume swings hard week to week",
-      "Mostly price shoppers and cash chip jobs, few replacements",
-      "You're getting found, but losing the comparison",
+      "The shop appears for some searches but rarely in the prominent results",
+      "Known call and form volume varies from week to week",
+      "The recorded job mix differs from the work the shop wants",
+      "Drivers reach the business but may not complete the inquiry path",
     ],
     bottleneck:
-      "Ranking 4th to 10th is close to invisible: the top 3 take the overwhelming majority of Map Pack clicks. And the calls you do get leak: slow answers, no text option, and no clear insurance answer send drivers to the next shop.",
+      "Visibility outside prominent results can limit discovery. The inquiry path should also be checked for missed calls, unclear contact choices, and unanswered insurance questions.",
     moves: [
-      "Build authority with links, citations, and mentions on the sites Google trusts, since prominence is a major factor in who ranks in the top 3",
-      "Build location and job-type pages so you're relevant for more than one term",
-      "Make the site convert on a phone: fast load, tap-to-text, and an obvious “we bill your insurance” answer",
-      "Fix speed-to-lead. Auto glass is urgent, and the first shop to respond usually wins the job",
+      "Review relevant links, citations, and third-party mentions that support local prominence",
+      "Match location and job-type pages to real services and service areas",
+      "Check the mobile path for load time, contact choices, and a clear insurance answer",
+      "Measure response handling before assigning missed opportunities to traffic",
     ],
     scoreboard: [
       "Top-3 Map Pack rate for money terms",
@@ -84,8 +83,8 @@ export const frameworkStages: FrameworkStage[] = [
   {
     n: "03",
     name: "Growing",
-    headline: "The calls are steady. Now fix the job mix",
-    desc: "Strong call volume, optimized conversions, and a calendar that fills itself.",
+    headline: "Inquiry volume is steadier. Now inspect the job mix",
+    desc: "The shop records more consistent opportunities and wants a different mix.",
     symptoms: [
       "The calendar is mostly full, but margin feels thin",
       "Too many $60 chip repairs, not enough replacements and calibrations",
@@ -93,13 +92,13 @@ export const frameworkStages: FrameworkStage[] = [
       "You want better jobs, not just more jobs",
     ],
     bottleneck:
-      "Mix, not volume. A calendar full of low-ticket repairs caps revenue. The money is in replacement plus ADAS calibration, and those jobs are won on high-intent search, where you have to show up and be chosen deliberately.",
+      "The main constraint may be job mix rather than inquiry volume. Compare the shop's recorded repair, replacement, calibration, and fleet outcomes before changing targeting.",
     moves: [
-      "Run Google Ads on high-intent replacement and calibration terms, not broad “auto glass” traffic",
-      "Aggressive negative keywords to stop paying for DIY and tire-kicker clicks",
-      "Message insurance direct-bill and calibration capability clearly, because most drivers assume you can't",
-      "Open fleet and commercial channels for predictable, repeatable volume",
-      "Get cited by AI assistants, where a growing share of “which shop should I call” questions now land",
+      "Test high-intent replacement and calibration terms when paid search fits the shop",
+      "Use search-term evidence to exclude irrelevant and low-fit paid traffic",
+      "State insurance billing and calibration capability clearly where they apply",
+      "Evaluate fleet and commercial channels against the shop's capacity",
+      "Track whether trusted sources and AI assistants mention the shop accurately",
     ],
     scoreboard: [
       "Cost per booked job",
@@ -111,21 +110,21 @@ export const frameworkStages: FrameworkStage[] = [
   {
     n: "04",
     name: "Dominant",
-    headline: "You're the shop drivers find first",
-    desc: "You're the shop drivers find first. Consistent, high-quality jobs on repeat.",
+    headline: "You have strong visibility and need to protect it",
+    desc: "The shop appears prominently and has evidence of consistent demand.",
     symptoms: [
-      "You're the default answer in your market",
-      "Competitors bid on your shop's name",
-      "Referrals now come from strangers who found you online",
-      "The question shifts from “more jobs” to “protect this and expand”",
+      "The shop appears prominently across the searches it tracks",
+      "Competitors may be bidding on the shop's name",
+      "New customers report finding the shop online",
+      "The owner is weighing protection, capacity, or expansion",
     ],
     bottleneck:
-      "Defense and expansion. Position is an asset that decays if you stop compounding, and the national chains have budget. The work becomes widening the moat and taking the next market.",
+      "The next constraint may be protection, capacity, or expansion. Verify demand, service quality, and operating capacity before widening the market.",
     moves: [
-      "Compound the authority moat: links, citations, and mentions that local competitors find hard to match",
-      "Own the informational content drivers and AI assistants both cite",
-      "Defend your brand terms against chains bidding on your name",
-      "Expand the radius, add a second location, or enter the next market",
+      "Maintain relevant links, citations, and third-party mentions",
+      "Keep service information accurate across search and AI sources",
+      "Check branded search and paid results for avoidable leakage",
+      "Model capacity before expanding the radius or adding a location",
     ],
     scoreboard: [
       "Share of local search voice",
@@ -137,9 +136,8 @@ export const frameworkStages: FrameworkStage[] = [
 ];
 
 /* -------------------------------------------------------------------
- * The four pillars — the engine that moves a shop between stages.
- * Ordered as the customer actually experiences it, and each maps to a
- * revenue outcome rather than a marketing activity.
+ * The four pillars organize the customer path from discovery through outcome.
+ * They are diagnostic categories rather than a guaranteed sequence.
  * ------------------------------------------------------------------- */
 
 export type Pillar = {
@@ -156,7 +154,7 @@ export const frameworkPillars: Pillar[] = [
     n: "01",
     title: "Get Found",
     question: "Can a driver with a cracked windshield find you at all?",
-    body: "The moment a rock hits, the search happens on a phone, at the roadside or in a driveway. If you're not in the Map Pack (and increasingly, in the AI answer), that job was never yours to lose.",
+    body: "A driver may search from a phone soon after the damage happens. Maps, search results, and AI answers are visibility surfaces to measure, not proof that an inquiry occurred.",
     levers: [
       "Google Business Profile built for glass",
       "Map Pack ranking for money terms",
@@ -169,9 +167,9 @@ export const frameworkPillars: Pillar[] = [
     n: "02",
     title: "Get Chosen",
     question: "Once they find you, why would they pick you over the chain?",
-    body: "Drivers compare three shops in about ninety seconds. Reviews, a site that loads fast, and a straight answer about insurance decide it, long before anyone talks about price.",
+    body: "Drivers may compare several shops before contacting one. Reviews, mobile usability, service fit, and a clear insurance answer can all affect that choice.",
     levers: [
-      "Mentions on Reddit, Quora, and trusted directories",
+      "Relevant mentions on trusted third-party sources",
       "Insurance direct-bill made obvious",
       "ADAS calibration capability stated up front",
       "A site that converts on a phone",
@@ -182,7 +180,7 @@ export const frameworkPillars: Pillar[] = [
     n: "03",
     title: "Get Booked",
     question: "Does the job actually make it onto your calendar?",
-    body: "Auto glass is urgent and unforgiving. A missed call at 4:47pm is a job at another shop by 4:52. Speed to lead is where most shops quietly lose the most revenue.",
+    body: "Glass damage can be time-sensitive. Track answered calls, text availability, form delivery, and follow-up before deciding where the inquiry path is breaking.",
     levers: [
       "Speed-to-lead on calls and texts",
       "Tap-to-text for drivers who won't call",
@@ -195,92 +193,91 @@ export const frameworkPillars: Pillar[] = [
     n: "04",
     title: "Get Paid Well",
     question: "Are these jobs worth doing?",
-    body: "A full calendar of chip repairs isn't growth. The framework deliberately steers mix toward replacement, calibration, and fleet work, the jobs that carry a bigger ticket.",
+    body: "A full calendar can still have the wrong mix for the shop's goals. Compare shop-recorded repair, replacement, calibration, and fleet outcomes before changing the campaign mix.",
     levers: [
       "Replacement and calibration targeting",
       "Fleet and commercial channels",
       "Negative keywords that kill low-value clicks",
-      "Reporting measured in booked jobs",
+      "Opportunity reporting separated from shop-marked outcomes",
     ],
     icon: "chart",
   },
 ];
 
 /* -------------------------------------------------------------------
- * Where auto glass jobs actually leak. Each is a specific, recognizable
- * failure an owner can self-diagnose — which is what makes the audit the
- * natural next step.
+ * Points where an auto glass inquiry path may leak. Each is a prompt to
+ * investigate with the shop's own visibility, response, and outcome data.
  * ------------------------------------------------------------------- */
 
 export const leaks = [
   {
-    stat: "Top 3",
-    title: "Not in the Map Pack top 3",
-    body: "The top three results take the overwhelming majority of clicks. Ranking 7th is functionally invisible at the moment a driver needs glass.",
+    stat: "Maps",
+    title: "Weak local visibility",
+    body: "Prominent local placement can affect discovery. Track the shop's real grid and query visibility before choosing the next move.",
   },
   {
-    stat: "90 sec",
-    title: "Thin or stale reviews",
-    body: "Drivers compare a few shops in about a minute and a half. A shop with 12 old reviews loses to one with 180 recent ones, before price is ever discussed.",
+    stat: "Reviews",
+    title: "Thin or stale review evidence",
+    body: "Drivers may compare recent reviews, rating patterns, and owner responses. Check the local competitors before deciding what the gap means.",
   },
   {
-    stat: "5 min",
+    stat: "Response",
     title: "Slow or missed response",
-    body: "Glass damage is urgent. If nobody answers the call or the text, the driver simply calls the next shop on the list. That job is gone.",
+    body: "A missed call, text, or form can end the inquiry. Measure delivery and response handling before estimating the impact.",
   },
   {
-    stat: "TPA",
-    title: "Steered away by the insurer",
-    body: "Third-party administrators route claims to network chains. Drivers rarely know they have the right to choose your shop, unless you tell them.",
+    stat: "Claims",
+    title: "The shop choice is unclear",
+    body: "A driver may accept the claim route first presented. Explain the shop's supported insurance process accurately and within the owner's approved wording.",
   },
   {
     stat: "ADAS",
     title: "Calibration capability unclear",
-    body: "Owners of newer vehicles assume an independent can't recalibrate their safety systems, so they don't even call. Saying it plainly wins those tickets.",
+    body: "If calibration capability or limitations are unclear, a driver may not know the shop fits the vehicle. State the real process and location requirements plainly.",
   },
   {
-    stat: "$0",
+    stat: "Insurance",
     title: "Insurance answer buried",
-    body: "If a driver can't tell in seconds that you bill insurance directly, they assume the job is out of pocket and go somewhere that says so.",
+    body: "A clear, accurate insurance answer can remove uncertainty. Avoid deductible or coverage promises the shop cannot verify.",
   },
 ];
 
 /* -------------------------------------------------------------------
- * First 90 days — what implementation actually looks like.
+ * A phased implementation sequence. Timing depends on the starting evidence.
  * ------------------------------------------------------------------- */
 
 export const timeline = [
   {
     window: "Phase 1",
     title: "Foundation and first fixes",
-    body: "Audit, then fix what's leaking now. Profile rebuilt, listings and citations corrected, entity signals in place, tracking live so every call is attributed from day one.",
+    body: "Audit the current path, repair confirmed gaps, and establish the measurement needed to judge later changes.",
     outcomes: [
-      "Google Business Profile fully built",
-      "Listings and NAP corrected",
-      "Citation & entity build underway",
-      "Call and text tracking live",
+      "Google Business Profile reviewed",
+      "Listings and business identity checked",
+      "Citation and entity work prioritized",
+      "Call and text measurement plan documented",
     ],
   },
   {
     window: "Phase 2",
     title: "Momentum",
-    body: "Conversion work builds on the foundation. Service and location pages go live, site speed and mobile conversion get fixed, and paid targets high-intent demand.",
+    body: "Use the baseline to improve service pages, mobile usability, and high-intent acquisition where the evidence supports it.",
     outcomes: [
       "Service and location pages published",
-      "Mobile conversion fixed",
-      "High-intent ads live if it fits",
-      "Links and mentions compounding",
+      "Mobile inquiry path tested",
+      "High-intent ads tested if they fit",
+      "Relevant links and mentions developed",
     ],
   },
   {
     window: "Phase 3",
     title: "Compounding",
-    body: "Authority keeps accumulating, and the work shifts from fixing to steering: pushing mix toward higher-ticket jobs.",
+    body: "Review the measured result, maintain useful authority work, and adjust the job mix within the shop's capacity.",
     outcomes: [
-      "Ongoing authority work on core terms",
-      "Weekly job flow tracked",
-      "Targeting steered to replacement and calibration",
-      "Reporting in booked jobs",
+      "Ongoing authority work tied to core terms",
+      "Weekly inquiry flow reviewed",
+      "Targeting aligned with the approved job mix",
+      "Opportunities separated from shop-marked outcomes",
     ],
   },
 ];
@@ -289,22 +286,22 @@ export const timeline = [
 export const frameworkFaqs = [
   {
     q: "What is the Auto Glass Marketing Framework?",
-    a: "It's a four-stage system for growing an auto glass shop: Invisible, Visible, Growing, and Dominant. Every shop sits at one of those stages, and each stage has a different bottleneck. The framework identifies which stage you're in and applies the specific work aimed at the next one, measured in booked jobs, not clicks or impressions.",
+    a: "It's a four-stage diagnostic guide for organizing auto glass marketing: Invisible, Visible, Growing, and Dominant. A shop can resemble more than one stage. The framework uses current visibility, inquiry-path, and outcome evidence to choose a constraint to investigate next.",
   },
   {
     q: "How do I know which stage my shop is in?",
-    a: "The fastest way is the free audit, which checks your Map Pack position, review profile, website conversion, and AI visibility, then places you on the path. Broadly: if you don't appear in the Map Pack you're Invisible; if you appear but not in the top 3 you're Visible; if calls are steady but margin is thin you're Growing; if you're the default shop in your market you're Dominant.",
+    a: "The free audit checks Maps visibility, review evidence, the website inquiry path, and AI visibility. Those observations suggest a stage, then call, form, and shop-recorded outcome data help confirm which constraint deserves attention.",
   },
   {
     q: "How long does it take to move up a stage?",
-    a: "It depends on your market, your competition, and where you start, so we don't promise a timeline. Profile and citation work usually shows movement first. Moving from Invisible to Visible is typically quicker than Growing to Dominant, since later stages compete against shops that are already doing the work.",
+    a: "It depends on the market, competition, starting evidence, and the work being tested, so the framework does not promise a timeline. Each phase should have a baseline and a review point before the next phase is judged.",
   },
   {
     q: "Why is this specific to auto glass instead of general local marketing?",
-    a: "Because the failure points are specific to glass. TPA steering routes insurance claims to network chains, ADAS calibration changes both the ticket size and the customer's confidence in an independent shop, and the urgency of glass damage makes speed-to-lead decisive in a way it isn't for most trades. A generalist framework misses all three.",
+    a: "Because glass shops have specific service questions: insurance billing, repair versus replacement, calibration capability, mobile versus in-shop work, and safe scheduling. The framework keeps those questions visible instead of treating the shop like a generic local business.",
   },
   {
     q: "Do I have to buy every service to use the framework?",
-    a: "No. The framework determines what your shop actually needs right now. A shop at the Invisible stage usually shouldn't be running ads yet. The foundation has to exist first. Doing the right work in the right order is the point, and it's why we'd rather tell you to wait on a service than sell it early.",
+    a: "No. The framework helps choose what to investigate next. A shop with weak visibility or broken measurement may need foundational work before paid traffic can be evaluated fairly, while another shop may already have enough evidence to test advertising.",
   },
 ];
