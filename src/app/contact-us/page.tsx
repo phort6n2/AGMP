@@ -7,7 +7,7 @@ import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Contact Auto Glass Marketing Pros",
+  title: "Contact",
   description:
     "Contact Auto Glass Marketing Pros for a free shop marketing audit, or reach founder Matt Lubbes directly by text or email.",
   alternates: { canonical: "/contact-us" },
@@ -43,7 +43,7 @@ const contactOptions = [
     description:
       "Email is best when you want to share more detail, a website address or a specific marketing question.",
     href: `mailto:${site.email}`,
-    label: site.email,
+    label: `Email ${site.owner.split(" ")[0]}`,
     icon: IconMail,
     primary: false,
   },
@@ -90,33 +90,45 @@ export default function ContactPage() {
       <section className="pb-16 sm:pb-20">
         <Container>
           <div className="grid gap-5 lg:grid-cols-3">
-            {contactOptions.map((option) => (
-              <div
-                key={option.title}
-                className={`flex h-full flex-col rounded-3xl border p-7 sm:p-8 ${
-                  option.primary
-                    ? "border-glass-300/30 bg-glass-500/10"
-                    : "glass-card"
-                }`}
-              >
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-glass-500/15 text-glass-300">
-                  <option.icon className="h-6 w-6" />
-                </span>
-                <h2 className="mt-5 font-display text-2xl font-bold text-white">
-                  {option.title}
-                </h2>
-                <p className="mt-3 flex-1 leading-relaxed text-ink-300">
-                  {option.description}
-                </p>
-                <a
-                  href={option.href}
-                  className="mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-glass-200 transition-colors hover:text-white"
-                >
-                  <span className="break-all">{option.label}</span>
+            {contactOptions.map((option) => {
+              const linkContent = (
+                <>
+                  <span>{option.label}</span>
                   <IconArrow className="h-4 w-4 shrink-0" />
-                </a>
-              </div>
-            ))}
+                </>
+              );
+              const linkClass =
+                "mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-glass-200 transition-colors hover:text-white";
+              return (
+                <div
+                  key={option.title}
+                  className={`flex h-full flex-col rounded-3xl border p-7 sm:p-8 ${
+                    option.primary
+                      ? "border-glass-300/30 bg-glass-500/10"
+                      : "glass-card"
+                  }`}
+                >
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-glass-500/15 text-glass-300">
+                    <option.icon className="h-6 w-6" />
+                  </span>
+                  <h2 className="mt-5 font-display text-2xl font-bold text-white">
+                    {option.title}
+                  </h2>
+                  <p className="mt-3 flex-1 leading-relaxed text-ink-300">
+                    {option.description}
+                  </p>
+                  {option.href.startsWith("/") ? (
+                    <Link href={option.href} className={linkClass}>
+                      {linkContent}
+                    </Link>
+                  ) : (
+                    <a href={option.href} className={linkClass}>
+                      {linkContent}
+                    </a>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </Container>
       </section>
@@ -141,7 +153,7 @@ export default function ContactPage() {
                 </div>
               ))}
             </div>
-            <p className="mt-8 border-t border-white/10 pt-6 text-sm text-ink-400">
+            <p className="mt-8 border-t border-white/10 pt-6 text-sm text-ink-300">
               Prefer to look around first? Read how the{" "}
               <Link href="/framework" className="font-semibold text-glass-200 hover:text-white">
                 Auto Glass Marketing Framework
