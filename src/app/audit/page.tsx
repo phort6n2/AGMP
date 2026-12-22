@@ -10,12 +10,12 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Free Auto Glass Marketing Audit",
   description:
-    "Get a free marketing audit for your auto glass shop: Map Pack position, reviews, website, and AI visibility. See exactly where you're losing jobs.",
+    "Request a free review of your auto glass shop’s Google Maps presence, reviews and quote process. Get a plan for the work you want to book.",
   alternates: { canonical: "/audit" },
   openGraph: {
     title: "Free Auto Glass Marketing Audit",
     description:
-      "See exactly where your auto glass shop is losing jobs: Map Pack, reviews, website, and AI visibility. Free, no obligation.",
+      "Find out how drivers discover your shop and where they get stuck before requesting a quote.",
     url: `${site.url}/audit`,
     type: "website",
   },
@@ -82,20 +82,19 @@ export default function AuditPage() {
             <div>
               <Eyebrow>Free marketing audit</Eyebrow>
               <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
-                See exactly where your shop is{" "}
-                <span className="text-gradient">losing jobs</span>
+                Can local drivers find your shop and{" "}
+                <span className="text-gradient">get a quote?</span>
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
-                In 60 seconds, get a free audit of your shop&apos;s online
-                presence: Map Pack position, reviews, website, and whether
-                ChatGPT and Google&apos;s AI even know you exist. Built only for
-                auto glass shops.
+                Tell us where you work and which jobs you want to book.
+                We’ll follow a driver’s search from Google Maps to your
+                quote page and show you what to fix first.
               </p>
               <ul className="mt-7 space-y-3">
                 {[
-                  "No cost, no obligation, no contract",
-                  "Built for auto glass: we know insurance, steering & calibration",
-                  "A real person reviews it, not just a robot",
+                  "How your shop shows up alongside nearby competitors",
+                  "Whether drivers can tell where you offer mobile service and calibration",
+                  "How easy it is to call or request a quote on a phone",
                 ].map((point) => (
                   <li key={point} className="flex items-start gap-3">
                     <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal/15 text-signal">
@@ -121,7 +120,7 @@ export default function AuditPage() {
           <div className="mx-auto max-w-2xl text-center">
             <Eyebrow>What happens next</Eyebrow>
             <h2 className="mt-3 font-display text-3xl font-bold text-white sm:text-4xl">
-              From audit to booked jobs
+              What you get from the audit
             </h2>
           </div>
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">

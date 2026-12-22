@@ -135,7 +135,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <Navbar />
-        <main id="main" className="pb-16 lg:pb-0">
+        <main id="main">
           {children}
         </main>
         <Footer />

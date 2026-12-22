@@ -6,18 +6,17 @@ import { site } from "@/lib/site";
 import { IconMessage, IconArrow } from "./Icons";
 
 /**
- * Persistent mobile-only bottom bar with one-tap call + book actions.
- * Auto glass is a phone-first, high-urgency category — this keeps the
- * primary conversion paths one thumb-tap away on every page.
+ * Sticky positioning reserves the bar's actual height after the footer,
+ * including wrapped text and the phone's bottom safe area.
  */
 export function MobileCtaBar() {
   const pathname = usePathname();
 
-  // Hidden on /audit so the only actions there are the form and the logo.
+  // The audit already has its own contact actions.
   if (pathname === "/audit" || pathname.startsWith("/audit/")) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink-950/95 backdrop-blur-xl lg:hidden">
+    <div data-mobile-actions className="sticky bottom-0 z-40 border-t border-white/10 bg-ink-950/95 backdrop-blur-xl lg:hidden">
       <div className="grid grid-cols-2 gap-2 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <a
           href={site.smsHref}

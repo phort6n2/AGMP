@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import { IconShield } from "./Icons";
 import { site } from "@/lib/site";
@@ -33,16 +30,6 @@ export function MyWebAuditWidget({
   loadingLabel = "Loading your free audit tool…",
   minHeight = 520,
 }: Props) {
-  const [ready, setReady] = useState(false);
-
-  // The MWA script is loaded site-wide by <MyWebAuditLoader/> (which re-injects
-  // on navigation and re-runs MWA's widget scan), so here we only drive the
-  // loading spinner while the injected form initializes.
-  useEffect(() => {
-    const t = setTimeout(() => setReady(true), 1500);
-    return () => clearTimeout(t);
-  }, [widgetKey]);
-
   return (
     <div className="relative">
       {/* ambient glow so the panel lifts off the dark background */}
@@ -70,26 +57,33 @@ export function MyWebAuditWidget({
         {/* tool body — the MyWebAudit widget brings its own card, so keep this
             surface transparent (no double-boxing) and let it sit in the panel */}
         <div
-          className="relative flex items-start justify-center p-3 sm:p-4"
-          style={{ minHeight }}
+          className="audit-stage p-3 sm:p-4"
         >
-          {!ready && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center">
-              <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-glass-300" />
-              <p className="text-sm text-ink-400">{loadingLabel}</p>
-            </div>
-          )}
           <div
             id={`mwa-key-${widgetKey}`}
             data-key={widgetKey}
             className="mwa-widget-container w-full"
+            style={{ minHeight }}
           />
+          <div className="audit-wait rounded-2xl bg-ink-800 px-4 py-6 text-center">
+            <p role="status" className="mb-3 text-sm font-semibold text-glass-200">{loadingLabel}</p>
+            <p className="font-display text-lg font-bold text-white">Have your shop name and city handy</p>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-200">
+              If the form doesn’t appear, send those details and your website to Matt below.
+            </p>
+          </div>
         </div>
 
-        {/* footer */}
-        <div className="flex items-center justify-center gap-2 border-t border-white/10 px-5 py-3 text-center text-xs text-ink-400">
-          <IconShield className="h-3.5 w-3.5 text-glass-300" />
-          No obligation · We never sell your info
+        <div className="border-t border-white/10 px-4 py-4 text-center">
+          <p className="text-sm text-ink-200">Prefer to ask Matt directly?</p>
+          <div className="mx-auto my-3 grid max-w-sm grid-cols-2 gap-2">
+            <a className="audit-contact" href={site.smsHref}>Text Matt</a>
+            <a className="audit-contact" href={`mailto:${site.email}?subject=Auto%20glass%20shop%20audit`}>Email Matt</a>
+          </div>
+          <p className="flex items-center justify-center gap-2 text-xs text-ink-300">
+            <IconShield className="h-4 w-4 shrink-0 text-glass-300" />
+            No obligation · We never sell your info
+          </p>
         </div>
       </div>
     </div>

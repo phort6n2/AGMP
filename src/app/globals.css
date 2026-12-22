@@ -46,6 +46,13 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+@media (width < 64rem) {
+  html {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
 }
 
 body {
@@ -282,6 +289,39 @@ body {
 
 ::selection {
   background: rgba(56, 189, 248, 0.3);
+}
+
+/* The vendor owns the mount point. Keep contact links outside it, including
+   when it injects an iframe whose contents we cannot inspect. */
+.audit-stage > .mwa-widget-container:empty {
+  min-height: 0 !important;
+}
+.audit-stage > .mwa-widget-container:not(:empty) + .audit-wait {
+  display: none;
+}
+.audit-wait [role="status"] {
+  animation: audit-delay 0s 8s forwards;
+}
+@keyframes audit-delay {
+  to { visibility: hidden; height: 0; margin: 0; }
+}
+@media (scripting: none) {
+  .audit-wait [role="status"] { display: none; }
+}
+.audit-contact {
+  display: flex;
+  min-height: 2.875rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-glass-200);
+  border: 1px solid var(--color-ink-500);
+  border-radius: 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.audit-contact:hover, .audit-contact:focus-visible {
+  background: var(--color-ink-700);
+  border-color: var(--color-glass-300);
 }
 
 /* Center the MyWebAudit widget's injected card within its container */
