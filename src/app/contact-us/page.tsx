@@ -10,11 +10,11 @@ export const metadata: Metadata = {
   title: "Contact Auto Glass Marketing Pros",
   description:
     "Contact Auto Glass Marketing Pros for a free shop marketing audit, or reach founder Matt Lubbes directly by text or email.",
-  alternates: { canonical: "/contact" },
+  alternates: { canonical: "/contact-us" },
   openGraph: {
     title: `Contact ${site.name}`,
     description: "Start with a free auto glass marketing audit, text Matt, or send an email.",
-    url: `${site.url}/contact`,
+    url: `${site.url}/contact-us`,
     type: "website",
   },
 };
@@ -55,14 +55,14 @@ export default function ContactPage() {
     "@graph": [
       {
         "@type": "ContactPage",
-        url: `${site.url}/contact`,
+        url: `${site.url}/contact-us`,
         name: `Contact ${site.name}`,
         description: metadata.description,
         isPartOf: websiteRef,
         about: orgRef,
         mainEntity: orgRef,
       },
-      breadcrumbs([{ name: "Contact", path: "/contact" }]),
+      breadcrumbs([{ name: "Contact", path: "/contact-us" }]),
     ],
   };
 
