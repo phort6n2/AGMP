@@ -47,7 +47,7 @@ const faqs = [
   {
     question: "How do you track whether marketing creates real jobs?",
     answer:
-      "We track calls and quote requests by source. When your team records which ones booked, we can compare the cost per booked job across campaigns. A phone call alone counts as an inquiry.",
+      "Your team marks an inquiry as booked when a driver schedules the work. The monthly report counts those bookings separately from Google Ads conversions. A call or quote request can count as a conversion even when the driver never books.",
   },
   {
     question: "What stays with me if I leave?",
@@ -172,7 +172,7 @@ export default function Home() {
             <Link href="/platform">See the shop portal →</Link>
           </div>
           <div>
-            <p>Your portal puts calls and quote requests in one place. Mark which ones booked and you can see which campaigns filled your schedule.</p>
+            <p>Your portal puts calls and quote requests in one place. Mark the jobs you book and enter their value to see monthly totals for bookings and revenue.</p>
             <div className="actions">
               <Link href="/reviews">How we measure results</Link>
               <Link href="/framework">Our ClearPath Framework</Link>
