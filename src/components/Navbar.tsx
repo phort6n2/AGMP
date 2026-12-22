@@ -70,7 +70,7 @@ export function Navbar() {
                   </svg>
                 </Link>
                 <div className="invisible absolute left-1/2 top-full w-72 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                  <div className="glass-card overflow-hidden rounded-2xl p-2 shadow-card">
+                  <div className="glass-card max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl bg-ink-900 p-2 shadow-card">
                     {item.children.map((c) => (
                       <Link
                         key={c.href}
@@ -145,7 +145,10 @@ export function Navbar() {
       {open && (
         <div
           id="mobile-menu"
-          className="border-t border-white/5 bg-ink-950/95 backdrop-blur-xl lg:hidden"
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest("a")) setOpen(false);
+          }}
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/5 bg-ink-950/95 backdrop-blur-xl lg:hidden"
         >
           <div className="space-y-1 px-5 py-4">
             {nav.map((item) =>
@@ -171,11 +174,12 @@ export function Navbar() {
                   </button>
                   {servicesOpen && (
                     <div className="ml-3 space-y-1 border-l border-white/10 pl-4">
+                      <Link href={item.href} className="block py-3 text-sm text-white">All services</Link>
                       {item.children.map((c) => (
                         <Link
                           key={c.href}
                           href={c.href}
-                          className="block py-2 text-sm text-ink-300 hover:text-white"
+                          className="block min-h-11 py-3 text-sm text-ink-300 hover:text-white"
                         >
                           {c.label}
                         </Link>

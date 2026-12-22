@@ -3,13 +3,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { services, site } from "@/lib/site";
+import { paths, checkup, calculator, engine, caseStudy } from "@/lib/shop-paths";
+import { site } from "@/lib/site";
 import { IconMessage } from "./Icons";
 
 const cols = [
   {
     heading: "Services",
-    links: services.map((s) => ({
+    links: paths.map((s) => ({
       label: s.name,
       href: `/services/${s.slug}`,
     })),
@@ -21,6 +22,9 @@ const cols = [
       { label: "About", href: "/about" },
       { label: "Reviews", href: "/reviews" },
       { label: "Resources", href: "/blog" },
+      { label: "Directory case study", href: caseStudy },
+      { label: "Lead calculator", href: calculator },
+      { label: "Shop self-check", href: checkup },
     ],
   },
   {
@@ -29,7 +33,7 @@ const cols = [
       { label: "Free Marketing Audit", href: "/audit" },
       { label: "Our Services", href: "/services" },
       { label: "Your Shop Portal", href: "/platform" },
-      { label: "Shop Directory", href: "/services/directory" },
+      { label: "Auto Glass Leads Engine", href: engine },
     ],
   },
 ];
@@ -42,7 +46,7 @@ export function Footer() {
   if (pathname === "/audit" || pathname.startsWith("/audit/")) return null;
 
   return (
-    <footer className="relative border-t border-white/5 bg-ink-950">
+    <footer className="relative border-t border-white/5 bg-ink-950 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <div className="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8">
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-2">
@@ -93,7 +97,7 @@ export function Footer() {
           <p className="text-xs text-ink-300">
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>
-          <div className="flex items-center gap-5 text-xs text-ink-300">
+          <div className="flex flex-wrap items-center gap-5 text-xs text-ink-300">
             <Link href="/privacy" className="hover:text-ink-300">
               Privacy Policy
             </Link>

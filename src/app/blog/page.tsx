@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui";
-import { PageHeader } from "@/components/PageHeader";
+import { GuideHero } from "@/components/ShopGuide";
+import { calculator, caseStudy, checkup } from "@/lib/shop-paths";
+import { breadcrumbs, jsonLdScript, orgRef } from "@/lib/schema";
 import { CtaBand } from "@/components/CtaBand";
 import { IconArrow } from "@/components/Icons";
 import { getArticles } from "@/lib/blog-source";
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Resources: Auto Glass Marketing Guides",
     description:
-      "Practical, no-fluff marketing guides written specifically for auto glass shops.",
+      "Tools and guides for auto glass shops, from the first search to a booked job.",
     url: `${site.url}/blog`,
     type: "website",
   },
@@ -31,20 +33,31 @@ export default async function BlogPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Resources"
-        title={
-          <>
-            Grow your shop with{" "}
-            <span className="text-gradient">real-world guides</span>
-          </>
-        }
-        subtitle="No fluff, no theory. Practical marketing advice written specifically for auto glass shops. Steal our playbook."
-      />
-
-      <section className="pb-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript({
+        "@context": "https://schema.org", "@graph": [
+          breadcrumbs([{name:"Resources", path:"/blog"}]),
+          {"@type":"CollectionPage", name:"Auto glass marketing resources", url:site.url+"/blog", publisher:orgRef},
+        ],
+      })}/>
+      <GuideHero label="Free tools and field guides" title="Auto glass marketing resources"
+        copy="Compare the cost of booking a chip repair with a replacement. Check your quote process. Or pick a guide for the problem you’re working on today."
+        query="what does a booked job cost?" primary={calculator} cta="Open the calculator" href={checkup} secondary="Check my shop"/>
+      <section className="shop-guide sg-strip">
+        <div className="sg-wrap sg-split">
+          <div><div className="sg-label">Field guides</div><h2>Pick a question from the shop floor.</h2>
+            <Link href={caseStudy}>Inside Windshield Repair HQ →</Link>
+          </div>
+          <div className="sg-links">
+            <Link href="/blog/measure-auto-glass-marketing">Which numbers should I track monthly?</Link>
+            <Link href="/blog/rank-in-google-map-pack-auto-glass">How do I show up on Maps?</Link>
+            <Link href="/blog/google-ads-mistakes-auto-glass-shops">Where is my ad budget going?</Link>
+            <Link href="/blog/auto-glass-website-that-books-jobs">Why aren’t visitors asking for quotes?</Link>
+          </div>
+        </div>
+      </section>
+      <section className="py-16">
         <Container>
-          {/* Featured */}
+          <h2 className="mb-8 font-display text-3xl font-bold text-white">Latest articles</h2>
           {featured && (
             <Link
               href={`/blog/${featured.slug}`}
@@ -123,7 +136,7 @@ export default async function BlogPage() {
 
       <CtaBand
         title="Rather we just did it for you?"
-        subtitle="Reading is great. Booked bays are better. Let's build your growth engine together."
+        subtitle="See where drivers find your shop and where you could be losing quote requests."
       />
     </>
   );

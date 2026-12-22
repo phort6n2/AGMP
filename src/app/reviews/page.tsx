@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { caseStudy } from "@/lib/shop-paths";
 import type { Metadata } from "next";
 import { Container, SectionHeading, Button } from "@/components/ui";
 import { PageHeader } from "@/components/PageHeader";
@@ -98,6 +100,9 @@ export default function ReviewsPage() {
         </Container>
       </section>
 
+      <div className="text-center">
+        <Link href={caseStudy} className="inline-block px-5 py-4 font-semibold text-glass-200 underline underline-offset-4">Read our Windshield Repair HQ case study →</Link>
+      </div>
       <DirectoryProof />
 
       {/* Why shops choose us */}
