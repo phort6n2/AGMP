@@ -58,6 +58,7 @@ export function MyWebAuditWidget({
             surface transparent (no double-boxing) and let it sit in the panel */}
         <div
           className="audit-stage p-3 sm:p-4"
+          style={{ minHeight: minHeight + 32 }}
         >
           <div
             id={`mwa-key-${widgetKey}`}
@@ -67,15 +68,17 @@ export function MyWebAuditWidget({
           />
           <div className="audit-wait rounded-2xl bg-ink-800 px-4 py-6 text-center">
             <p role="status" className="mb-3 text-sm font-semibold text-glass-200">{loadingLabel}</p>
-            <p className="font-display text-lg font-bold text-white">Have your shop name and city handy</p>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-200">
-              If the form doesn’t appear, send those details and your website to Matt below.
+            <p className="font-display text-lg font-bold text-white">
+              Have your name, email, and website handy
             </p>
           </div>
         </div>
 
         <div className="border-t border-white/10 px-4 py-4 text-center">
-          <p className="text-sm text-ink-200">Prefer to ask Matt directly?</p>
+          <p className="mx-auto max-w-md text-sm leading-relaxed text-ink-200">
+            If the form doesn’t appear, send your name and website to Matt directly.
+          </p>
+          <p className="mt-3 text-sm text-ink-200">Prefer to ask Matt directly?</p>
           <div className="mx-auto my-3 grid max-w-sm grid-cols-2 gap-2">
             <a className="audit-contact" href={site.smsHref}>Text Matt</a>
             <a className="audit-contact" href={`mailto:${site.email}?subject=Auto%20glass%20shop%20audit`}>Email Matt</a>

@@ -86,9 +86,9 @@ export default function AuditPage() {
                 <span className="text-gradient">get a quote?</span>
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
-                Tell us where you work and which jobs you want to book.
-                We’ll follow a driver’s search from Google Maps to your
-                quote page and show you what to fix first.
+                Share your name, email, and website. We’ll review how drivers
+                move from local search to your quote page and show you what
+                to fix first.
               </p>
               <ul className="mt-7 space-y-3">
                 {[
@@ -120,7 +120,7 @@ export default function AuditPage() {
           <div className="mx-auto max-w-2xl text-center">
             <Eyebrow>What happens next</Eyebrow>
             <h2 className="mt-3 font-display text-3xl font-bold text-white sm:text-4xl">
-              What you get from the audit
+              What happens after your audit
             </h2>
           </div>
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">

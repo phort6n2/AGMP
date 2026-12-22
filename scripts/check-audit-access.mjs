@@ -11,7 +11,11 @@ const html = (route) => readFileSync(
 test("an empty audit widget still offers direct contact and legal links", () => {
   const audit = html("audit");
   assert.match(audit, /id="mwa-key-925479"/);
+  assert.match(audit, /class="audit-stage [^"]*" style="min-height:552px"/);
   assert.match(audit, /class="audit-wait /);
+  assert.match(audit, /If the form doesn’t appear,[^<]*send your name and website to Matt directly/);
+  assert.match(audit, /Share your name, email, and website/);
+  assert.match(audit, /What happens after your audit/);
   const hrefs = [...audit.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)]
     .map(([, href]) => href.replaceAll("&amp;", "&"));
   assert.ok(hrefs.includes(site.smsHref));

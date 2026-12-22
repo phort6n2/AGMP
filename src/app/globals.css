@@ -291,8 +291,16 @@ body {
   background: rgba(56, 189, 248, 0.3);
 }
 
-/* The vendor owns the mount point. Keep contact links outside it, including
-   when it injects an iframe whose contents we cannot inspect. */
+/* Reserve the vendor's full form height before it arrives so the contact
+   actions do not jump when an iframe is injected. Keep the fallback outside
+   the vendor mount because its contents cannot be inspected. */
+.audit-stage {
+  display: grid;
+  align-items: center;
+}
+.audit-stage > * {
+  grid-area: 1 / 1;
+}
 .audit-stage > .mwa-widget-container:empty {
   min-height: 0 !important;
 }
