@@ -40,6 +40,7 @@ body:has(.shopHome)>header{background:#0b182c}
  .shopHome summary{cursor:pointer;font-weight:700}
  .shopHome .deep{background:#122743;color:white}
  .shopHome .deep p{color:#d4dfed}
+ .shopHome .deep a:focus-visible{outline-color:#ff955d}
  .shopHome .deep a:not(.primary):hover{color:#ff955d}
  .shopHome .wrap.faqs{max-width:860px}
  @media(max-width:900px){

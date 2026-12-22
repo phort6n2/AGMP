@@ -68,3 +68,23 @@ test("directory referrals retain campaign tags, and claims have an explicit WRHQ
     assert.equal(url.searchParams.has("shop"), false);
   }
 });
+
+test("homepage keyboard focus has at least 3:1 contrast on light and dark sections", () => {
+  const css = read("src/app/shop-home.css");
+  const general = css.match(/\.shopHome a:focus-visible,\.shopHome summary:focus-visible\{outline:3px solid (#[0-9a-f]{6});outline-offset:4px\}/i)?.[1];
+  const deep = css.match(/\.shopHome \.deep a:focus-visible\{outline-color:(#[0-9a-f]{6})\}/i)?.[1];
+  const base = css.match(/\.shopHome\{background:(#[0-9a-f]{6})/i)?.[1];
+  const pale = css.match(/\.shopHome \.pale\{background:(#[0-9a-f]{6})/i)?.[1];
+  const dark = css.match(/\.shopHome \.deep\{background:(#[0-9a-f]{6})/i)?.[1];
+  const luminance = hex => {
+    const channels = hex.slice(1).match(/../g).map(pair => parseInt(pair, 16) / 255);
+    const [r, g, b] = channels.map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  assert.ok(general && base && pale && dark, "focus and section colors must be defined");
+  for (const [ring, background] of [[general, base], [general, pale], [general, "#ffffff"], [deep ?? general, dark]]) {
+    const [low, high] = [luminance(ring), luminance(background)].sort((a, b) => a - b);
+    const ratio = (high + 0.05) / (low + 0.05);
+    assert.ok(ratio >= 3, `focus ${ring} on ${background}: ${ratio.toFixed(2)}:1`);
+  }
+});
