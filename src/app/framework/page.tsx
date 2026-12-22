@@ -16,7 +16,7 @@ import { site } from "@/lib/site";
 
 const title = "The Auto Glass Marketing Framework";
 const description =
-  "The four-stage system behind our auto glass marketing, from Invisible to Dominant: what each stage looks like, what's actually blocking you, and the work that comes next.";
+  "A four-stage diagnostic guide for auto glass marketing: what to inspect, how to choose the next constraint, and which evidence should decide the work.";
 
 export const metadata: Metadata = {
   title,
@@ -101,7 +101,7 @@ export default function FrameworkPage() {
             <span className="text-gradient">Marketing Framework</span>™
           </>
         }
-        subtitle="Every auto glass shop sits at one of four stages. Each stage has a different bottleneck, and doing the right work in the wrong order is why most shop marketing fails. Here's the whole system, in the open."
+        subtitle="Use four stages to organize what you inspect, choose the clearest constraint, and label the evidence behind the next decision. A shop can resemble more than one stage, so the audit confirms the fit."
       >
         <Button href="/audit" size="lg" withArrow>
           Find out which stage you&apos;re in
@@ -122,21 +122,21 @@ export default function FrameworkPage() {
             <div>
               <Eyebrow>Why a framework at all</Eyebrow>
               <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-                Most shop marketing fails because the work is{" "}
-                <span className="text-gradient-amber">out of order</span>
+                Different constraints call for a different{" "}
+                <span className="text-gradient-amber">order of work</span>
               </h2>
               <div className="mt-5 space-y-4 text-lg leading-relaxed text-ink-300">
                 <p>
-                  A shop that isn&apos;t in the Map Pack yet doesn&apos;t need
-                  Google Ads. It needs to exist as a business Google
-                  understands. Selling that shop ads produces expensive clicks
-                  that land on a profile nobody trusts.
+                  A shop with weak local visibility may need its business
+                  profile, service pages, and measurement path repaired before
+                  additional traffic can be judged fairly. A shop with dependable
+                  visibility may be ready to test advertising or conversion work.
                 </p>
                 <p>
-                  That&apos;s the whole reason this framework exists. It tells us
-                  what to do <span className="text-white">next</span> for your
-                  shop specifically, and, just as often, what to{" "}
-                  <span className="text-white">wait</span> on.
+                  The framework helps choose a{" "}
+                  <span className="text-white">next</span> move from the shop&apos;s
+                  current evidence. It also shows which work depends on a cleaner
+                  baseline before anyone can judge the result.
                 </p>
               </div>
             </div>
@@ -146,18 +146,18 @@ export default function FrameworkPage() {
                 {[
                   {
                     icon: IconTarget,
-                    title: "Diagnose before prescribing",
-                    body: "We establish your stage first. The audit exists for exactly this reason.",
+                    title: "Inspect before prescribing",
+                    body: "Start with visibility, the inquiry path, delivery, and measurement before choosing the next service.",
                   },
                   {
                     icon: IconBolt,
-                    title: "Fix the bottleneck, not everything",
-                    body: "One constraint governs each stage. Working on the rest is motion without progress.",
+                    title: "Choose a primary constraint",
+                    body: "Prioritize the clearest constraint, then check whether the change improved the path.",
                   },
                   {
                     icon: IconChart,
-                    title: "Measure in booked jobs",
-                    body: "Impressions and clicks are diagnostics, never the scoreboard. Jobs are the scoreboard.",
+                    title: "Separate the scoreboards",
+                    body: "Calls and forms measure opportunities. Shop-marked bookings and revenue remain labeled as the shop&apos;s outcomes.",
                   },
                 ].map((p) => (
                   <div key={p.title} className="flex gap-4">
@@ -189,11 +189,11 @@ export default function FrameworkPage() {
             eyebrow="The diagnosis"
             title={
               <>
-                Where auto glass jobs{" "}
-                <span className="text-gradient-amber">actually leak</span>
+                Where auto glass inquiries{" "}
+                <span className="text-gradient-amber">can leak</span>
               </>
             }
-            subtitle="These are the six failure points we find over and over. Most shops are losing jobs to at least three of them right now."
+            subtitle="These are six points to inspect when visibility, response, or job mix is unclear. The audit verifies which ones apply to a specific shop."
           />
           <div className="mt-14">
             <LeakMap />
@@ -213,7 +213,7 @@ export default function FrameworkPage() {
                 <span className="text-gradient">every stage</span>
               </>
             }
-            subtitle="Get Found, Get Chosen, Get Booked, Get Paid Well, in the order a driver actually experiences your shop. Every stage pulls the same four levers, just at different intensities."
+            subtitle="Get Found, Get Chosen, Get Booked, and Get Paid Well organize the customer path. The evidence determines which part deserves attention first."
           />
           <div className="mt-14">
             <PillarEngine />
@@ -228,7 +228,7 @@ export default function FrameworkPage() {
             center
             eyebrow="Stage by stage"
             title="Find your shop below"
-            subtitle="Read the symptoms. Whichever set sounds like your Monday morning is where you are, and the work listed is what we do about it."
+            subtitle="Use the symptoms as prompts, then validate the stage with the shop&apos;s search visibility, inquiry path, and recorded outcomes."
           />
 
           <div className="mt-14 space-y-6">
@@ -260,7 +260,7 @@ export default function FrameworkPage() {
                   {/* symptoms */}
                   <div>
                     <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
-                      You&apos;re here if…
+                      This stage may fit if…
                     </h4>
                     <ul className="mt-4 space-y-2.5">
                       {stage.symptoms.map((s) => (
@@ -286,7 +286,7 @@ export default function FrameworkPage() {
                   {/* moves + scoreboard */}
                   <div>
                     <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
-                      What we do about it
+                      Questions to investigate
                     </h4>
                     <ul className="mt-4 space-y-3">
                       {stage.moves.map((m) => (
@@ -330,7 +330,7 @@ export default function FrameworkPage() {
             center
             eyebrow="Implementation"
             title="What implementation looks like"
-            subtitle="No mystery, no black box. This is the sequence regardless of which stage you start from. The work inside each phase is what changes."
+            subtitle="This is a practical sequence for establishing a baseline, repairing the inquiry path, and then compounding what the evidence supports."
           />
           <div className="mt-14 grid gap-5 lg:grid-cols-3">
             {timeline.map((t, i) => (
@@ -404,7 +404,7 @@ export default function FrameworkPage() {
 
       <CtaBand
         title="Not sure which stage you're in?"
-        subtitle="The free audit checks your Map Pack position, reviews, website, and AI visibility, then tells you exactly where you sit on the framework and what the next step is."
+        subtitle="The free audit checks your Maps visibility, reviews, website path, and AI visibility, then shows which stage appears to fit and what should be verified next."
       />
     </>
   );
