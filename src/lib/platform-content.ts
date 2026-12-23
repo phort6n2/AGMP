@@ -18,14 +18,14 @@ export const platformContent: {
 } = {
   "slug": "platform",
   "metaTitle": "Your Shop Portal for Auto Glass Leads",
-  "metaDescription": "Your shop portal for auto glass leads: forms, calls and texts in one list, email and phone alerts, call coaching and a monthly report, on your phone.",
-  "hero": "Your shop portal: auto glass leads in one list, on your phone",
-  "heroSub": "Forms, calls and texts land in one list, and each new lead sends you an alert as it comes in. It works in your phone's browser, and you add it to your home screen in one step.",
+  "metaDescription": "See connected auto glass leads, missed calls, booked jobs and marketing reports in one mobile-friendly shop portal.",
+  "hero": "See your leads, follow-up and results in one shop portal",
+  "heroSub": "Connected forms, tracking calls and text conversations can land in one mobile-friendly inbox. Your team can follow up, record outcomes and see the marketing data available for your shop.",
   "outcomes": [
-    "An alert for every new lead",
-    "Forms, calls and texts in one list",
-    "Missed calls nobody returned, listed for you",
-    "A monthly report: what we did, what's next"
+    "One inbox for connected lead sources",
+    "Missed tracking calls kept in view",
+    "Booked jobs and revenue your team records",
+    "Reporting from the sources connected to your account"
   ],
   "problem": {
     "title": "Leads land in three places. Some never get answered.",
@@ -33,48 +33,48 @@ export const platformContent: {
   },
   "topFeatures": [
     {
-      "title": "An alert for every new lead",
-      "what": "Every new lead sends you an email with Call, Text back and \"We booked it\" buttons, plus a phone alert on each device where you switch alerts on, and text alerts are available.",
-      "why": "You see the lead between jobs and call the customer straight from the email."
+      "title": "Alerts that fit your setup",
+      "what": "Connected leads can trigger email alerts with quick follow-up actions. Browser notifications can also be enabled on supported devices when they are configured for your account.",
+      "why": "Your team can see a new opportunity and respond without waiting to sit down at a desktop."
     },
     {
-      "title": "One list for every lead",
-      "what": "Forms, calls and texts sit in one list that opens on Today, each lead showing the vehicle, ZIP or postal code, the customer's photo, the text thread and its history, with \"Ring these back\" listing missed calls from the last 7 days that nobody returned.",
-      "why": "A missed call stays in front of you for 7 days, until someone at the shop returns it."
+      "title": "One list for connected leads",
+      "what": "The Leads tab opens on Today and brings together the forms, tracking calls and text conversations connected to your account. Available vehicle details, photos, source information and conversation history stay with the lead.",
+      "why": "Your team has one place to check before a missed opportunity disappears into a separate inbox or phone."
     },
     {
-      "title": "Mark what booked, report the rest",
-      "what": "Mark a job booked with what it was worth, or open Report lead and mark it \"Not auto glass\" or \"Outside our service area\".",
-      "why": "\"Not auto glass\" leads drop out of your booked figures, and if we run your Google Ads, we stop your ads showing for the search behind them and send your booked jobs back to Google."
+      "title": "Record what happened",
+      "what": "Move a lead through its status, record a sold job and its value, or report an irrelevant or out-of-area enquiry for review.",
+      "why": "The portal can compare the outcomes your team records with the lead and advertising data connected to your account. Reported leads are reviewed before any advertising action."
     },
     {
-      "title": "Call recordings with coaching notes",
-      "what": "Every new client gets a tracking number, and each recorded call to it gets a score out of 100 and a short coaching note: praise first, then at most one \"Try next time\".",
-      "why": "You hear how the phone was answered while you were in the bay, and get one thing to work on."
+      "title": "Call insight when tracking is enabled",
+      "what": "Shops using an enabled tracking number can review eligible recorded calls in the portal. When call analysis is enabled, an eligible sales call can also receive a score and a focused coaching note.",
+      "why": "You can hear how tracked calls were handled and give the team specific, practical feedback."
     }
   ],
   "rhythm": {
-    "intro": "What the portal shows you, from the first call of the day to the 1st of the month.",
+    "intro": "What the portal can show as connected leads arrive and your team records their outcomes.",
     "daily": [
-      "Email and phone alerts for each new lead as it comes in.",
-      "Leads opens on Today: forms, calls and texts in one list.",
-      "\"Ring these back\" shows missed calls from the last 7 days nobody returned."
+      "Configured alerts surface new connected leads.",
+      "Leads opens on Today with the sources connected to your account.",
+      "\"Ring these back\" keeps recent missed tracking calls in view."
     ],
     "weekly": [
-      "Home tiles show leads this week and how people find you.",
-      "Coaching notes on recorded calls, plus your 12-week call-quality trend.",
-      "Your Rankings map updates weekly for SEO clients, monthly for everyone else."
+      "Home tiles summarize leads and the outcomes your team records.",
+      "Eligible tracked calls can show coaching notes and a call-quality trend.",
+      "Rankings and traffic appear when the required Google profiles and properties are connected."
     ],
     "monthly": [
-      "Your monthly report is in the portal on the 1st.",
-      "The emailed copy follows once a person on our team has reviewed it.",
-      "Sales totals show what the jobs you marked booked were worth."
+      "Available lead, sales and marketing data is summarized for the prior month.",
+      "Connected Google Ads figures remain Google's own account figures.",
+      "Sales totals reflect the jobs and values your team recorded."
     ]
   },
   "included": [
     {
       "title": "Home screen tiles",
-      "body": "Leads this week, booked this month, calls answered, how people find you and your Google rating, on the first screen you open."
+      "body": "A quick view of recent leads, recorded sales and the account data available for your shop."
     },
     {
       "title": "Notes the whole shop shares",
@@ -89,42 +89,42 @@ export const platformContent: {
       "body": "Tap \"Email me a sign-in link\", open the email and you are in, with no password to remember."
     },
     {
-      "title": "VIN check for camera calibration",
-      "body": "A VIN on a lead is decoded, and the portal flags when the vehicle likely needs camera calibration."
+      "title": "Vehicle details in context",
+      "body": "When a connected lead includes vehicle details, they stay with the enquiry. Available VIN data can help flag a likely camera-calibration consideration."
     },
     {
-      "title": "A first text, already written",
-      "body": "A pre-written first text to the customer sits on the lead, ready for you to check and send."
+      "title": "Faster follow-up actions",
+      "body": "Available call and text-back actions keep the customer's details close to the lead, so your team can respond with less retyping."
     },
     {
-      "title": "The monthly report",
-      "body": "Google's own figures, the jobs you marked booked and what they were worth, what we did and what's next, in the portal on the 1st and emailed after a person on our team reviews it."
+      "title": "A monthly view of results",
+      "body": "See available lead totals, the jobs and values your team recorded, connected Google account figures and the work documented for the month."
     },
     {
       "title": "Reports tab",
-      "body": "Summary, Calls, Traffic, Rankings and Work done, with Traffic filled in once your Google Search Console is linked and Rankings once you have a Google Business Profile."
+      "body": "Summary, Calls, Traffic, Rankings and Work done. Each view appears when its required tracking, profile or Google property is connected and has data."
     },
     {
-      "title": "Leads sent into your CRM",
-      "body": "We set up forwarding for your shop, so each lead lands in the customer system you already use (your CRM) as well as the portal."
+      "title": "CRM forwarding when configured",
+      "body": "If your setup includes a supported CRM connection, eligible leads can be forwarded there as well as appearing in the portal."
     }
   ],
   "steps": [
     {
       "title": "A lead comes in",
-      "body": "A customer fills in your quote form, or calls or texts your tracking number. Photos and texts sent to the number land on the lead."
+      "body": "A customer uses a connected quote form or an enabled tracking number. The details available from that source are attached to the lead."
     },
     {
       "title": "You get an alert",
-      "body": "An email arrives with Call, Text back and \"We booked it\" buttons, plus a phone alert on any device where you switched them on. A call you already answered gets the email only."
+      "body": "Your configured alert channels notify the right people. Available quick actions make it easier to call back, text or record a booked job."
     },
     {
       "title": "You call or text back",
-      "body": "Tap Call or Text back in the email, or open the lead and send the pre-written first text. Leave a note so the next person sees where it stands."
+      "body": "Use the available follow-up action, update the lead's status and leave a note so the next person sees where it stands."
     },
     {
       "title": "You mark the outcome",
-      "body": "Tap \"We booked it\" and enter what the job was worth, or report the lead as \"Not auto glass\" or \"Outside our service area\". That outcome goes into your sales totals and your monthly report."
+      "body": "Record the sold job and its value, or report an irrelevant or out-of-area enquiry. Portal totals and reporting use the outcomes your team records."
     }
   ],
   "faqs": [
@@ -138,27 +138,27 @@ export const platformContent: {
     },
     {
       "q": "Is the portal included?",
-      "a": "Yes. Every client gets the shop portal. Email and phone alerts come standard, and text alerts are available."
+      "a": "The shop portal is included with AGMP services. The exact lead sources, alerts and reports you see depend on the tracking and account connections included in your setup."
     },
     {
       "q": "What if a lead isn't auto glass?",
-      "a": "Open the lead, choose Report lead, pick \"Not auto glass\" and tick to confirm, and it drops out of your booked figures and customer lists. If we run your Google Ads, we trace it to the search that caused it and stop your ads showing for that search, and anything unclear goes to a person. For \"Outside our service area\", add the city or ZIP and we review it by hand."
+      "a": "Open the lead and choose the appropriate report reason. Irrelevant and out-of-area reports are kept separate from booked outcomes and reviewed before any advertising action. A report never gives the shop direct control of an ad account."
     },
     {
       "q": "Do you listen to my calls?",
-      "a": "Calls to your tracking number are recorded on both sides and transcribed, and you can play any of them in the portal. Each one gets a score out of 100 and a short coaching note, and a call that was only a question is not graded as a sales call. Calls to your other lines are not part of it."
+      "a": "Only eligible calls to an enabled tracking number can appear as recordings or receive analysis. Availability depends on your account setup and applicable recording and consent requirements. Calls to unrelated shop lines are not part of the portal."
     },
     {
       "q": "Can it send leads into my CRM?",
-      "a": "Yes. We set up forwarding for your shop, so each lead goes into your CRM as well as the portal. Tell us which CRM you use when we set up your account."
+      "a": "CRM forwarding is available when your setup includes a supported connection. Tell us what you use and we will confirm the fields and lead sources that can be forwarded before promising the integration."
     },
     {
       "q": "What's in the monthly report?",
-      "a": "Your enquiries by form, call and text, the jobs you marked booked and what they were worth, what we did that month and what's next. If we run your Google Ads, the ad figures are Google's own, so they match your account. The report is in the portal on the 1st, and we email it once a person on our team has reviewed it."
+      "a": "It summarizes the lead sources and marketing accounts connected to your shop, the jobs and values your team recorded, and the work documented for the month. If we manage your Google Ads, the advertising figures come from the connected Google account."
     },
     {
       "q": "Do I need a password?",
-      "a": "No. Tap \"Email me a sign-in link\", open the email and you are in. The link works for 24 hours."
+      "a": "No. Tap \"Email me a sign-in link\" and use the secure link sent to the address on your portal account before it expires."
     }
   ]
 };
@@ -166,7 +166,7 @@ export const platformContent: {
 /** Cross-link band shown on every service page and the /services index. */
 export const platformTeaser = {
   "title": "Your leads in one place, on your phone",
-  "body": "Forms, calls and texts land in one list with email and phone alerts. Mark what booked, ring back missed calls and read your monthly report in the same place.",
+  "body": "See connected forms, tracking calls and text conversations in one place. Follow up, record booked work and review the reporting available for your account.",
   "cta": "See your shop portal"
 };
 
@@ -180,7 +180,7 @@ export const servicesIndex: {
     "body": "These come with every service.",
     "items": [
       "Your shop portal, in your phone's browser",
-      "Email and phone alerts for every new lead",
+      "Alerts for connected leads, based on your setup",
       "\"Ring these back\": missed calls nobody returned",
       "A monthly report: what we did, what's next",
       "Mark jobs booked and see what they were worth",
