@@ -2,6 +2,8 @@ import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui";
 import { MyWebAuditWidget } from "@/components/MyWebAuditWidget";
+import { ShopAuditForm } from "@/components/ShopAuditForm";
+import { auditConfig } from "@/lib/shop-audit";
 import { AuditHeader } from "@/components/AuditHeader";
 import { AuditFooter } from "@/components/AuditFooter";
 import { IconCheck, IconChart, IconShield } from "@/components/Icons";
@@ -11,12 +13,12 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Free Auto Glass Marketing Audit",
   description:
-    "Get a free marketing audit for your auto glass shop: Map Pack position, reviews, website, and AI visibility. See exactly where you're losing jobs.",
+    "Request a free Google Business Profile audit for your auto glass shop. See how your shop appears in local searches and where you could win more calls.",
   alternates: { canonical: "/audit" },
   openGraph: {
     title: "Free Auto Glass Marketing Audit",
     description:
-      "See exactly where your auto glass shop is losing jobs: Map Pack, reviews, website, and AI visibility. Free, no obligation.",
+      "Find out how your auto glass shop appears in local searches with a free Google Business Profile audit.",
     url: `${site.url}/audit`,
     type: "website",
   },
@@ -26,7 +28,7 @@ const steps = [
   {
     n: "01",
     title: "Get your free marketing audit",
-    body: "We analyze your Google Business Profile, Map Pack position, reviews, website, and AI visibility, and show you where jobs are slipping away.",
+    body: "We check your Google Business Profile and local map rankings to see where nearby drivers can find your shop.",
   },
   {
     n: "02",
@@ -94,6 +96,7 @@ async function AuditFallback({ searchParams }: AuditProps) {
 }
 
 export default function AuditPage({ searchParams }: AuditProps) {
+  const custom = !!auditConfig();
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -125,16 +128,17 @@ export default function AuditPage({ searchParams }: AuditProps) {
       {/* Hero + tool */}
       <section className="relative bg-[#fcfaf5] pb-16 pt-28 text-[#101f36] sm:pb-20 sm:pt-36">
         <Container className="relative">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16">
+          <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16">
             <div>
               <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.13em] text-[#101f36]">
                 <span aria-hidden="true" className="h-1 w-8 -skew-x-12 bg-[#ff783b]" />
                 Free marketing audit
               </p>
-              <h1 className="mt-5 max-w-xl font-display text-[clamp(2.75rem,5vw,4.25rem)] font-bold leading-[1.08] tracking-[-0.052em] text-[#101f36]">
-                See exactly where your shop is{" "}
-                <span className="text-[#a44012]">losing jobs</span>
+              <h1 className="mt-4 max-w-xl font-display text-[clamp(2rem,5vw,4.25rem)] font-bold leading-[1.08] tracking-[-0.052em] text-[#101f36]">
+                Can local drivers{" "}
+                <span className="text-[#a44012]">find your shop?</span>
               </h1>
+              {custom ? <p className="mt-4 hidden max-w-md text-xl leading-relaxed text-[#435166] sm:block">See where your shop ranks when drivers search Google Maps for auto glass repair in your service area.</p> : <>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#435166]">
                 In 60 seconds, get a free audit of your shop&apos;s online
                 presence: Map Pack position, reviews, website, and whether
@@ -155,12 +159,15 @@ export default function AuditPage({ searchParams }: AuditProps) {
                   </li>
                 ))}
               </ul>
+              </>}
             </div>
 
             {/* MyWebAudit lead widget (key 925479) — the real audit tool. */}
             <div className="min-w-0">
-              {LEAD_INTAKE_READY && <AuditFallback searchParams={searchParams} />}
-              <MyWebAuditWidget />
+              {custom ? <ShopAuditForm email={site.email} /> : <>
+                {LEAD_INTAKE_READY && <AuditFallback searchParams={searchParams} />}
+                <MyWebAuditWidget />
+              </>}
             </div>
           </div>
         </Container>
