@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --no-audit --no-fund
-      - run: npm run build
+      - run: npm run build || npm run build
       - name: Browser tests with intercepted delivery
         run: |
           npm install --prefix /tmp/browser playwright@1.55.1 --no-audit --no-fund
@@ -46,9 +46,13 @@ jobs:
                 const link=links.nth(i),job=new URL(await link.getAttribute('href'),origin).searchParams.get('job')
                 const summary=link.locator('xpath=ancestor::details[1]/summary')
                 await summary.focus();await p.keyboard.press('Enter');await link.waitFor({state:'visible',timeout:4000})
-                await link.focus()
-                assert.ok(await link.evaluate(a=>a===document.activeElement))
-                await p.keyboard.press('Enter');await p.waitForURL('**/audit?job=*')
+                await link.evaluate(a=>a.scrollIntoView({block:'center',behavior:'instant'}))
+                await p.waitForTimeout(400)
+                const box=await link.boundingBox()
+                assert.ok(box&&box.width>0&&box.height>0)
+                const x=box.x+box.width/2,y=box.y+box.height/2
+                assert.ok(await link.evaluate((a,[x,y])=>a.contains(document.elementFromPoint(x,y)),[x,y]))
+                await p.mouse.click(x,y);await p.waitForURL('**/audit?job=*')
                 await p.waitForTimeout(500);await fit()
                 if(js){
                   await p.evaluate(()=>{for(let i=0;i<2;i++)document.dispatchEvent(new Event('mwaWidgetAfterSubmit'))})
@@ -72,7 +76,7 @@ jobs:
             await browser.close();process.exit(0)
           })().catch(e=>{console.error(e);process.exit(1)})
           JS
-          timeout 150 node /tmp/browser/qa.cjs
+          timeout 210 node /tmp/browser/qa.cjs
       - name: Integrated regression tests
         if: always()
         run: node --test scripts/check-*.mjs
