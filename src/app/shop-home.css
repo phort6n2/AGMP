@@ -1,4 +1,3 @@
-body:has(.shopHome)>header{background:#0b182c}
 .shopHome{background:#fcfaf5;color:#101f36;color-scheme:light;padding-top:64px;font:17px/1.65 var(--font-inter),sans-serif}
 .shopHome .wrap{width:min(1110px,89%);margin:auto;padding:84px 0}
 .shopHome .split{display:grid;grid-template-columns:1.07fr 1fr;gap:6%;align-items:center}

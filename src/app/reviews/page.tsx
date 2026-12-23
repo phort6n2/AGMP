@@ -97,9 +97,9 @@ export default function ReviewsPage() {
 
       <section className="pb-6">
         <Container>
-          <div className="mx-auto max-w-3xl rounded-2xl border border-glass-300/20 bg-glass-500/5 px-6 py-5 text-center">
-            <p className="text-sm leading-relaxed text-ink-300">
-              <span className="font-semibold text-white">No borrowed stars. No anonymous success quotes.</span>{" "}
+          <div className="mx-auto max-w-3xl rounded-xl border border-rule bg-[#ffebdc] px-6 py-5 text-center">
+            <p className="text-sm leading-relaxed text-copy">
+              <span className="font-semibold text-shop">No borrowed stars. No anonymous success quotes.</span>{" "}
               A published client result must meet the evidence standard below and have the shop&apos;s permission.
             </p>
           </div>
@@ -110,14 +110,14 @@ export default function ReviewsPage() {
         <Container>
           <div className="grid gap-5 md:grid-cols-3">
             {proofPoints.map((point) => (
-              <article key={point.title} className="glass-card rounded-2xl p-7">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-glass-500/15 text-glass-300">
+              <article key={point.title} className="glass-card rounded-xl p-7">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ffebdc] text-rust">
                   <point.icon className="h-5 w-5" />
                 </span>
-                <h2 className="mt-5 font-display text-xl font-bold text-white">
+                <h2 className="mt-5 font-display text-xl font-bold text-shop">
                   {point.title}
                 </h2>
-                <p className="mt-3 leading-relaxed text-ink-300">{point.body}</p>
+                <p className="mt-3 leading-relaxed text-copy">{point.body}</p>
               </article>
             ))}
           </div>
@@ -126,33 +126,33 @@ export default function ReviewsPage() {
 
       <section className="py-12">
         <Container>
-          <div className="grid gap-8 rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+          <div className="grid gap-8 rounded-xl border border-rule bg-white p-6 sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-glass-300">
+              <p className="text-xs font-semibold uppercase tracking-[0.13em] text-rust">
                 Case study / Our own directory
               </p>
-              <h2 className="mt-3 font-display text-3xl font-bold text-white">
+              <h2 className="mt-3 font-display text-3xl font-bold text-shop">
                 Trace the work yourself.
               </h2>
-              <p className="mt-4 leading-relaxed text-ink-300">
+              <p className="mt-4 leading-relaxed text-copy">
                 Windshield Repair HQ is AGMP&apos;s directory, not a client result. Follow a local search to a city page, inspect a listing and see what a shop owner can verify without sending a quote request.
               </p>
               <Link
                 href={caseStudy}
-                className="mt-6 inline-flex min-h-12 items-center rounded-full border border-glass-300/40 px-6 py-3 font-semibold text-glass-200 transition-colors hover:border-glass-200 hover:text-white"
+                className="mt-6 inline-flex min-h-12 items-center rounded-[7px] border border-shop px-6 py-3 font-semibold text-rust transition-colors hover:border-rust hover:text-rust"
               >
                 Read the Windshield Repair HQ case study
               </Link>
             </div>
             <div>
-              <h3 className="font-display text-xl font-bold text-white">
+              <h3 className="font-display text-xl font-bold text-shop">
                 What every client result must show
               </h3>
               <dl className="mt-5 grid gap-3 sm:grid-cols-2">
                 {evidenceStandard.map(([term, detail]) => (
-                  <div key={term} className="rounded-xl border border-white/10 bg-ink-900/60 p-4">
-                    <dt className="font-semibold text-white">{term}</dt>
-                    <dd className="mt-1 text-sm leading-relaxed text-ink-300">{detail}</dd>
+                  <div key={term} className="rounded-xl border border-rule bg-white p-4">
+                    <dt className="font-semibold text-shop">{term}</dt>
+                    <dd className="mt-1 text-sm leading-relaxed text-copy">{detail}</dd>
                   </div>
                 ))}
               </dl>
@@ -180,12 +180,12 @@ export default function ReviewsPage() {
               {reasons.map((reason) => (
                 <div
                   key={reason}
-                  className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3.5"
+                  className="flex items-center gap-3 rounded-xl border border-rule bg-wash px-4 py-3.5"
                 >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal/15 text-signal">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal/15 text-emerald-800">
                     <IconCheck className="h-3.5 w-3.5" />
                   </span>
-                  <span className="text-sm text-ink-200">{reason}</span>
+                  <span className="text-sm text-copy">{reason}</span>
                 </div>
               ))}
             </div>
@@ -195,14 +195,14 @@ export default function ReviewsPage() {
 
       <section className="py-12">
         <Container>
-          <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-ink-400">
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-copy">
             The kinds of auto glass shops we&apos;re built for
           </p>
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {shopTypes.map((name) => (
               <div
                 key={name}
-                className="flex items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-4 py-6 text-center text-sm font-semibold text-ink-300"
+                className="flex items-center justify-center rounded-xl border border-rule bg-white px-4 py-6 text-center text-sm font-semibold text-copy"
               >
                 {name}
               </div>

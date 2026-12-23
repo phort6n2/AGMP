@@ -1,6 +1,3 @@
-body:has(.sg-hero) > header {
-  background: #0b182c;
-}
 .shop-guide {
   background: #fcfaf5;
   color: #10233c;

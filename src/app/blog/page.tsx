@@ -57,34 +57,34 @@ export default async function BlogPage() {
       </section>
       <section className="py-16">
         <Container>
-          <h2 className="mb-8 font-display text-3xl font-bold text-white">Latest articles</h2>
+          <h2 className="mb-8 font-display text-3xl font-bold text-shop">Latest articles</h2>
           {featured && (
             <Link
               href={`/blog/${featured.slug}`}
-              className="glass-card group grid gap-6 rounded-3xl p-7 sm:p-9 lg:grid-cols-2 lg:items-center"
+              className="glass-card group grid gap-6 rounded-xl p-7 sm:p-9 lg:grid-cols-2 lg:items-center"
             >
               <div className="order-2 lg:order-1">
                 <div className="flex items-center gap-3 text-xs">
-                  <span className="rounded-full bg-glass-500/15 px-3 py-1 font-semibold text-glass-200">
+                  <span className="rounded-full bg-[#ffebdc] px-3 py-1 font-semibold text-rust">
                     {featured.category}
                   </span>
-                  <span className="text-ink-400">
+                  <span className="text-copy">
                     {formatDate(featured.date)}
                     {featured.readingTime ? ` · ${featured.readingTime}` : ""}
                   </span>
                 </div>
-                <h2 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-3xl">
+                <h2 className="mt-4 font-display text-2xl font-bold leading-tight text-shop sm:text-3xl">
                   {featured.title}
                 </h2>
-                <p className="mt-3 leading-relaxed text-ink-300">
+                <p className="mt-3 leading-relaxed text-copy">
                   {featured.excerpt}
                 </p>
-                <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-white">
+                <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-shop">
                   Read the guide
-                  <IconArrow className="h-4 w-4 text-glass-300 transition-transform group-hover:translate-x-1" />
+                  <IconArrow className="h-4 w-4 text-rust transition-transform group-hover:translate-x-1" />
                 </div>
               </div>
-              <div className="relative order-1 flex aspect-[16/10] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-ink-700 to-ink-850 lg:order-2">
+              <div className="relative order-1 flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl bg-wash lg:order-2">
                 {featured.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -94,9 +94,7 @@ export default async function BlogPage() {
                   />
                 ) : (
                   <>
-                    <div className="bg-radial-glow pointer-events-none absolute inset-0" />
-                    <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" />
-                    <span className="relative font-display text-6xl font-extrabold text-white/15">
+                    <span className="relative font-display text-6xl font-extrabold text-shop/15">
                       AGMP
                     </span>
                   </>
@@ -111,20 +109,20 @@ export default async function BlogPage() {
               <Link
                 key={p.slug}
                 href={`/blog/${p.slug}`}
-                className="glass-card group flex flex-col rounded-2xl p-6"
+                className="glass-card group flex flex-col rounded-xl p-6"
               >
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="rounded-full bg-glass-500/15 px-2.5 py-0.5 font-semibold text-glass-200">
+                  <span className="rounded-full bg-[#ffebdc] px-2.5 py-0.5 font-semibold text-rust">
                     {p.category}
                   </span>
                 </div>
-                <h3 className="mt-4 flex-1 font-display text-lg font-bold leading-snug text-white">
+                <h3 className="mt-4 flex-1 font-display text-lg font-bold leading-snug text-shop">
                   {p.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-400 line-clamp-3">
+                <p className="mt-3 text-sm leading-relaxed text-copy line-clamp-3">
                   {p.excerpt}
                 </p>
-                <div className="mt-5 flex items-center justify-between text-xs text-ink-400">
+                <div className="mt-5 flex items-center justify-between text-xs text-copy">
                   <span>{formatDate(p.date)}</span>
                   {p.readingTime && <span>{p.readingTime}</span>}
                 </div>
