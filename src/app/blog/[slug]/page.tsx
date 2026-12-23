@@ -7,6 +7,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { IconArrow } from "@/components/Icons";
 import { getArticle, getArticles, staticArticleSlugs } from "@/lib/blog-source";
 import { formatDate } from "@/lib/posts";
+import { getRelatedArticles } from "@/lib/related-articles";
 import { site } from "@/lib/site";
 
 // Pre-render static posts; BabyLoveGrowth articles render on-demand + cache.
@@ -24,9 +25,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getArticle(slug);
   if (!post) return {};
+  const image = post.image ?? `${site.url}/opengraph-image`;
   return {
     title: post.title,
     description: post.excerpt,
+    authors: [{ name: site.name, url: site.url }],
+    category: post.category,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {
       title: post.title,
@@ -35,7 +39,13 @@ export async function generateMetadata({
       url: `${site.url}/blog/${slug}`,
       publishedTime: post.date,
       authors: [site.name],
-      images: post.image ? [post.image] : undefined,
+      images: [{ url: image, alt: post.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+      images: [image],
     },
   };
 }
@@ -49,9 +59,7 @@ export default async function PostPage({
   const post = await getArticle(slug);
   if (!post) notFound();
 
-  const related = (await getArticles())
-    .filter((p) => p.slug !== slug)
-    .slice(0, 3);
+  const related = getRelatedArticles(post, await getArticles());
 
   const schema = {
     "@context": "https://schema.org",
@@ -118,21 +126,37 @@ export default async function PostPage({
           <div className="bg-radial-glow pointer-events-none absolute inset-0" />
           <Container className="relative">
             <div className="mx-auto max-w-3xl">
-              <Link
-                href="/blog"
-                className="inline-flex items-center gap-1.5 text-sm text-ink-400 transition-colors hover:text-white"
-              >
-                <IconArrow className="h-4 w-4 rotate-180" />
-                All resources
-              </Link>
+              <nav aria-label="Breadcrumb">
+                <ol className="flex flex-wrap items-center gap-2 text-sm text-ink-400">
+                  <li>
+                    <Link
+                      href="/"
+                      className="inline-flex min-h-6 items-center transition-colors hover:text-white"
+                    >
+                      Home
+                    </Link>
+                  </li>
+                  <li aria-hidden="true" className="text-ink-600">
+                    /
+                  </li>
+                  <li>
+                    <Link
+                      href="/blog"
+                      className="inline-flex min-h-6 items-center transition-colors hover:text-white"
+                    >
+                      Resources
+                    </Link>
+                  </li>
+                </ol>
+              </nav>
               <div className="mt-6 flex items-center gap-3 text-xs">
                 <span className="rounded-full bg-glass-500/15 px-3 py-1 font-semibold text-glass-200">
                   {post.category}
                 </span>
-                <span className="text-ink-400">
+                <time dateTime={post.date} className="text-ink-400">
                   {formatDate(post.date)}
                   {post.readingTime ? ` · ${post.readingTime}` : ""}
-                </span>
+                </time>
               </div>
               <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
                 {post.title}
@@ -140,6 +164,15 @@ export default async function PostPage({
               <p className="mt-4 text-lg leading-relaxed text-ink-300">
                 {post.excerpt}
               </p>
+              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-5 text-sm text-ink-400">
+                <span>Published by {site.name} for independent auto glass shops.</span>
+                <Link
+                  href="/about"
+                  className="inline-flex min-h-6 items-center font-semibold text-glass-200 underline decoration-glass-300/40 underline-offset-2 hover:text-white"
+                >
+                  About AGMP
+                </Link>
+              </div>
             </div>
           </Container>
         </section>
@@ -241,8 +274,8 @@ export default async function PostPage({
                   Want this handled for your shop?
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-ink-300">
-                  We do this every day for auto glass shops. Start with a free
-                  marketing audit and we&apos;ll build the plan for you.
+                  Start with the free audit to review your website, visibility
+                  and lead path.
                 </p>
                 <div className="mt-5">
                   <Button href="/audit" size="lg" withArrow>
@@ -260,7 +293,7 @@ export default async function PostPage({
         <section className="py-12">
           <Container>
             <h2 className="font-display text-2xl font-bold text-white">
-              Keep reading
+              Related resources
             </h2>
             <div className="mt-6 grid gap-5 md:grid-cols-3">
               {related.map((p) => (
@@ -275,6 +308,10 @@ export default async function PostPage({
                   <h3 className="mt-4 flex-1 font-display text-lg font-bold leading-snug text-white">
                     {p.title}
                   </h3>
+                  <p className="mt-3 text-xs text-ink-400">
+                    {formatDate(p.date)}
+                    {p.readingTime ? ` · ${p.readingTime}` : ""}
+                  </p>
                   <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-glass-200">
                     Read
                     <IconArrow className="h-4 w-4 transition-transform group-hover:translate-x-1" />
