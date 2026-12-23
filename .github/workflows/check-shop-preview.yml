@@ -21,7 +21,9 @@ jobs:
         run: |
           npm install --prefix /tmp/browser playwright@1.55.1 --no-audit --no-fund
           google-chrome --version
-          npm start -- -H 127.0.0.1 &
+          npm start -- -H 127.0.0.1 > /tmp/server.log 2>&1 &
+          trap "kill $! || true" EXIT
+          sleep 3
           cat > /tmp/browser/qa.cjs <<'JS'
           const {chromium}=require('playwright'),assert=require('node:assert/strict')
           ;(async()=>{
@@ -51,18 +53,18 @@ jobs:
                   await p.waitForTimeout(350);assert.equal(hits.length,1)
                   const event=JSON.parse(hits.pop());assert.equal(event.job,job);assert.equal(event.utm_source,'fixture')
                 }
-                await p.locator('details:has(#audit-fallback) > summary').click()
-                await p.fill('#audit-fallback [name=company]','Example');await p.fill('#audit-fallback [name=email]','fixture@example.invalid')
-                await p.click('#audit-fallback button');await p.waitForTimeout(300)
-                assert.equal(hits.length,1);assert.equal(new URLSearchParams(hits.pop()).get('job'),job)
+                assert.equal(await p.locator('#audit-fallback').count(),0)
+                const email=p.locator('a[href^="mailto:"][href*="shop%20audit"]')
+                assert.ok(await email.isVisible())
+                assert.ok((await email.getAttribute('href')).startsWith('mailto:matt@autoglassmarketingpros.com?'))
                 await p.goto(origin+'/?utm_source=fixture');await p.waitForTimeout(350)
               }
               console.log({width,js,passed:5});await p.close()
             }
-            await browser.close()
+            await browser.close();process.exit(0)
           })().catch(e=>{console.error(e);process.exit(1)})
           JS
-          node /tmp/browser/qa.cjs
+          timeout 150 node /tmp/browser/qa.cjs
       - name: Integrated regression tests
         if: always()
         run: node --test scripts/check-*.mjs
