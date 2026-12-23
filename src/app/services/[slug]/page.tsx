@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -40,8 +41,9 @@ export async function generateMetadata({
     title,
     description: s.metaDescription,
     alternates: { canonical: `/services/${slug}` },
-    twitter: { title, description: s.metaDescription, card: "summary_large_image" },
+    twitter: { images: [brandImage], title, description: s.metaDescription, card: "summary_large_image" },
     openGraph: {
+      images: [brandImage],
       title: `${title} | ${site.name}`,
       description: s.metaDescription,
       url: `${site.url}/services/${slug}`,

@@ -1,22 +1,23 @@
+import { brandImage } from "@/lib/brand";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui";
-import { MyWebAuditWidget } from "@/components/MyWebAuditWidget";
+import { ShopAuditWidget } from "@/components/ShopAuditWidget";
 import { AuditHeader } from "@/components/AuditHeader";
 import { AuditFooter } from "@/components/AuditFooter";
 import { IconCheck, IconChart, IconShield } from "@/components/Icons";
-import { LEAD_INTAKE_READY, formFields } from "@/lib/lead-attribution";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Free Auto Glass Marketing Audit",
   description:
-    "Request a free review of your auto glass shop’s Google Maps presence, reviews, website and quote process.",
+    "Request a free Google Business Profile audit for your auto glass shop. See how your shop appears in local searches and where you could win more calls.",
   alternates: { canonical: "/audit" },
   openGraph: {
+    images: [brandImage],
     title: "Free Auto Glass Marketing Audit",
     description:
-      "See how local drivers find your auto glass shop and what could make it easier to request a quote.",
+      "Find out how your auto glass shop appears in local searches with a free Google Business Profile audit.",
     url: `${site.url}/audit`,
     type: "website",
   },
@@ -26,7 +27,7 @@ const steps = [
   {
     n: "01",
     title: "Get your free marketing audit",
-    body: "We analyze your Google Business Profile, Map Pack position, reviews, website, and AI visibility, and show you where jobs are slipping away.",
+    body: "We check your Google Business Profile and local map rankings to see where nearby drivers can find your shop.",
   },
   {
     n: "02",
@@ -45,55 +46,7 @@ const steps = [
   },
 ];
 
-type AuditProps = {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
-
-// Direct email until the owner can see and handle native requests in GlassLeads.
-const OWNER_INBOX_READY: boolean = false;
-
-async function AuditFallback({ searchParams }: AuditProps) {
-  if (!OWNER_INBOX_READY) {
-    return (
-      <p className="relative z-10 mb-4 rounded-md border border-[#d6d9df] bg-white px-4 py-2 text-center text-sm text-[#435166]">
-        Audit tool not loading?{" "}
-        <a className="inline-block py-2 font-semibold text-[#a44012] underline underline-offset-4 focus-visible:outline-2"
-          href={`mailto:${site.email}?subject=Free%20shop%20audit%20request`}>
-          Email Matt for a free audit
-        </a>
-      </p>
-    );
-  }
-  // A page-scoped ID can silently discard a second submission after Back.
-  // Without JS, let /api/lead assign a fresh ID per native POST.
-  const fields = formFields(await searchParams);
-  const input = "mt-1 block w-full rounded-[7px] border border-[#cfd6de] bg-white px-3 py-3 text-base text-[#101f36] focus:outline-2 focus:outline-[#b04417]";
-  return (
-    <details className="relative z-10 mb-4 rounded-[7px] border border-[#d6d9df] bg-white p-4 text-[#101f36]">
-      <summary className="cursor-pointer font-semibold text-[#a44012]">
-        Audit tool not loading? Request an audit by email
-      </summary>
-      <form id="audit-fallback" action="/api/lead" method="post" className="mt-4 grid gap-4" data-clarity-mask="true">
-        {Object.entries(fields).map(([key, value]) => (
-          <input key={key} type="hidden" name={key} value={value} />
-        ))}
-        <label>
-          Shop name
-          <input className={input} name="company" autoComplete="organization" maxLength={200} required />
-        </label>
-        <label>
-          Email address
-          <input className={input} name="email" autoComplete="email" type="email" maxLength={200} pattern={String.raw`[^\s@]+@[^\s@]+\.[^\s@]+`} required />
-        </label>
-        <button type="submit" className="rounded-[7px] bg-[#ff783b] px-4 py-3 font-bold text-[#101f36] hover:bg-[#ff955d]">
-          Request my free audit
-        </button>
-      </form>
-    </details>
-  );
-}
-
-export default function AuditPage({ searchParams }: AuditProps) {
+export default function AuditPage() {
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -123,43 +76,39 @@ export default function AuditPage({ searchParams }: AuditProps) {
       <AuditHeader />
 
       {/* Hero + tool */}
-      <section className="relative bg-[#fcfaf5] pb-16 pt-28 text-[#101f36] sm:pb-20 sm:pt-36">
+      <section className="relative bg-[#fcfaf5] pb-12 pt-24 text-[#101f36] sm:pb-20 sm:pt-36">
         <Container className="relative">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16">
+          <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16">
             <div>
-              <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.13em] text-[#101f36]">
-                <span aria-hidden="true" className="h-1 w-8 -skew-x-12 bg-[#ff783b]" />
+              <p className="shop-label">
                 Free marketing audit
               </p>
-              <h1 className="mt-5 max-w-xl font-display text-[clamp(2.75rem,5vw,4.25rem)] font-bold leading-[1.08] tracking-[-0.052em] text-[#101f36]">
-                Can local drivers find your shop and{" "}
-                <span className="text-[#a44012]">get a quote?</span>
+              <h1 className="brand-title mt-4 max-w-xl">
+                Can local drivers{" "}
+                <span className="text-[#a44012]">find your shop?</span>
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#435166]">
-                Share your name, email and website. We’ll review how drivers
-                move from local search to your quote page and suggest what
-                to fix first.
-              </p>
-              <ul className="mt-7 space-y-3">
-                {[
-                  "How your shop appears alongside nearby competitors",
-                  "Whether drivers can tell where you offer mobile service and calibration",
-                  "How easy it is to call or request a quote on a phone",
-                ].map((point) => (
-                  <li key={point} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#14705e]/10 text-[#14705e]">
-                      <IconCheck className="h-3.5 w-3.5" />
-                    </span>
-                    <span className="font-medium text-[#101f36]">{point}</span>
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-4 hidden max-w-md text-xl leading-relaxed text-[#435166] sm:block">See where your shop ranks when drivers search Google Maps for auto glass repair in your service area.</p>
             </div>
 
-            {/* MyWebAudit lead widget (key 925479) — the real audit tool. */}
             <div className="min-w-0">
-              {LEAD_INTAKE_READY && <AuditFallback searchParams={searchParams} />}
-              <MyWebAuditWidget />
+              <div className="mb-4 text-sm text-copy">
+                <p>Can’t find your shop or load the search? Contact Matt for a free audit.</p>
+                <div className="mt-1 flex flex-wrap gap-x-5">
+                  <a
+                    href={site.smsHref}
+                    className="inline-flex min-h-11 items-center rounded-sm font-semibold text-rust underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust"
+                  >
+                    Text Matt
+                  </a>
+                  <a
+                    href={`mailto:${site.email}?subject=Free%20shop%20audit%20request`}
+                    className="inline-flex min-h-11 items-center rounded-sm font-semibold text-rust underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust"
+                  >
+                    Email Matt for a free audit
+                  </a>
+                </div>
+              </div>
+              <ShopAuditWidget />
             </div>
           </div>
         </Container>
@@ -171,10 +120,10 @@ export default function AuditPage({ searchParams }: AuditProps) {
           <div className="max-w-2xl">
             <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.13em] text-[#101f36]">
               <span aria-hidden="true" className="h-1 w-8 -skew-x-12 bg-[#ff783b]" />
-              After you request an audit
+              What happens next
             </p>
             <h2 className="mt-4 font-display text-3xl font-bold leading-tight tracking-[-0.04em] text-[#101f36] sm:text-5xl">
-              What happens after your audit?
+              From audit to booked jobs
             </h2>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">

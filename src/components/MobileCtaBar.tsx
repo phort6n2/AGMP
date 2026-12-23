@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import { site } from "@/lib/site";
 import { IconMessage, IconArrow } from "./Icons";
 
-/** The sticky bar reserves its full height after the footer, including the safe area. */
+/** Keep the mobile bar in flow so its space after the footer matches its rendered height. */
 export function MobileCtaBar() {
   const pathname = usePathname();
 
-  // The audit page has its own contact actions.
+  // The audit page provides its own contact links.
   if (pathname === "/audit" || pathname.startsWith("/audit/")) return null;
 
   return (

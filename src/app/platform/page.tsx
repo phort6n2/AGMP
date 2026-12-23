@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { orgRef, websiteRef } from "@/lib/schema";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   description: p.metaDescription,
   alternates: { canonical: "/platform" },
   openGraph: {
+    images: [brandImage],
     title: `${p.metaTitle} | ${site.name}`,
     description: p.metaDescription,
     url: `${site.url}/platform`,
@@ -74,7 +76,7 @@ export default function PlatformPage() {
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <div>
               <Badge>Comes with every service</Badge>
-              <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-shop sm:text-5xl">
+              <h1 className="brand-title mt-6">
                 {p.hero}
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-copy">

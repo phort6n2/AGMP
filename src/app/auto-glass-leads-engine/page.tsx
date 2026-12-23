@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import { GuideHero } from "@/components/ShopGuide";
 import { CtaBand } from "@/components/CtaBand";
@@ -12,7 +13,7 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: engine },
-  openGraph: { title, description, url: site.url + engine },
+  openGraph: { images: [brandImage], title, description, url: site.url + engine },
 };
 
 const journey = [

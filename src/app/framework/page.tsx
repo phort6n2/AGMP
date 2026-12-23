@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { orgRef } from "@/lib/schema";
 import type { Metadata } from "next";
 import { Container, SectionHeading, Button, Eyebrow } from "@/components/ui";
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: "/framework" },
   openGraph: {
+    images: [brandImage],
     title: `${title} | ${site.name}`,
     description,
     url: `${site.url}/framework`,
@@ -101,7 +103,7 @@ export default function FrameworkPage() {
             <span className="text-gradient">Marketing Framework</span>™
           </>
         }
-        subtitle="Every auto glass shop sits at one of four stages. Each stage has a different bottleneck, and doing the right work in the wrong order is why most shop marketing fails. Here's the whole system, in the open."
+        subtitle="Before you spend more on ads, follow a driver from a Google search to a booked job. These four stages help you spot where the calls or quotes drop off."
       >
         <Button href="/audit" size="lg" withArrow>
           Find out which stage you&apos;re in

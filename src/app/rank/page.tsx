@@ -75,11 +75,11 @@ export default async function RankPage({
       {/* ---------- Hero ---------- */}
       <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36">
         <Container className="relative">
-          <div className="grid gap-12 lg:grid-cols-[1fr_0.9fr] lg:items-center">
+          <div className="grid min-w-0 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-center">
             <div>
               <Eyebrow>From {site.directory.name}</Eyebrow>
 
-              <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-shop sm:text-5xl">
+              <h1 className="brand-title mt-4">
                 {inTop3 ? (
                   <>
                     You&apos;re in the top 3

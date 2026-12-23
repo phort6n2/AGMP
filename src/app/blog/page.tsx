@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
     "Practical marketing guides for auto glass shops: local SEO, Google Ads, web design, and growth strategy from Auto Glass Marketing Pros.",
   alternates: { canonical: "/blog" },
   openGraph: {
+    images: [brandImage],
     title: "Resources: Auto Glass Marketing Guides",
     description:
       "Tools and guides for auto glass shops, from the first search to a booked job.",
@@ -39,7 +41,7 @@ export default async function BlogPage() {
           {"@type":"CollectionPage", name:"Auto glass marketing resources", url:site.url+"/blog", publisher:orgRef},
         ],
       })}/>
-      <GuideHero label="Free tools and field guides" title="Auto glass marketing resources"
+      <GuideHero scene="repair" label="Free tools and field guides" title="Auto glass marketing resources"
         copy="Compare the cost of booking a chip repair with a replacement. Check your quote process. Or pick a guide for the problem you’re working on today."
         query="what does a booked job cost?" primary={calculator} cta="Open the calculator" href={checkup} secondary="Check my shop"/>
       <section className="shop-guide sg-strip">

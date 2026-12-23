@@ -46,7 +46,7 @@ export function Footer() {
   if (pathname === "/audit" || pathname.startsWith("/audit/")) return null;
 
   return (
-    <footer className="relative border-t border-white/5 bg-[#0b182c] text-white pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <footer className="relative border-t border-white/5 bg-[#0b182c] text-white">
       <div className="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8">
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-2">

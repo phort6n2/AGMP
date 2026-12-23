@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
@@ -14,8 +15,8 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: path },
-  openGraph: { type: "website", title, description, url: site.url + path, siteName: site.name },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { images: [brandImage], type: "website", title, description, url: site.url + path, siteName: site.name },
+  twitter: { images: [brandImage], card: "summary_large_image", title, description },
 };
 
 const schema = {
@@ -68,7 +69,7 @@ export default function LeadCalculatorPage() {
             <path
               d="M68 35Q137 25 206 35Q214 36 216 42L245 101Q248 109 238 110Q137 119 36 110Q26 109 29 101L58 42Q60 36 68 35Z"
               strokeWidth="2.5"
-              fill="#83dcff"
+              fill="var(--color-action)"
               fillOpacity=".1"
             />
             <path d="M69 41Q137 31 205 41L238 104Q137 113 36 104Z" />

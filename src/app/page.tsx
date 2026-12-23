@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { IconTarget, IconMap, IconSearch, IconSparkle, IconLayout, IconList } from "@/components/Icons";
 import Link from "next/link";
 import Image from "next/image";
@@ -5,6 +6,7 @@ import type { Metadata } from "next";
 import { site } from "@/lib/site";
 import { homeDirectoryLink } from "@/lib/home-directory-links";
 import "./shop-home.css";
+import { ShopFloor } from "@/components/ShopFloor";
 
 const title = "Auto Glass Marketing Agency | SEO, Google Ads & Websites";
 const description =
@@ -14,8 +16,8 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", title, description, url: site.url, siteName: site.name },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { images: [brandImage], type: "website", title, description, url: site.url, siteName: site.name },
+  twitter: { images: [brandImage], card: "summary_large_image", title, description },
 };
 
 const faqs = [
@@ -106,18 +108,7 @@ const jobs = [
 export default function Home() {
   return (
     <div className="shopHome">
-      <section className="wrap split hero">
-        <div>
-          <small>For independent glass shops</small>
-          <h1>Auto glass marketing for the <span>jobs you want.</span></h1>
-          <p>Want more replacements with calibration? More repairs close to home? We build your Google Ads, local SEO and website around the work you want to book.</p>
-          <div className="actions">
-            <Link className="primary" href="/audit">Get my free shop audit →</Link>
-            <a href="#jobs">Choose my jobs ↓</a>
-          </div>
-        </div>
-        <Image priority unoptimized src="/shop-windshield.svg" alt="" width={680} height={522} />
-      </section>
+      <ShopFloor />
 
       <div className="strip">
         <div className="wrap">
@@ -129,10 +120,10 @@ export default function Home() {
 
       <section className="wrap split jobPicker" id="jobs">
         <div>
-          <small>Start with your schedule</small>
-          <h2>Which jobs would you take more of?</h2>
-          <p>A chip repair 45 miles away and a windshield replacement down the street can look identical in an ad report. They mean very different things to your shop.</p>
-          <p>Pick a job to see how we’d bring in more of that work.</p>
+          <small>Your schedule</small>
+          <h2>What would you put on tomorrow’s schedule?</h2>
+          <p>A chip repair 45 miles away and a replacement down the street each count as one lead. Only you know which one is worth the drive.</p>
+          <p>Choose a job to see how we’d help you book it.</p>
         </div>
         <div className="jobList">
           {jobs.map(({ label, key, plan }) => (
@@ -164,7 +155,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="deep">
+      <section className="deep trackingStory">
+        <Image src="/service-mobile.webp" alt="A mobile installer working from a van on a residential driveway" width={1200} height={900} unoptimized />
         <div className="wrap split">
           <div>
             <small>Lead tracking</small>

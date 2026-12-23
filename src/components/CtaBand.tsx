@@ -10,11 +10,11 @@ export function CtaBand({
   subtitle?: string;
 }) {
   return (
-    <section className="bg-[#0b182c] py-16 text-white">
+    <section className="brand-close bg-navy py-16 text-white">
       <Container>
         <div className="text-center">
           <div className="relative">
-            <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+            <h2 className="mx-auto max-w-2xl text-white">
               {title}
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-ink-200">
