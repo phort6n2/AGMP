@@ -5,6 +5,7 @@ import { MyWebAuditWidget } from "@/components/MyWebAuditWidget";
 import { AuditHeader } from "@/components/AuditHeader";
 import { AuditFooter } from "@/components/AuditFooter";
 import { IconCheck, IconChart, IconShield } from "@/components/Icons";
+import { LEAD_INTAKE_READY, formFields } from "@/lib/lead-attribution";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -44,7 +45,55 @@ const steps = [
   },
 ];
 
-export default function AuditPage() {
+type AuditProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+// Direct email until the owner can see and handle native requests in GlassLeads.
+const OWNER_INBOX_READY: boolean = false;
+
+async function AuditFallback({ searchParams }: AuditProps) {
+  if (!OWNER_INBOX_READY) {
+    return (
+      <p className="relative z-10 mb-5 text-center text-sm text-ink-100">
+        Audit tool not loading?{" "}
+        <a className="inline-block py-3 font-semibold text-white underline underline-offset-4 focus-visible:outline-2"
+          href={`mailto:${site.email}?subject=Free%20shop%20audit%20request`}>
+          Email Matt for a free audit
+        </a>
+      </p>
+    );
+  }
+  // A page-scoped ID can silently discard a second submission after Back.
+  // Without JS, let /api/lead assign a fresh ID per native POST.
+  const fields = formFields(await searchParams);
+  const input = "mt-1 block w-full rounded-lg border border-white/25 bg-ink-950 px-3 py-3 text-base text-white focus:outline-2 focus:outline-glass-300";
+  return (
+    <details className="glass-card relative z-10 mb-5 rounded-2xl p-4 text-ink-100">
+      <summary className="cursor-pointer font-semibold text-white">
+        Audit tool not loading? Request an audit by email
+      </summary>
+      <form id="audit-fallback" action="/api/lead" method="post" className="mt-4 grid gap-4" data-clarity-mask="true">
+        {Object.entries(fields).map(([key, value]) => (
+          <input key={key} type="hidden" name={key} value={value} />
+        ))}
+        <label>
+          Shop name
+          <input className={input} name="company" autoComplete="organization" maxLength={200} required />
+        </label>
+        <label>
+          Email address
+          <input className={input} name="email" autoComplete="email" type="email" maxLength={200} pattern={String.raw`[^\s@]+@[^\s@]+\.[^\s@]+`} required />
+        </label>
+        <button type="submit" className="rounded-lg bg-white px-4 py-3 font-bold text-ink-950">
+          Request my free audit
+        </button>
+      </form>
+    </details>
+  );
+}
+
+export default function AuditPage({ searchParams }: AuditProps) {
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -109,6 +158,7 @@ export default function AuditPage() {
 
             {/* MyWebAudit lead widget (key 925479) — the real audit tool. */}
             <div>
+              {LEAD_INTAKE_READY && <AuditFallback searchParams={searchParams} />}
               <MyWebAuditWidget />
             </div>
           </div>
