@@ -1,6 +1,6 @@
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import type { Metadata } from "next";
-import { Container, Eyebrow } from "@/components/ui";
+import { Container } from "@/components/ui";
 import { MyWebAuditWidget } from "@/components/MyWebAuditWidget";
 import { AuditHeader } from "@/components/AuditHeader";
 import { AuditFooter } from "@/components/AuditFooter";
@@ -55,9 +55,9 @@ const OWNER_INBOX_READY: boolean = false;
 async function AuditFallback({ searchParams }: AuditProps) {
   if (!OWNER_INBOX_READY) {
     return (
-      <p className="relative z-10 mb-5 text-center text-sm text-ink-100">
+      <p className="relative z-10 mb-4 rounded-md border border-[#d6d9df] bg-white px-4 py-2 text-center text-sm text-[#435166]">
         Audit tool not loading?{" "}
-        <a className="inline-block py-3 font-semibold text-white underline underline-offset-4 focus-visible:outline-2"
+        <a className="inline-block py-2 font-semibold text-[#a44012] underline underline-offset-4 focus-visible:outline-2"
           href={`mailto:${site.email}?subject=Free%20shop%20audit%20request`}>
           Email Matt for a free audit
         </a>
@@ -67,10 +67,10 @@ async function AuditFallback({ searchParams }: AuditProps) {
   // A page-scoped ID can silently discard a second submission after Back.
   // Without JS, let /api/lead assign a fresh ID per native POST.
   const fields = formFields(await searchParams);
-  const input = "mt-1 block w-full rounded-lg border border-white/25 bg-ink-950 px-3 py-3 text-base text-white focus:outline-2 focus:outline-glass-300";
+  const input = "mt-1 block w-full rounded-[7px] border border-[#cfd6de] bg-white px-3 py-3 text-base text-[#101f36] focus:outline-2 focus:outline-[#b04417]";
   return (
-    <details className="glass-card relative z-10 mb-5 rounded-2xl p-4 text-ink-100">
-      <summary className="cursor-pointer font-semibold text-white">
+    <details className="relative z-10 mb-4 rounded-[7px] border border-[#d6d9df] bg-white p-4 text-[#101f36]">
+      <summary className="cursor-pointer font-semibold text-[#a44012]">
         Audit tool not loading? Request an audit by email
       </summary>
       <form id="audit-fallback" action="/api/lead" method="post" className="mt-4 grid gap-4" data-clarity-mask="true">
@@ -85,7 +85,7 @@ async function AuditFallback({ searchParams }: AuditProps) {
           Email address
           <input className={input} name="email" autoComplete="email" type="email" maxLength={200} pattern={String.raw`[^\s@]+@[^\s@]+\.[^\s@]+`} required />
         </label>
-        <button type="submit" className="rounded-lg bg-white px-4 py-3 font-bold text-ink-950">
+        <button type="submit" className="rounded-[7px] bg-[#ff783b] px-4 py-3 font-bold text-[#101f36] hover:bg-[#ff955d]">
           Request my free audit
         </button>
       </form>
@@ -123,18 +123,19 @@ export default function AuditPage({ searchParams }: AuditProps) {
       <AuditHeader />
 
       {/* Hero + tool */}
-      <section className="relative overflow-hidden pt-24 pb-16 sm:pt-28">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-50" />
-        <div className="bg-radial-glow pointer-events-none absolute inset-0" />
+      <section className="relative bg-[#fcfaf5] pb-16 pt-28 text-[#101f36] sm:pb-20 sm:pt-36">
         <Container className="relative">
-          <div className="grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-center">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16">
             <div>
-              <Eyebrow>Free marketing audit</Eyebrow>
-              <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
+              <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.13em] text-[#101f36]">
+                <span aria-hidden="true" className="h-1 w-8 -skew-x-12 bg-[#ff783b]" />
+                Free marketing audit
+              </p>
+              <h1 className="mt-5 max-w-xl font-display text-[clamp(2.75rem,5vw,4.25rem)] font-bold leading-[1.08] tracking-[-0.052em] text-[#101f36]">
                 See exactly where your shop is{" "}
-                <span className="text-gradient">losing jobs</span>
+                <span className="text-[#a44012]">losing jobs</span>
               </h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#435166]">
                 In 60 seconds, get a free audit of your shop&apos;s online
                 presence: Map Pack position, reviews, website, and whether
                 ChatGPT and Google&apos;s AI even know you exist. Built only for
@@ -147,17 +148,17 @@ export default function AuditPage({ searchParams }: AuditProps) {
                   "A real person reviews it, not just a robot",
                 ].map((point) => (
                   <li key={point} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal/15 text-signal">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#14705e]/10 text-[#14705e]">
                       <IconCheck className="h-3.5 w-3.5" />
                     </span>
-                    <span className="text-ink-100">{point}</span>
+                    <span className="font-medium text-[#101f36]">{point}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
             {/* MyWebAudit lead widget (key 925479) — the real audit tool. */}
-            <div>
+            <div className="min-w-0">
               {LEAD_INTAKE_READY && <AuditFallback searchParams={searchParams} />}
               <MyWebAuditWidget />
             </div>
@@ -166,24 +167,27 @@ export default function AuditPage({ searchParams }: AuditProps) {
       </section>
 
       {/* How it works */}
-      <section className="py-16 sm:py-20">
+      <section className="border-y border-[#d6d9df] bg-white py-16 text-[#101f36] sm:py-20">
         <Container>
-          <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>What happens next</Eyebrow>
-            <h2 className="mt-3 font-display text-3xl font-bold text-white sm:text-4xl">
+          <div className="max-w-2xl">
+            <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.13em] text-[#101f36]">
+              <span aria-hidden="true" className="h-1 w-8 -skew-x-12 bg-[#ff783b]" />
+              What happens next
+            </p>
+            <h2 className="mt-4 font-display text-3xl font-bold leading-tight tracking-[-0.04em] text-[#101f36] sm:text-5xl">
               From audit to booked jobs
             </h2>
           </div>
-          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {steps.map((s) => (
-              <div key={s.n} className="glass-card rounded-2xl p-6">
-                <span className="font-display text-3xl font-extrabold text-white/10">
+              <div key={s.n} className="rounded-[7px] border border-[#d6d9df] bg-[#fcfaf5] p-6">
+                <span className="font-display text-sm font-bold tracking-[0.1em] text-[#a44012]">
                   {s.n}
                 </span>
-                <h3 className="mt-2 font-display text-lg font-bold text-white">
+                <h3 className="mt-4 font-display text-lg font-bold leading-tight text-[#101f36]">
                   {s.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-300">
+                <p className="mt-3 text-sm leading-relaxed text-[#435166]">
                   {s.body}
                 </p>
               </div>
@@ -193,9 +197,9 @@ export default function AuditPage({ searchParams }: AuditProps) {
       </section>
 
       {/* Trust strip */}
-      <section className="pb-20">
+      <section className="bg-[#eaf1f4] py-14 text-[#101f36] sm:py-20">
         <Container>
-          <div className="glass-card grid gap-6 rounded-3xl p-8 sm:grid-cols-3 sm:p-10">
+          <div className="grid gap-8 sm:grid-cols-3 sm:gap-12">
             {[
               {
                 icon: IconShield,
@@ -214,13 +218,13 @@ export default function AuditPage({ searchParams }: AuditProps) {
               },
             ].map((t) => (
               <div key={t.title}>
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-glass-500/15 text-glass-300">
+                <span className="flex h-11 w-11 items-center justify-center rounded-[7px] border border-[#cfd6de] bg-white text-[#a44012]">
                   <t.icon className="h-5 w-5" />
                 </span>
-                <h3 className="mt-4 font-display text-lg font-bold text-white">
+                <h3 className="mt-4 font-display text-lg font-bold text-[#101f36]">
                   {t.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-300">
+                <p className="mt-3 text-sm leading-relaxed text-[#435166]">
                   {t.body}
                 </p>
               </div>

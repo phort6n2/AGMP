@@ -46,7 +46,7 @@ export function Footer() {
   if (pathname === "/audit" || pathname.startsWith("/audit/")) return null;
 
   return (
-    <footer className="relative border-t border-white/5 bg-ink-950 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <footer className="relative border-t border-white/5 bg-[#0b182c] text-white pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <div className="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8">
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-2">
@@ -59,7 +59,7 @@ export function Footer() {
                 className="h-11 w-auto"
               />
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-400">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-200">
               Marketing built for auto glass repair &amp; replacement shops:
               Local SEO, Google Ads, websites and your shop portal.
             </p>
@@ -67,14 +67,14 @@ export function Footer() {
               href={site.smsHref}
               className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-ink-200 hover:text-white"
             >
-              <IconMessage className="h-4 w-4 text-glass-300" />
+              <IconMessage className="h-4 w-4 text-action" />
               Text us at {site.phone}
             </a>
           </div>
 
           {cols.map((col) => (
             <div key={col.heading}>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-400">
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#ffa378]">
                 {col.heading}
               </h3>
               <ul className="mt-4 space-y-2.5">
@@ -108,7 +108,7 @@ export function Footer() {
               href="https://www.google.com/partners/agency?id=9428693803"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2.5 py-1 transition-colors hover:border-glass-300/40 hover:text-ink-200"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1 transition-colors hover:border-glass-300/40 hover:text-ink-200"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-signal" />
               Google Partner
