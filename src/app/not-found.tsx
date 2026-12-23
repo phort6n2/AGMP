@@ -4,10 +4,10 @@ export default function NotFound() {
   return (
     <section className="relative flex min-h-[70vh] items-center overflow-hidden pt-24">
       <Container className="relative text-center">
-        <p className="font-display text-7xl font-extrabold text-gradient sm:text-8xl">
+        <p className="shop-label text-rust">
           404
         </p>
-        <h1 className="mt-4 font-display text-3xl font-bold text-shop">
+        <h1 className="brand-title mt-4">
           This page took a detour.
         </h1>
         <p className="mx-auto mt-3 max-w-md text-copy">

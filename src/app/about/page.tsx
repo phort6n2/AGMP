@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef, FOUNDER_ID } from "@/lib/schema";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     "Auto Glass Marketing Pros is a marketing agency built for auto glass repair & replacement shops. Meet the team behind it.",
   alternates: { canonical: "/about" },
   openGraph: {
+    images: [brandImage],
     title: "About the Agency | Auto Glass Marketing Pros",
     description:
       "A marketing agency built for auto glass repair & replacement shops.",
@@ -87,7 +89,6 @@ export default function AboutPage() {
         dangerouslySetInnerHTML={jsonLdScript(schema)}
       />
       <PageHeader
-        editorial
         eyebrow="About us"
         title={
           <>

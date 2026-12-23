@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import { DirectoryLinks, GuideHero } from "@/components/ShopGuide";
 import { breadcrumbs, jsonLdScript, orgRef } from "@/lib/schema";
@@ -11,7 +12,7 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: caseStudy },
-  openGraph: { title, description, url: site.url + caseStudy },
+  openGraph: { images: [brandImage], title, description, url: site.url + caseStudy },
 };
 
 export default function Page() {

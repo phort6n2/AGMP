@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { IconTarget, IconMap, IconSearch, IconSparkle, IconLayout, IconList } from "@/components/Icons";
 import Link from "next/link";
 import Image from "next/image";
@@ -15,8 +16,8 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", title, description, url: site.url, siteName: site.name },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { images: [brandImage], type: "website", title, description, url: site.url, siteName: site.name },
+  twitter: { images: [brandImage], card: "summary_large_image", title, description },
 };
 
 const faqs = [

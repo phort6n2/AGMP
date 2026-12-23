@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { ChannelIntro } from "./ShopGuide";
 import { CtaBand } from "./CtaBand";
 import { breadcrumbs, jsonLdScript, orgRef } from "@/lib/schema";
@@ -68,8 +69,8 @@ export function visibilityMetadata(slug: Topic) {
     title,
     description,
     alternates: { canonical },
-    openGraph: { title, description, url: site.url + canonical },
-    twitter: { title, description, card: "summary_large_image" as const },
+    openGraph: { images: [brandImage], title, description, url: site.url + canonical },
+    twitter: { images: [brandImage], title, description, card: "summary_large_image" as const },
   };
 }
 

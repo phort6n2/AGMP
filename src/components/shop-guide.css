@@ -1,6 +1,6 @@
 .shop-guide {
-  background: #fcfaf5;
-  color: #10233c;
+  background: var(--color-paper);
+  color: var(--color-shop);
   color-scheme: light;
   font:
     17px/1.6 var(--font-inter),
@@ -41,7 +41,7 @@
   font-size: 23px;
 }
 .shop-guide p {
-  color: #405168;
+  color: var(--color-copy);
   max-width: 58ch;
   margin-block: 14px 22px;
 }
@@ -97,16 +97,16 @@
 }
 .shop-guide .sg-button {
   display: inline-block;
-  background: #ff7a3d;
-  color: #0b182c;
+  background: var(--color-action);
+  color: var(--color-navy);
   border-radius: 7px;
   padding: 15px 20px;
   font-weight: 750;
   text-decoration: none;
 }
 .shop-guide .sg-button:hover {
-  background: #ff965d;
-  color: #0b182c;
+  background: #ff955d;
+  color: var(--color-navy);
 }
 .sg-hero {
   padding-top: 64px;
@@ -188,7 +188,7 @@
   background: white;
   padding: clamp(20px, 3vw, 36px);
   border-left: 5px solid #fe7430;
-  box-shadow: 0 12px 24px #10233c0b;
+  box-shadow: 0 12px 24px var(--color-shop)0b;
 }
 @media (max-width: 850px) {
   .shop-guide .sg-split,
@@ -253,7 +253,7 @@
 .searchMap figcaption {padding:16px 20px 8px; font-size:18px; font-weight:750}
 .searchMap figcaption span {font-size:12px; font-weight:500; color:#415065}
 .mapQueries button {flex:1; min-height:46px; font-size:14px; text-decoration:none; border-bottom:4px solid transparent; color:#415065}
-.mapQueries button[aria-pressed=true]{border-color:#ff783b; color:#0b182c; background:#fff2e9}
+.mapQueries button[aria-pressed=true]{border-color:#ff783b; color:var(--color-navy); background:#fff2e9}
 .mapQueries button:focus-visible{outline-offset:-4px}
 .searchMap svg{width:100%;display:block}
 .mapKey {justify-content:center; gap:22px; padding:10px; font-size:13px; font-weight:600}

@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { orgRef } from "@/lib/schema";
 import type { Metadata } from "next";
 import { Container, SectionHeading, Button, Eyebrow } from "@/components/ui";
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: "/framework" },
   openGraph: {
+    images: [brandImage],
     title: `${title} | ${site.name}`,
     description,
     url: `${site.url}/framework`,
@@ -94,7 +96,6 @@ export default function FrameworkPage() {
       />
 
       <PageHeader
-        editorial
         eyebrow="Our methodology"
         title={
           <>

@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { GuideHero } from "@/components/ShopGuide";
 import { checkup } from "@/lib/shop-paths";
 import { site } from "@/lib/site";
@@ -12,7 +13,7 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: checkup },
-  openGraph: { title, description, url: site.url + checkup },
+  openGraph: { images: [brandImage], title, description, url: site.url + checkup },
 };
 
 export default function Page() {
