@@ -1,81 +1,22 @@
+import { IconTarget, IconMap, IconSearch, IconSparkle, IconLayout, IconList } from "@/components/Icons";
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { Container, Button, Badge, SectionHeading, Eyebrow } from "@/components/ui";
-import { CtaBand } from "@/components/CtaBand";
-import { LogoMarquee } from "@/components/LogoMarquee";
-import { DirectoryProof } from "@/components/DirectoryProof";
-import { Guarantee } from "@/components/Guarantee";
-import { MarketingJobFlow } from "@/components/MarketingJobFlow";
-import { services, stages, site } from "@/lib/site";
-import {
-  IconArrow,
-  IconBolt,
-  IconChart,
-  IconCheck,
-  IconClock,
-  IconMessage,
-  IconShield,
-  IconSparkle,
-  IconX,
-  iconMap,
-} from "@/components/Icons";
+import { site } from "@/lib/site";
+import { homeDirectoryLink } from "@/lib/home-directory-links";
+import "./shop-home.css";
+
+const title = "Auto Glass Marketing Agency | SEO, Google Ads & Websites";
+const description =
+  "Get a free marketing audit for your auto glass shop. See how Google Ads, local SEO and your website can bring in more of the jobs you want in your service area.";
 
 export const metadata: Metadata = {
-  title: { absolute: "Auto Glass Marketing Agency | More Booked Jobs | AGMP" },
-  description:
-    "Auto glass marketing for independent shops: local SEO, Google Ads, websites, and AI visibility measured in qualified calls and booked glass jobs.",
+  title: { absolute: title },
+  description,
   alternates: { canonical: "/" },
+  openGraph: { type: "website", title, description, url: site.url, siteName: site.name },
+  twitter: { card: "summary_large_image", title, description },
 };
-
-const stats = [
-  { value: "Calls + forms", label: "Qualified opportunities tracked" },
-  { value: "100%", label: "Focused on auto glass" },
-  { value: "4 channels", label: "One job-focused system" },
-  { value: "Month-to-month", label: "No lock-in contracts" },
-];
-
-const differentiators = [
-  {
-    icon: IconShield,
-    title: "Built only for auto glass",
-    body: "We don't touch dentists or plumbers. Every campaign, page, and keyword is tuned for windshield repair & replacement.",
-  },
-  {
-    icon: IconChart,
-    title: "Jobs, not vanity metrics",
-    body: "Impressions don't pay your techs. We optimize for booked calls and installs, and report on what actually matters.",
-  },
-  {
-    icon: IconClock,
-    title: "Systems, not monthly chores",
-    body: "Our systems keep working between reports: building citations and links, keeping your profiles active, covering Reddit and Quora, and watching whether AI assistants name your shop.",
-  },
-  {
-    icon: IconBolt,
-    title: "Multi-channel visibility",
-    body: "Map Pack, organic search, Google Ads, and AI answers like ChatGPT, worked as one system, with your Map Pack position tracked weekly.",
-  },
-];
-
-const ownerEconomics = [
-  {
-    title: "The job mix you actually want",
-    body: "Tell us whether the priority is replacements, profitable cash work, insurance claims, ADAS calibration, fleet, or a smarter mix. We build campaigns around capacity and margin, not raw lead volume.",
-  },
-  {
-    title: "Your real service radius",
-    body: "A mobile route can look busy and still lose money to windshield time. We focus spend and visibility on the ZIP codes your techs can serve profitably.",
-  },
-  {
-    title: "The call-to-book gap",
-    body: "A qualified driver who hangs up or never gets a text-back is not a marketing win. Tracking shows where calls come from and where booking opportunities leak.",
-  },
-  {
-    title: "Cash, claim, and calibration intent",
-    body: "A driver asking about insurance has different questions than a cash customer or a calibration referral. Pages and ads should match the job, vehicle, and buying path.",
-  },
-];
 
 const faqs = [
   {
@@ -86,7 +27,7 @@ const faqs = [
   {
     question: "Why hire an auto glass marketing specialist?",
     answer:
-      "A specialist already understands mobile service areas, cash versus insurance intent, calibration attachment, insurer steering, urgent search behavior, and the difference between a cheap lead and a profitable glass job. That context changes the keywords, landing pages, tracking, and reporting.",
+      "A driver looking for a mobile chip repair needs a different answer than someone replacing a windshield with a camera. We use your service area, calibration options and insurance process to decide which searches to target and what each page should explain.",
   },
   {
     question: "How much does auto glass marketing cost?",
@@ -101,12 +42,12 @@ const faqs = [
   {
     question: "Do you work with mobile-only auto glass businesses?",
     answer:
-      "Yes. Mobile shops need especially careful service-area targeting so ad spend and Maps visibility line up with profitable drive times, technician capacity, and the job types each route can handle.",
+      "Yes. We start with the towns you can reach profitably. A trip that makes sense for a replacement might take too much time for a single chip repair, so we plan the coverage for each service separately.",
   },
   {
     question: "How do you track whether marketing creates real jobs?",
     answer:
-      "We track qualified calls and forms back to the campaign or search channel that created them. When your booking process or CRM supports it, those opportunities can be reconciled with booked jobs so reporting moves beyond clicks and rankings.",
+      "Your team marks an inquiry as booked when a driver schedules the work. The monthly report counts those bookings separately from Google Ads conversions. A call or quote request can count as a conversion even when the driver never books.",
   },
   {
     question: "What stays with me if I leave?",
@@ -125,429 +66,184 @@ const faqSchema = {
   })),
 };
 
+const channels = [
+  ["Google Ads", "google-ads", IconTarget, "Put your shop in front of drivers searching for a windshield replacement, chip repair or another service you want more of."],
+  ["Google Maps", "local-seo#google-maps", IconMap, "We keep your Google Business Profile current and track where your shop shows up for nearby drivers each week."],
+  ["Google Search", "local-seo#google-search", IconSearch, "We build pages for the jobs you do and the towns you serve so drivers can find you in Google’s unpaid search results."],
+  ["AI Search", "local-seo#ai-search", IconSparkle, "We check how AI tools describe your shop and make your services and coverage clear across the web."],
+  ["Websites", "web-design", IconLayout, "Make it easy for drivers to call or request a quote from their phone. They can send vehicle details and a photo of the damage."],
+  ["Online Directories", "directory", IconList, "Show up where drivers compare local shops, including Windshield Repair HQ. Give them your services, reviews and a way to request a quote."],
+] as const;
+
+const jobs = [
+  {
+    label: "Windshield replacements with ADAS",
+    key: "windshield-adas",
+    plan: "Show drivers with a windshield camera how you handle recalibration and where it happens. Ask for the vehicle year, make and model up front so your team can check the glass and quote the right work.",
+  },
+  {
+    label: "Insurance replacements",
+    key: "insurance-replacement",
+    plan: "Send insurance searches to a page explaining how your shop handles a claim. Give drivers a way to ask about their deductible before booking, with coverage confirmed by their insurer.",
+  },
+  {
+    label: "Mobile repairs closer to home",
+    key: "mobile-repair",
+    plan: "Map the towns where a chip repair pays for the drive. Limit repair ads to those areas and ask for the ZIP code and a damage photo before sending a tech.",
+  },
+  {
+    label: "Door and back glass",
+    key: "door-back-glass",
+    plan: "Give a driver with a smashed side window a direct path to a quote. Show your hours and a tap-to-call button, then ask which window broke so your team can check stock.",
+  },
+  {
+    label: "A better mix of jobs",
+    key: "job-mix",
+    plan: "Separate repair, replacement and calibration inquiries. Compare the jobs your team actually booked with the time each one took, then prioritize the work that fits your open bays.",
+  },
+] as const;
+
 export default function Home() {
   return (
-    <>
-      {/* ---------- HERO ---------- */}
-      <section className="relative overflow-hidden pt-28 pb-20 sm:pt-36">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" />
-        <div className="bg-radial-glow pointer-events-none absolute inset-0" />
-        <div className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-glass-500/20 blur-[120px]" />
-        <Container className="relative">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
-            <div className="max-w-3xl text-center lg:text-left">
-              <div>
-                <Badge>
-                  <span className="h-1.5 w-1.5 rounded-full bg-signal" />
-                  100% auto glass. Nothing else.
-                </Badge>
-              </div>
-              <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">
-                Auto glass marketing that books more jobs.
-                <span className="mt-2 block text-gradient">
-                  Not clicks. Not empty calls.
-                </span>
-              </h1>
-              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink-300 lg:mx-0">
-                Local SEO, Google Ads, and conversion-focused websites built only
-                for auto glass shops. We track qualified calls and booked jobs,
-                not impressions that never reach your bays.
-              </p>
-              <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
-                <Button href="/audit" size="lg" withArrow>
-                  Get Your Free Audit
-                </Button>
-                <Button href={site.smsHref} variant="outline" size="lg">
-                  <IconMessage className="h-5 w-5 text-glass-300" />
-                  Text us instead
-                </Button>
-              </div>
-              <p className="mt-4 text-sm text-ink-400">
-                Free 60-second audit · or text {site.phone}. We actually answer
-                texts.
-              </p>
-              <p className="mt-5 flex items-center justify-center gap-2 text-sm text-ink-300 lg:justify-start">
-                <IconShield className="h-4 w-4 text-glass-300" />
-                Built by auto glass marketing specialists, not a generalist agency
-              </p>
-            </div>
+    <div className="shopHome">
+      <section className="wrap split hero">
+        <div>
+          <small>For independent glass shops</small>
+          <h1>Auto glass marketing for the <span>jobs you want.</span></h1>
+          <p>Want more replacements with calibration? More repairs close to home? We build your Google Ads, local SEO and website around the work you want to book.</p>
+          <div className="actions">
+            <Link className="primary" href="/audit">Get my free shop audit →</Link>
+            <a href="#jobs">Choose my jobs ↓</a>
+          </div>
+        </div>
+        <Image priority unoptimized src="/shop-windshield.svg" alt="" width={680} height={522} />
+      </section>
 
+      <div className="strip">
+        <div className="wrap">
+          <span>Exclusively auto glass</span>
+          <span>Month-to-month service</span>
+          <span>You own your Google Ads account</span>
+        </div>
+      </div>
+
+      <section className="wrap split jobPicker" id="jobs">
+        <div>
+          <small>Start with your schedule</small>
+          <h2>Which jobs would you take more of?</h2>
+          <p>A chip repair 45 miles away and a windshield replacement down the street can look identical in an ad report. They mean very different things to your shop.</p>
+          <p>Pick a job to see how we’d bring in more of that work.</p>
+        </div>
+        <div className="jobList">
+          {jobs.map(({ label, key, plan }) => (
+            <details key={key}>
+              <summary>{label}</summary>
+              <p>{plan}</p>
+              <Link href={"/audit?job=" + key} aria-label={"Get my free audit for " + label}>
+                Get my free audit →
+              </Link>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="pale">
+        <div className="wrap">
+          <small>Our services</small>
+          <h2>How drivers find your shop</h2>
+          <p>Our auto glass SEO work covers Google Maps, organic search and AI answers. Paid ads can reach drivers while you build local visibility.</p>
+          <div className="shopChannels">
+            {channels.map(([name, slug, Icon, copy]) => (
+              <div key={name}>
+                <Icon width={32} height={32} aria-hidden="true" />
+                <h3><Link href={"/services/" + slug}>{name}</Link></h3>
+                <p>{copy}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="deep">
+        <div className="wrap split">
+          <div>
+            <small>Lead tracking</small>
+            <h2>What happened after the phone rang?</h2>
+            <Link href="/platform">See the shop portal →</Link>
+          </div>
+          <div>
+            <p>Your portal puts calls and quote requests in one place. Mark the jobs you book and enter their value to see monthly totals for bookings and revenue.</p>
+            <div className="actions">
+              <Link href="/reviews">How we measure results</Link>
+              <Link href="/framework">Our ClearPath Framework</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap split">
+        <div>
+          <small>Windshield Repair HQ</small>
+          <h2>Look up your shop like a driver would.</h2>
+          <p>We run Windshield Repair HQ. Search your city. Can a driver tell if you come to them, see which services you offer and request a quote?</p>
+          <a href={homeDirectoryLink("/directory", site.directory.url)} target="_blank" rel="noopener">Search your city ↗</a>
+        </div>
+        <div className="paper">
+          <small>Check your listing</small>
+          <h3>Is your service area right?</h3>
+          <p>Check the towns, hours and contact details on your profile. Directory placement and Google Maps rankings are separate.</p>
+          <a href={homeDirectoryLink("/directory/search", site.directory.url)} target="_blank" rel="noopener">Find your shop</a>
+          <a href={homeDirectoryLink("/directory/claim", site.directory.url)} target="_blank" rel="noopener">Claim your free listing</a>
+        </div>
+      </section>
+
+      <section className="guides">
+        <div className="wrap split">
+          <div>
+            <small>Shop owner guides</small>
+            <h2>Check your marketing yourself.</h2>
+          </div>
+          <div>
+            <Link href="/blog/google-ads-mistakes-auto-glass-shops">Spot wasted Google Ads spend</Link>
+            <Link href="/blog/rank-in-google-map-pack-auto-glass">Improve your Google Maps visibility</Link>
+            <Link href="/blog/auto-glass-website-that-books-jobs">Turn website visits into quotes</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap faqs">
+        <small>Before we talk</small>
+        <h2>Questions shop owners ask</h2>
+        {faqs.map(({ question, answer }) => (
+          <details key={question}>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </section>
+
+      <section className="pale">
+        <div className="wrap split founder">
+          <div>
+            <small>Free marketing audit</small>
+            <h2>Where are you losing calls?</h2>
+            <p>Start with a free check of your Google Business Profile, local visibility, reviews and website. Then you can walk through the findings with me and decide what to fix first.</p>
+            <Link className="primary" href="/audit">Get my free shop audit →</Link>
+          </div>
+          <div className="contact">
+            <Image src="/founder.webp" alt="Matt Lubbes" width={860} height={860} sizes="(max-width:620px) 100px, 150px" />
             <div>
-              <MarketingJobFlow />
+              <h3>Matt Lubbes</h3>
+              <Link href="/about">Meet the founder</Link>
+            </div>
+            <div className="actions">
+              <a href={site.smsHref}>Text Matt</a>
+              <a href={"mailto:" + site.email}>Email Matt</a>
             </div>
           </div>
-
-          {/* Stat strip */}
-          <div className="animate-fade-up mx-auto mt-16 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/5 sm:grid-cols-4">
-            {stats.map((s) => (
-              <div key={s.label} className="bg-ink-900/60 px-5 py-6 text-center">
-                <div className="font-display text-2xl font-bold text-white">
-                  <span className="text-gradient">{s.value}</span>
-                </div>
-                <div className="mt-1 text-xs text-ink-400">{s.label}</div>
-              </div>
-            ))}
-          </div>
-        </Container>
+        </div>
       </section>
-
-      {/* ---------- LOGO MARQUEE ---------- */}
-      <section className="border-y border-white/5 bg-ink-950/50">
-        <Container>
-          <p className="pt-8 text-center text-xs font-semibold uppercase tracking-[0.2em] text-ink-400">
-            Built for every kind of auto glass shop
-          </p>
-        </Container>
-        <LogoMarquee />
-      </section>
-
-      {/* Real, inspectable proof belongs near the promise. */}
-      <DirectoryProof />
-
-      {/* ---------- PROBLEM / CALLOUT ---------- */}
-      <section className="py-20 sm:py-28">
-        <Container>
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <div>
-              <Eyebrow>The hard truth</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-                Rankings, dashboards, awareness.{" "}
-                <span className="text-gradient-amber">None of it is a job.</span>
-              </h2>
-              <p className="mt-5 text-lg leading-relaxed text-ink-300">
-                Rankings you can&apos;t cash, dashboards no one reads, and
-                &quot;awareness&quot; that never turns into a windshield in a
-                bay. Meanwhile your competitors are booking the
-                jobs you should be getting.
-              </p>
-              <p className="mt-4 text-lg leading-relaxed text-ink-300">
-                We specialize in one thing, auto glass, and we measure our work by one thing: the number of paying jobs
-                on your calendar.
-              </p>
-              <div className="mt-8">
-                <Button href="/about" variant="outline" withArrow>
-                  How we work
-                </Button>
-              </div>
-            </div>
-            <div className="grid gap-4">
-              {[
-                "Insurers steering your customers straight to the national chain",
-                "Empty calls from tire-kickers and spam",
-                "Ad spend that vanishes with nothing to show",
-                "A website that looks fine but never books a job",
-                "Ranking reports that don't match your bank account",
-              ].map((pain) => (
-                <div
-                  key={pain}
-                  className="glass-card flex items-start gap-4 rounded-2xl p-5 transition-all"
-                >
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-400">
-                    <IconX className="h-4 w-4" />
-                  </span>
-                  <p className="text-ink-200">{pain}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* ---------- SERVICES ---------- */}
-      <section className="relative py-20 sm:py-24">
-        <Container>
-          <SectionHeading
-            center
-            eyebrow="What we do"
-            title={
-              <>
-                Everything your shop needs to{" "}
-                <span className="text-gradient">get found &amp; get booked</span>
-              </>
-            }
-            subtitle="Four channels, one system, built to turn local drivers into booked jobs."
-          />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2">
-            {services.map((s) => {
-              const Icon = iconMap[s.icon as keyof typeof iconMap];
-              return (
-                <Link
-                  key={s.slug}
-                  href={`/services/${s.slug}`}
-                  className="glass-card group relative overflow-hidden rounded-2xl p-7 transition-all hover:-translate-y-1"
-                >
-                  <div className="flex items-center gap-4">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-glass-500/15 text-glass-300 ring-1 ring-glass-300/20">
-                      <Icon className="h-6 w-6" />
-                    </span>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-display text-xl font-bold text-white">
-                          {s.name}
-                        </h3>
-                        {s.badge && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-glass-300/30 bg-glass-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-glass-200">
-                            <IconSparkle className="h-3 w-3" />
-                            {s.badge}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-glass-300">{s.short}</p>
-                    </div>
-                  </div>
-                  <p className="mt-5 leading-relaxed text-ink-300">
-                    {s.summary}
-                  </p>
-                  <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-white">
-                    See how it works
-                    <IconArrow className="h-4 w-4 text-glass-300 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
-
-      {/* ---------- FRAMEWORK ---------- */}
-      <section className="relative overflow-hidden py-20 sm:py-28">
-        <div className="bg-radial-glow pointer-events-none absolute inset-0 opacity-70" />
-        <Container className="relative">
-          <SectionHeading
-            center
-            eyebrow="The Auto Glass Marketing Framework™"
-            title={
-              <>
-                From <span className="text-gradient-amber">invisible</span> to{" "}
-                <span className="text-gradient">established</span>
-              </>
-            }
-            subtitle="Every shop is somewhere on this path. We find where you are and work on the next stage."
-          />
-          <div className="mt-14 grid gap-5 md:grid-cols-4">
-            {stages.map((stage, i) => (
-              <div
-                key={stage.n}
-                className="glass-card relative rounded-2xl p-6"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-display text-4xl font-extrabold text-white/10">
-                    {stage.n}
-                  </span>
-                  {i < stages.length - 1 && (
-                    <IconArrow className="hidden h-5 w-5 text-glass-400/40 md:block" />
-                  )}
-                </div>
-                <h3 className="mt-2 font-display text-xl font-bold text-white">
-                  {stage.name}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-300">
-                  {stage.desc}
-                </p>
-                <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-white/5">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-glass-400 to-glass-300"
-                    style={{ width: `${(i + 1) * 25}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-12 text-center">
-            <Button href="/framework" variant="outline" size="lg" withArrow>
-              Explore the full framework
-            </Button>
-          </div>
-        </Container>
-      </section>
-
-      {/* ---------- DIFFERENTIATORS ---------- */}
-      <section className="py-20 sm:py-24">
-        <Container>
-          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-            <SectionHeading
-              eyebrow="Why AGMP"
-              title={
-                <>
-                  A marketing partner that actually{" "}
-                  <span className="text-gradient">gets your business</span>
-                </>
-              }
-              subtitle="We've spent years learning exactly how drivers search for glass work and how shops win the job. That focus is your edge."
-            />
-            <div className="grid gap-5 sm:grid-cols-2">
-              {differentiators.map((d) => (
-                <div key={d.title} className="glass-card rounded-2xl p-6">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-glass-500/15 text-glass-300">
-                    <d.icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-4 font-display text-lg font-bold text-white">
-                    {d.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-300">
-                    {d.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* ---------- SHOP ECONOMICS ---------- */}
-      <section className="py-20 sm:py-24">
-        <Container>
-          <SectionHeading
-            center
-            eyebrow="Built around your shop"
-            title={
-              <>
-                Marketing that understands how an auto glass shop{" "}
-                <span className="text-gradient">actually makes money</span>
-              </>
-            }
-            subtitle="More leads is not the goal. More of the right jobs, in the right service area, at a margin and pace your team can handle. That's the goal."
-          />
-          <div className="mt-12 grid gap-5 sm:grid-cols-2">
-            {ownerEconomics.map((item, index) => (
-              <article key={item.title} className="glass-card rounded-2xl p-6 sm:p-7">
-                <div className="flex items-start gap-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-glass-500/15 font-display text-sm font-bold text-glass-200">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-white">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 leading-relaxed text-ink-300">{item.body}</p>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* ---------- FOUNDER PROMISE ---------- */}
-      <section className="py-16">
-        <Container>
-          <div className="glass-card mx-auto max-w-3xl rounded-3xl p-8 text-center sm:p-12">
-            <Image
-              src="/founder.webp"
-              alt={`${site.owner}, founder of ${site.name}`}
-              width={860}
-              height={860}
-              className="mx-auto mb-6 h-16 w-16 rounded-full border border-white/15 object-cover"
-            />
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-glass-300">
-              The only result we count
-            </p>
-            <blockquote className="mt-5 font-display text-xl font-medium leading-relaxed text-white sm:text-2xl">
-              &quot;Not impressions. Not rankings you can&apos;t cash. We show you
-              which marketing created qualified calls and real booking
-              opportunities, every single month.&quot;
-            </blockquote>
-            <figcaption className="mt-6 text-sm text-ink-300">
-              <span className="font-semibold text-white">{site.owner}</span> ·
-              Founder, {site.name}
-            </figcaption>
-          </div>
-        </Container>
-      </section>
-
-      {/* ---------- GUARANTEE ---------- */}
-      <Guarantee />
-
-      {/* ---------- PRICING TEASER ---------- */}
-      <section className="py-20 sm:py-24">
-        <Container>
-          <div className="glass-card relative overflow-hidden rounded-3xl p-8 sm:p-12">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-glass-500/15 blur-3xl" />
-            <div className="relative grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-              <div>
-                <Eyebrow>Simple, honest partnership</Eyebrow>
-                <h2 className="mt-3 font-display text-3xl font-bold text-white sm:text-4xl">
-                  One plan. Your market, your margins,{" "}
-                  <span className="text-gradient-amber">your calendar.</span>
-                </h2>
-                <p className="mt-4 max-w-lg text-lg text-ink-300">
-                  Get highly targeted paid search, Map Pack work with your
-                  position tracked weekly, and AI search visibility work,
-                  month-to-month with no long-term contract. We&apos;ll put
-                  together a quote that fits your market and your goals, and
-                  adjust it as your needs change.
-                </p>
-                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {[
-                    "Targeted Google Ads",
-                    "Map Pack optimization",
-                    "AI search visibility",
-                    "Real performance reporting",
-                    "Month-to-month freedom",
-                    "Dedicated auto glass expert",
-                  ].map((f) => (
-                    <li
-                      key={f}
-                      className="flex items-center gap-2.5 text-sm text-ink-200"
-                    >
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-signal/15 text-signal">
-                        <IconCheck className="h-3.5 w-3.5" />
-                      </span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="text-center lg:text-left">
-                <Button
-                  href="/audit"
-                  variant="glass"
-                  size="lg"
-                  withArrow
-                  className="w-full sm:w-auto"
-                >
-                  Get your free audit
-                </Button>
-                <p className="mt-4 text-sm text-ink-400">
-                  Free 60-second audit. A real plan for your shop. Zero pressure.
-                </p>
-              </div>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* ---------- FAQ / COMMERCIAL INTENT ---------- */}
-      <section className="py-20 sm:py-24">
-        <Container>
-          <SectionHeading
-            center
-            eyebrow="Straight answers"
-            title="Auto glass marketing FAQ"
-            subtitle="What shop owners usually want to know before trusting an agency with their market, accounts, and phone volume."
-          />
-          <div className="mx-auto mt-12 max-w-3xl divide-y divide-white/10 overflow-hidden rounded-3xl border border-white/10 bg-ink-850/70 px-6 sm:px-8">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-base font-bold text-white sm:text-lg">
-                  {faq.question}
-                  <span className="text-xl font-normal text-glass-300 transition-transform group-open:rotate-45" aria-hidden="true">
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 max-w-2xl leading-relaxed text-ink-300">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
-      <CtaBand />
-    </>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+    </div>
   );
 }
