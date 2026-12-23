@@ -1,6 +1,6 @@
 // Switch on together only after the server accepts native forms, isolates
 // intent taps from nurture and confirms delivery. Never infer this from a preview.
-export const LEAD_INTAKE_READY: boolean = false;
+export const LEAD_INTAKE_READY: boolean = true;
 
 export const STORAGE_KEY = "agmp_attribution";
 const tags = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "rank", "city"] as const;

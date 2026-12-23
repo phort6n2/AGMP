@@ -20,7 +20,7 @@ test("collect the landing path, five tags and three click IDs only", () => {
 });
 
 test("navigation changes the selected job without losing first touch", () => {
-  const saved = firstTouch(audit, "", JSON.stringify(first));
+  const saved = firstTouch(audit, "", JSON.stringify(first), false);
   for (const job of ["windshield-adas", "insurance-replacement", "mobile-repair", "door-back-glass", "job-mix"]) {
     assert.deepEqual(eventContext(saved, url("/audit?job=" + job)), { ...first, page: "/audit", job });
   }
@@ -34,7 +34,7 @@ test("drop foreign keys, invalid clicks and secrets from older session URLs", ()
     job: "unlisted", contact: {}, kind: "audit", event: "audit_submitted",
     gclid: "a".repeat(201), gbraid: "has spaces", wbraid: "ok_1-2",
   });
-  assert.deepEqual(firstTouch(audit, "", saved), {
+  assert.deepEqual(firstTouch(audit, "", saved, false), {
     landing: "/audit", referrer: "https://other.test", wbraid: "ok_1-2",
   });
 });
@@ -113,7 +113,7 @@ test("disabled intake does not lock first touch on an untagged or new-fields-onl
 test("direct sessions yield to a valid campaign but subsequent tags don't overwrite it", () => {
   const direct = JSON.stringify({ landing: "/", job: "mobile-repair" });
   for (const tag of ["gclid", "gbraid", "wbraid", "utm_source", "utm_campaign"]) {
-    const paid = firstTouch(url("/offer?" + tag + "=new"), "https://ad.test/path", direct);
+    const paid = firstTouch(url("/offer?" + tag + "=new"), "https://ad.test/path", direct, false);
     assert.deepEqual(paid, { landing: "/offer", [tag]: "new", referrer: "https://ad.test" });
     assert.deepEqual(firstTouch(landing, "", JSON.stringify(paid)), paid);
   }
@@ -215,4 +215,12 @@ test("a later first paid click keeps the job without overwriting earlier campaig
   assert.deepEqual(paid, { landing: "/services", gclid: "first", job: "mobile-repair" });
   const updated = firstTouch(url("/audit?job=job-mix&gclid=second"), "", JSON.stringify(paid), true);
   assert.deepEqual(updated, { ...paid, job: "job-mix" });
+});
+
+
+test("enabled intake retains valid job when a malformed link follows", () => {
+  const saved = firstTouch(audit, "", JSON.stringify(first));
+  assert.deepEqual(saved, { ...first, job: "windshield-adas" });
+  assert.equal(eventContext(saved, url("/audit?job=unknown")).job, "windshield-adas");
+  assert.deepEqual(firstTouch(url("/offer?gclid=new"), "", JSON.stringify({ landing: "/", job: "mobile-repair" })), { landing: "/offer", gclid: "new", job: "mobile-repair" });
 });
