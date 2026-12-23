@@ -36,9 +36,12 @@ function fixture() {
       export default function Page() { return null; }
     `,
     "src/app/sitemap.ts": `
-      const staticRoutes = ["", "/about"].map(path => ({ url: path }));
-      const serviceRoutes = [];
-      const postRoutes = [];
+      export default function sitemap() {
+        const staticRoutes = ["", "/about"].map(path => ({ url: path }));
+        const serviceRoutes = [];
+        const postRoutes = [];
+        return [...staticRoutes, ...serviceRoutes, ...postRoutes];
+      }
     `,
   };
 }
@@ -83,11 +86,81 @@ test("reports a noindex route included in the sitemap", () => {
 test("reports a dynamic canonical that drops its slug", () => {
   const files = fixture();
   files["src/app/blog/[slug]/page.tsx"] = files["src/app/blog/[slug]/page.tsx"].replace("`/blog/${slug}`", '"/blog"');
-  assert.ok(checkPageMetadata(files).includes("/blog/[slug]: canonical must include dynamic slug"));
+  assert.ok(checkPageMetadata(files).includes("/blog/[slug]: canonical must equal /blog/[slug]"));
 });
 
 test("reports a dynamic canonical with the wrong route prefix", () => {
   const files = fixture();
   files["src/app/services/[slug]/page.tsx"] = files["src/app/services/[slug]/page.tsx"].replace("`/services/${slug}`", "`/blog/${slug}`");
-  assert.ok(checkPageMetadata(files).includes("/services/[slug]: canonical must keep route prefix /services/"));
+  assert.ok(checkPageMetadata(files).includes("/services/[slug]: canonical must equal /services/[slug]"));
+});
+
+test("JSX, openGraph, comments and unrelated objects cannot supply page fields", () => {
+  const files = fixture();
+  files["src/app/about/page.tsx"] = `
+    const content = { title: "Heading", description: "Body" };
+    export const metadata = {
+      openGraph: { title: "Share", description: "Social", canonical: "/about" },
+      // alternates: { canonical: "/about" },
+    };
+    export default function Page() { return <PageHeader title="About" />; }
+  `;
+  assert.deepEqual(checkPageMetadata(files), [
+    "/about: missing metadata title",
+    "/about: missing metadata description",
+    "/about: missing canonical metadata",
+  ]);
+});
+
+test("each generated result is checked separately, excluding nested functions", () => {
+  const files = fixture();
+  const path = "src/app/blog/[slug]/page.tsx";
+  files[path] = files[path].replace("const { slug }", `
+    const nested = () => { return { title: "Unrelated" }; };
+    if (!params) return {};
+    if (preview) return { description: "Preview", alternates: { canonical: \`/blog/\${slug}\` } };
+    const { slug }`);
+  assert.deepEqual(checkPageMetadata(files), ["/blog/[slug]: missing metadata title"]);
+});
+
+test("an empty generator result alone cannot bypass validation", () => {
+  const files = fixture();
+  files["src/app/blog/[slug]/page.tsx"] = "export const generateMetadata = async () => ({});";
+  assert.ok(checkPageMetadata(files).includes("/blog/[slug]: missing canonical metadata"));
+});
+
+test("a dynamic canonical must match the full template", () => {
+  const path = "src/app/blog/[slug]/page.tsx";
+  for (const value of ['`/x/blog/${slug}`', '`/blog/${slug}/amp`', '"/blog/[slug]"']) {
+    const files = fixture();
+    files[path] = files[path].replace('`/blog/${slug}`', value);
+    assert.deepEqual(checkPageMetadata(files), ["/blog/[slug]: canonical must equal /blog/[slug]"]);
+  }
+});
+
+test("ignores commented robots and catches string noindex", () => {
+  const files = fixture();
+  files["src/app/about/page.tsx"] = page("/about", "// robots: { index: false },");
+  assert.deepEqual(checkPageMetadata(files), []);
+  files["src/app/about/page.tsx"] = page("/about", 'robots: "follow, NOINDEX",');
+  assert.deepEqual(checkPageMetadata(files), ["/about: noindex route must stay out of sitemap"]);
+});
+
+test("ignores commented sitemap paths and flags stale entries", () => {
+  const files = fixture();
+  const path = "src/app/sitemap.ts";
+  files[path] = files[path].replace('"/about"', '"/removed", // "/about"\n');
+  assert.deepEqual(checkPageMetadata(files), [
+    "/about: indexed route missing from sitemap",
+    "/removed: sitemap entry has no page",
+  ]);
+});
+
+test("the sitemap must return each route collection", () => {
+  const path = "src/app/sitemap.ts";
+  for (const name of ["staticRoutes", "serviceRoutes", "postRoutes"]) {
+    const files = fixture();
+    files[path] = files[path].replace("..." + name, "/* ..." + name + " */");
+    assert.deepEqual(checkPageMetadata(files), ["sitemap must include ..." + name]);
+  }
 });

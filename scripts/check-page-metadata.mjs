@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { join, relative, sep } from "node:path";
+import ts from "typescript";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -16,81 +17,159 @@ function routeFromPage(path) {
   return segments.length ? `/${segments.join("/")}` : "/";
 }
 
-function canonicalValue(source) {
-  return source.match(/\bcanonical\s*:\s*(`[^`]*`|"[^"]*"|'[^']*')/)?.[1] ?? null;
+// Inspect syntax only. Never load page modules or run sitemap data fetches.
+function parse(path, source) {
+  const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
+  if (file.parseDiagnostics.length) throw new Error("invalid TypeScript syntax");
+  return file;
 }
 
-function sitemapRoutes(source) {
-  const block = source.match(/const\s+staticRoutes\s*=\s*\[([\s\S]*?)\]\.map\s*\(/)?.[1];
-  if (!block) return null;
-  return [...block.matchAll(/["'](\/?[^"']*)["']/g)].map(match => match[1] || "/");
+function unwrap(node) {
+  while (node && (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node))) node = node.expression;
+  return node;
 }
 
-function metadataContract(source) {
-  return {
-    exported:
-      /export\s+const\s+metadata\b/.test(source) ||
-      /export\s+(?:async\s+)?function\s+generateMetadata\b/.test(source) ||
-      /export\s+const\s+generateMetadata\b/.test(source),
-    title: /\btitle\s*[:=,]/.test(source),
-    description: /\bdescription\s*[:=,]/.test(source),
-    canonical: canonicalValue(source),
-    noindex: /\brobots\s*:\s*\{[\s\S]{0,240}?\bindex\s*:\s*false\b/.test(source),
-  };
+function field(object, key) {
+  if (!object || !ts.isObjectLiteralExpression(object)) return;
+  const prop = object.properties.find(p => p.name?.text === key);
+  if (prop && ts.isShorthandPropertyAssignment(prop)) return prop.name;
+  if (prop && ts.isPropertyAssignment(prop)) return unwrap(prop.initializer);
+}
+
+function returns(body) {
+  if (!body) return [];
+  const results = [];
+  function visit(node) {
+    if (ts.isFunctionLike(node)) return;
+    if (ts.isReturnStatement(node)) {
+      results.push(unwrap(node.expression));
+    } else {
+      ts.forEachChild(node, visit);
+    }
+  }
+  if (ts.isBlock(body)) visit(body);
+  else results.push(unwrap(body));
+  return results;
+}
+
+function metadataObjects(file) {
+  for (const statement of file.statements) {
+    if (!statement.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
+    if (ts.isFunctionDeclaration(statement) && statement.name?.text === "generateMetadata") {
+      return returns(statement.body);
+    }
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const decl of statement.declarationList.declarations) {
+      const value = unwrap(decl.initializer);
+      if (decl.name.text === "metadata") return [value];
+      if (decl.name.text === "generateMetadata" && value && ts.isFunctionLike(value)) {
+        return returns(value.body);
+      }
+    }
+  }
+  return [];
+}
+
+function sitemapRoutes(file, errors) {
+  const fn = file.statements.find(s => ts.isFunctionDeclaration(s) &&
+    s.modifiers?.some(m => m.kind === ts.SyntaxKind.DefaultKeyword));
+  if (!fn?.body) throw new Error("missing default sitemap function");
+  const declarations = fn.body.statements.filter(ts.isVariableStatement)
+    .flatMap(s => [...s.declarationList.declarations]);
+  const map = declarations.find(d => d.name.text === "staticRoutes")?.initializer;
+  const array = map && ts.isCallExpression(map) && ts.isPropertyAccessExpression(map.expression)
+    && map.expression.name.text === "map" && map.expression.expression;
+  if (!array || !ts.isArrayLiteralExpression(array) || !array.elements.every(ts.isStringLiteralLike)) {
+    throw new Error("cannot read staticRoutes");
+  }
+  const outputs = returns(fn.body);
+  for (const name of ["staticRoutes", "serviceRoutes", "postRoutes"]) {
+    const spread = el => ts.isSpreadElement(el) && ts.isIdentifier(el.expression) && el.expression.text === name;
+    if (!declarations.some(d => d.name.text === name) || !outputs.length ||
+        !outputs.every(out => out && ts.isArrayLiteralExpression(out) && out.elements.some(spread))) {
+      errors.push(`sitemap must include ...${name}`);
+    }
+  }
+  return new Set(array.elements.map(el => el.text || "/"));
+}
+
+function canonicalRoute(value) {
+  if (!value) return;
+  if (ts.isStringLiteralLike(value)) return value.text;
+  if (!ts.isTemplateExpression(value)) return;
+  let route = value.head.text;
+  for (const span of value.templateSpans) {
+    if (!ts.isIdentifier(span.expression)) return;
+    route += "[" + span.expression.text + "]" + span.literal.text;
+  }
+  return route;
+}
+
+// Both slug pages use an early "if (!record) return {}" for unknown slugs.
+function missingRecordFallback(object) {
+  if (!object || !ts.isObjectLiteralExpression(object) || object.properties.length) return false;
+  const branch = object.parent.parent;
+  return ts.isIfStatement(branch) && branch.thenStatement === object.parent &&
+    ts.isPrefixUnaryExpression(branch.expression) &&
+    branch.expression.operator === ts.SyntaxKind.ExclamationToken &&
+    ts.isIdentifier(branch.expression.operand);
+}
+
+function checkObject(object, route, listed, errors) {
+  for (const key of ["title", "description"]) {
+    const value = field(object, key);
+    if (!value || value.kind === ts.SyntaxKind.NullKeyword ||
+        (ts.isStringLiteralLike(value) && !value.text.trim()) ||
+        (ts.isIdentifier(value) && value.text === "undefined")) {
+      errors.push(`${route}: missing metadata ${key}`);
+    }
+  }
+  const canonical = field(field(object, "alternates"), "canonical");
+  if (!canonical) errors.push(`${route}: missing canonical metadata`);
+  else if (canonicalRoute(canonical) !== route ||
+           (route.includes("[") && !ts.isTemplateExpression(canonical))) {
+    errors.push(`${route}: canonical must equal ${route}`);
+  }
+  const robots = field(object, "robots");
+  const noindex = robots && ts.isStringLiteralLike(robots)
+    ? /(?:^|[\s,])(?:noindex|none)(?:[\s,]|$)/i.test(robots.text)
+    : field(robots, "index")?.kind === ts.SyntaxKind.FalseKeyword;
+  if (noindex && listed) errors.push(`${route}: noindex route must stay out of sitemap`);
+  if (!noindex && listed === false) errors.push(`${route}: indexed route missing from sitemap`);
 }
 
 export function checkPageMetadata(files) {
   const errors = [];
-  const sitemapSource = files["src/app/sitemap.ts"];
-  const routes = sitemapSource ? sitemapRoutes(sitemapSource) : null;
-
-  if (!sitemapSource) errors.push("Missing src/app/sitemap.ts");
-  else if (!routes) errors.push("Could not read sitemap staticRoutes");
-
-  const pages = Object.entries(files)
-    .filter(([path]) => path === "src/app/page.tsx" || path.endsWith("/page.tsx"))
-    .sort(([a], [b]) => a.localeCompare(b));
-
-  if (!pages.length) errors.push("No App Router pages found");
-
-  for (const [path, source] of pages) {
+  const sitemap = "src/app/sitemap.ts";
+  let routes;
+  try {
+    if (!files[sitemap]) throw new Error("missing sitemap");
+    routes = sitemapRoutes(parse(sitemap, files[sitemap]), errors);
+  } catch (error) {
+    errors.push(`${sitemap}: ${error.message}`);
+  }
+  const pages = new Set();
+  for (const path of Object.keys(files).sort()) {
+    if (!path.startsWith("src/app/") || !path.endsWith("/page.tsx")) continue;
     const route = routeFromPage(path);
-    const contract = metadataContract(source);
-
-    if (!contract.exported) errors.push(`${route}: missing metadata export`);
-    if (!contract.title) errors.push(`${route}: missing metadata title`);
-    if (!contract.description) errors.push(`${route}: missing metadata description`);
-    if (!contract.canonical) {
-      errors.push(`${route}: missing canonical metadata`);
-      continue;
-    }
-
-    const params = [...route.matchAll(/\[([^\]]+)\]/g)].map(match => match[1].replace(/^\.\.\./, ""));
-    if (params.length) {
-      for (const param of params) {
-        if (!contract.canonical.includes(`\${${param}}`)) {
-          errors.push(`${route}: canonical must include dynamic ${param}`);
-        }
+    pages.add(route);
+    try {
+      const objects = metadataObjects(parse(path, files[path]));
+      if (!objects.length) errors.push(`${route}: missing metadata export`);
+      for (const object of objects) {
+        if (route.includes("[") && object !== objects.at(-1) && missingRecordFallback(object)) continue;
+        const listed = route.includes("[") ? undefined : routes?.has(route);
+        checkObject(object, route, listed, errors);
       }
-      const prefix = route.slice(0, route.indexOf("["));
-      if (!contract.canonical.includes(prefix)) {
-        errors.push(`${route}: canonical must keep route prefix ${prefix}`);
-      }
-      continue;
-    }
-
-    const expectedCanonical = route === "/" ? "/" : route;
-    if (!new RegExp(`^["']${expectedCanonical.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']$`).test(contract.canonical)) {
-      errors.push(`${route}: canonical must equal ${expectedCanonical}`);
-    }
-
-    if (routes) {
-      const listed = routes.includes(expectedCanonical);
-      if (contract.noindex && listed) errors.push(`${route}: noindex route must stay out of sitemap`);
-      if (!contract.noindex && !listed) errors.push(`${route}: indexed route missing from sitemap`);
+    } catch (error) {
+      errors.push(`${route}: ${error.message}`);
     }
   }
-
+  if (!pages.size) errors.push("No App Router pages found");
+  for (const route of routes ?? []) {
+    if (!pages.has(route)) errors.push(`${route}: sitemap entry has no page`);
+  }
   return errors;
 }
 
@@ -125,7 +204,7 @@ async function readStdin() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const errors = process.argv.includes("--stdin")
+  const errors = process.argv.includes("--stdin") || process.argv.includes("--stdin-base64")
     ? checkPageMetadata(await readStdin())
     : checkRepository();
   if (errors.length) {
