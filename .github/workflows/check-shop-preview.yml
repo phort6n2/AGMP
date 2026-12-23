@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   preview:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -20,12 +20,12 @@ jobs:
       - name: Browser tests with intercepted delivery
         run: |
           npm install --prefix /tmp/browser playwright@1.55.1 --no-audit --no-fund
-          /tmp/browser/node_modules/.bin/playwright install chromium
+          google-chrome --version
           npm start -- -H 127.0.0.1 &
           cat > /tmp/browser/qa.cjs <<'JS'
           const {chromium}=require('playwright'),assert=require('node:assert/strict')
           ;(async()=>{
-            const browser=await chromium.launch(), origin='http://127.0.0.1:3000'
+            const browser=await chromium.launch({channel:'chrome'}), origin='http://127.0.0.1:3000'
             for(const width of [320,390,1440]) for(const js of [true,false]){
               const p=await browser.newPage({javaScriptEnabled:js,viewport:{width,height:850}})
               const hits=[]
@@ -55,7 +55,7 @@ jobs:
                 await p.fill('#audit-fallback [name=company]','Example');await p.fill('#audit-fallback [name=email]','fixture@example.invalid')
                 await p.click('#audit-fallback button');await p.waitForTimeout(300)
                 assert.equal(hits.length,1);assert.equal(new URLSearchParams(hits.pop()).get('job'),job)
-                await p.goto(origin+'/?utm_source=fixture')
+                await p.goto(origin+'/?utm_source=fixture');await p.waitForTimeout(350)
               }
               console.log({width,js,passed:5});await p.close()
             }
