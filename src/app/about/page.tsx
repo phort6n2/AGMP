@@ -5,63 +5,71 @@ import Image from "next/image";
 import { Container, SectionHeading, Button, Eyebrow } from "@/components/ui";
 import { PageHeader } from "@/components/PageHeader";
 import { CtaBand } from "@/components/CtaBand";
-import { IconCheck, IconShield, IconChart, IconClock, IconBolt, IconMessage, IconArrow } from "@/components/Icons";
+import {
+  IconCheck,
+  IconShield,
+  IconChart,
+  IconClock,
+  IconBolt,
+  IconMessage,
+  IconArrow,
+} from "@/components/Icons";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "About the Agency",
+  title: "About Auto Glass Marketing Pros",
   description:
-    "Auto Glass Marketing Pros is a marketing agency built for auto glass repair & replacement shops. Meet the team behind it.",
+    "Meet the founder-led marketing agency focused on helping independent auto glass shops get found, earn inquiries and understand what produced them.",
   alternates: { canonical: "/about" },
   openGraph: {
-    title: "About the Agency | Auto Glass Marketing Pros",
+    title: "About Auto Glass Marketing Pros",
     description:
-      "A marketing agency built for auto glass repair & replacement shops.",
+      "A founder-led marketing agency focused on independent auto glass shops.",
     url: `${site.url}/about`,
     type: "website",
   },
 };
 
-const values = [
+const principles = [
   {
     icon: IconShield,
-    title: "One industry, done right",
-    body: "We turned down the generalist path. By serving only auto glass shops, every insight we gain for one client makes every other client stronger.",
+    title: "Built around auto glass",
+    body: "The work starts with the jobs a glass shop wants, the areas it can serve and the questions drivers ask before they choose a shop.",
   },
   {
     icon: IconChart,
-    title: "Accountable to jobs",
-    body: "We report on booked calls and installs: the numbers that show up in your bank account, not only on your dashboard.",
+    title: "Trace the inquiry",
+    body: "Calls and forms are tracked where the system supports it. Shop-recorded bookings and revenue stay clearly labeled as the shop's figures.",
   },
   {
     icon: IconClock,
-    title: "Momentum first",
-    body: "We start with the work that tends to move first, then build the long-term growth of your local presence.",
+    title: "Work in a useful order",
+    body: "We fix broken paths and missed inquiries first, then build the search, Maps, advertising and follow-up work that compounds over time.",
   },
   {
     icon: IconBolt,
-    title: "Straight talk",
-    body: "No jargon, no smoke. If something isn't working, we tell you and change course. Month-to-month keeps us honest.",
+    title: "Say what the evidence says",
+    body: "Reports separate verified activity from assumptions. When data is missing, we name the gap instead of turning it into a marketing claim.",
   },
 ];
 
-const timeline = [
+const approach = [
   {
-    year: "The problem",
-    title: "Shops kept getting burned",
-    body: "Owner after owner told us the same story: agencies that promised the world, billed for busy work, and delivered empty calls. Nobody actually understood the auto glass business.",
+    label: "Start with the shop",
+    title: "Choose the jobs and service area that matter",
+    body: "A mobile repair route, insurance replacement work and in-shop calibration need different pages, messages and follow-up. The plan begins with the work the shop can actually fulfill.",
   },
   {
-    year: "The idea",
-    title: "Specialize or go home",
-    body: "We learned the business owners actually run: glass pricing and insurance direct-bill on one side, cash and fleet tickets on the other, OEM versus aftermarket glass, calibration liability, and safe drive-away time. Then we built a marketing framework around how drivers search for all of it, from a highway chip to a full replacement, and how shops win those jobs.",
+    label: "Inspect the path",
+    title: "Find where an inquiry is being lost",
+    body: "We look at how a driver finds the business, what the page asks them to do, whether the call or form reaches the shop and what can be measured afterward.",
   },
   {
-    year: "Today",
-    title: "The Auto Glass Marketing Framework™",
-    body: "A repeatable four-stage system for building a shop's visibility across Maps, search, ads, and AI, measured by paying jobs, nothing else.",
+    label: "Build the system",
+    title: "Connect visibility, conversion and reporting",
+    body: "The Auto Glass Marketing Framework organizes the work across the website, Maps, search, advertising and lead handling without pretending every channel is the same.",
     href: "/framework",
-    linkLabel: "See how the framework works",
+    linkLabel: "See the Auto Glass Marketing Framework",
   },
 ];
 
@@ -73,6 +81,8 @@ export default function AboutPage() {
         "@type": "AboutPage",
         url: `${site.url}/about`,
         name: "About Auto Glass Marketing Pros",
+        description:
+          "A founder-led marketing agency focused on independent auto glass shops.",
         isPartOf: websiteRef,
         about: orgRef,
         mainEntity: { "@id": FOUNDER_ID },
@@ -80,6 +90,7 @@ export default function AboutPage() {
       breadcrumbs([{ name: "About", path: "/about" }]),
     ],
   };
+
   return (
     <>
       <script
@@ -87,76 +98,64 @@ export default function AboutPage() {
         dangerouslySetInnerHTML={jsonLdScript(schema)}
       />
       <PageHeader
-        eyebrow="About us"
+        eyebrow="About AGMP"
         title={
           <>
-            We only do one thing.{" "}
-            <span className="text-gradient">Auto glass marketing.</span>
+            Marketing built around how an independent{" "}
+            <span className="text-gradient">auto glass shop works.</span>
           </>
         }
-        subtitle="Auto Glass Marketing Pros exists because auto glass shops deserve a marketing partner who actually understands their business and is measured by the jobs they book, not the reports they send."
+        subtitle="Auto Glass Marketing Pros is a founder-led agency for independent glass shops. We help owners get found, earn more qualified inquiries and see which parts of the path are producing them."
       >
         <Button href="/audit" size="lg" withArrow>
-          {site.ctaText}
+          Start with a free shop audit
         </Button>
       </PageHeader>
 
-      {/* Mission */}
       <section className="py-16 sm:py-20">
         <Container>
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
-              <Eyebrow>Our mission</Eyebrow>
+              <Eyebrow>Why the agency exists</Eyebrow>
               <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-                Keep independent auto glass shops{" "}
-                <span className="text-gradient">busy and profitable.</span>
+                Good shops should be easier to find and{" "}
+                <span className="text-gradient">easier to choose.</span>
               </h2>
               <p className="mt-5 text-lg leading-relaxed text-ink-300">
-                The national chains outspend you on marketing. They also
-                answer the insurance claim line, run the TPA network, and
-                steer your customer into their own bay before you ever get a
-                shot. You&apos;ve got a better tech and a fair price. Our job is
-                to help the driver find and call you, and to know they have the
-                right to choose your shop.
+                Independent shops compete with larger brands for the same local
+                searches. A strong technician and a fair quote only help when a
+                driver can find the shop, understand the service and reach a real
+                person without friction.
               </p>
               <p className="mt-4 text-lg leading-relaxed text-ink-300">
-                Our whole company is organized around one question:{" "}
-                <span className="text-white">
-                  did we put more paying jobs on your calendar this month?
-                </span>
+                AGMP connects those steps. The goal is a clear path from search
+                to inquiry, with reporting that shows what we can verify and what
+                still needs to be measured.
               </p>
             </div>
+
             <div className="glass-card rounded-3xl p-8">
-              <div className="grid grid-cols-2 gap-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-glass-300">
+                What the work stays tied to
+              </p>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 {[
-                  ["100%", "Auto glass focus"],
-                  ["Calls + forms", "Opportunities tracked"],
-                  ["4-stage", "Growth framework"],
-                  ["Month-to-month", "No lock-in"],
-                ].map(([v, l]) => (
-                  <div key={l}>
-                    <div className="font-display text-2xl font-bold text-white sm:text-3xl">
-                      <span className="text-gradient">{v}</span>
-                    </div>
-                    <div className="mt-1 text-sm text-ink-400">{l}</div>
+                  ["The right jobs", "Services the shop wants and can fulfill"],
+                  ["The right market", "Real cities, routes and service limits"],
+                  ["Real inquiries", "Calls and forms, kept distinct"],
+                  ["Named evidence", "Source, window and owner-marked outcomes"],
+                ].map(([title, body]) => (
+                  <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                    <h3 className="font-display text-lg font-bold text-white">{title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-300">{body}</p>
                   </div>
                 ))}
-              </div>
-              <div className="mt-8 rounded-2xl border border-glass-300/20 bg-glass-500/5 p-5">
-                <p className="text-sm italic leading-relaxed text-ink-200">
-                  &quot;We&apos;re not here to bill you for busy work. We&apos;re
-                  here to keep your shop busy with paying jobs.&quot;
-                </p>
-                <p className="mt-3 text-sm font-semibold text-white">
-                  {site.owner} · Founder, {site.name}
-                </p>
               </div>
             </div>
           </div>
         </Container>
       </section>
 
-      {/* Meet the founder */}
       <section className="py-16 sm:py-20">
         <Container>
           <div className="glass-card grid gap-8 rounded-3xl p-8 sm:p-10 lg:grid-cols-[300px_1fr] lg:items-center">
@@ -169,71 +168,71 @@ export default function AboutPage() {
             />
 
             <div>
-              <Eyebrow>Meet the founder</Eyebrow>
+              <Eyebrow>Founder-led</Eyebrow>
               <h2 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">
-                I only work with auto glass shops. Not restaurants, not dentists.
-                Glass.
+                Talk directly with the person responsible for the plan.
               </h2>
               <div className="mt-4 space-y-4 text-lg leading-relaxed text-ink-300">
                 <p>
-                  I got tired of watching good independent shops get steered out
-                  of jobs by the TPAs and buried in the Map Pack by the national
-                  chains. I know how glass is priced, I know what a calibration job is
-                  worth, and I know the cash-vs-claim math you&apos;re running in
-                  your head. So I built {site.directory.name} to prove I could
-                  rank glass shops, and now I do it for shops one at a time.
+                  {site.owner} built AGMP around one market so each conversation
+                  can start with the shop&apos;s jobs, service area and current lead
+                  path. The first review covers the website, Maps presence,
+                  advertising path and follow-up experience that can be inspected.
                 </p>
                 <p className="text-ink-200">
-                  Text me. I answer my own messages, and text is easier: you can
-                  do it between jobs. We&apos;ll start with a free audit. No
-                  pitch, no contract.
+                  You will see what is working, what is unverified and which next
+                  step would remove the most friction. If you prefer text, your
+                  message goes directly to {site.owner.split(" ")[0]}.
                 </p>
               </div>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <a
                   href={site.smsHref}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-ink-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-glass-300"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-ink-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-glass-300"
                 >
                   <IconMessage className="h-4 w-4 text-glass-300" />
-                  Text {site.owner.split(" ")[0]} at {site.phone}
+                  Text {site.owner.split(" ")[0]}
                 </a>
-                <span className="text-sm text-ink-400">
-                  {site.owner} · Founder, {site.name}
-                </span>
+                <Link
+                  href="/audit"
+                  className="inline-flex min-h-12 items-center justify-center gap-1.5 px-4 text-sm font-semibold text-glass-300 hover:text-white"
+                >
+                  See what the free audit covers
+                  <IconArrow className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </div>
           </div>
         </Container>
       </section>
 
-      {/* Story timeline */}
       <section className="py-16 sm:py-20">
         <Container>
           <SectionHeading
             center
-            eyebrow="Our story"
-            title="Why we built AGMP"
+            eyebrow="How we think about the work"
+            title="A practical path from visibility to inquiry"
           />
           <div className="mx-auto mt-14 max-w-3xl">
             <div className="relative space-y-8 border-l border-white/10 pl-8">
-              {timeline.map((t) => (
-                <div key={t.title} className="relative">
+              {approach.map((item) => (
+                <div key={item.title} className="relative">
                   <span className="absolute -left-[41px] flex h-6 w-6 items-center justify-center rounded-full border border-glass-300/40 bg-ink-900">
                     <span className="h-2 w-2 rounded-full bg-glass-300" />
                   </span>
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-glass-300">
-                    {t.year}
+                    {item.label}
                   </p>
                   <h3 className="mt-1 font-display text-xl font-bold text-white">
-                    {t.title}
+                    {item.title}
                   </h3>
-                  <p className="mt-2 leading-relaxed text-ink-300">{t.body}</p>
-                  {t.href && (
+                  <p className="mt-2 leading-relaxed text-ink-300">{item.body}</p>
+                  {item.href && (
                     <Link
-                      href={t.href}
-                      className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-glass-300 hover:text-white"
+                      href={item.href}
+                      className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-glass-300 hover:text-white"
                     >
-                      {t.linkLabel}
+                      {item.linkLabel}
                       <IconArrow className="h-3.5 w-3.5" />
                     </Link>
                   )}
@@ -244,21 +243,24 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      {/* Values */}
       <section className="py-16 sm:py-20">
         <Container>
-          <SectionHeading center eyebrow="What we stand for" title="Our values" />
+          <SectionHeading
+            center
+            eyebrow="Working principles"
+            title="Clear scope, clear evidence, clear next steps"
+          />
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {values.map((v) => (
-              <div key={v.title} className="glass-card rounded-2xl p-6">
+            {principles.map((item) => (
+              <div key={item.title} className="glass-card rounded-2xl p-6">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-glass-500/15 text-glass-300">
-                  <v.icon className="h-5 w-5" />
+                  <item.icon className="h-5 w-5" />
                 </span>
                 <h3 className="mt-4 font-display text-lg font-bold text-white">
-                  {v.title}
+                  {item.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-300">
-                  {v.body}
+                  {item.body}
                 </p>
               </div>
             ))}
@@ -266,7 +268,6 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      {/* Guarantee strip */}
       <section className="py-10">
         <Container>
           <div className="glass-card flex flex-col items-center gap-4 rounded-2xl p-8 text-center sm:flex-row sm:text-left">
@@ -274,15 +275,13 @@ export default function AboutPage() {
               <IconCheck className="h-7 w-7" />
             </span>
             <div>
-              <h3 className="font-display text-xl font-bold text-white">
-                Month-to-month. No hostages.
-              </h3>
+              <h2 className="font-display text-xl font-bold text-white">
+                Your accounts and data stay understandable.
+              </h2>
               <p className="mt-1 text-ink-300">
-                We earn your business every single month, with no long-term
-                contract. If we&apos;re not driving jobs, you&apos;re free to
-                walk. Your Google Ads account and its data are already yours,
-                and the SEO work on your site, listings and profiles stays with
-                you.
+                The shop&apos;s Google Ads account remains the shop&apos;s account.
+                Reports identify the source and time window behind each figure,
+                and work on the site, listings and profiles stays visible to the owner.
               </p>
             </div>
           </div>
