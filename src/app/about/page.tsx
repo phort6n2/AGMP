@@ -87,14 +87,15 @@ export default function AboutPage() {
         dangerouslySetInnerHTML={jsonLdScript(schema)}
       />
       <PageHeader
+        editorial
         eyebrow="About us"
         title={
           <>
-            We only do one thing.{" "}
-            <span className="text-gradient">Auto glass marketing.</span>
+            Marketing for independent{" "}
+            <span className="text-gradient">auto glass shops.</span>
           </>
         }
-        subtitle="Auto Glass Marketing Pros exists because auto glass shops deserve a marketing partner who actually understands their business and is measured by the jobs they book, not the reports they send."
+        subtitle="A mobile repair crew and a shop with a calibration bay need different calls. We start by asking what you can book, where you’ll drive and which jobs pay for the trip."
       >
         <Button href="/audit" size="lg" withArrow>
           {site.ctaText}

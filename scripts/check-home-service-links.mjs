@@ -99,7 +99,8 @@ test("homepage declares five job plans and builds /audit?job= links from their k
     "windshield-adas", "insurance-replacement", "mobile-repair", "door-back-glass", "job-mix",
   ]);
   assert.equal((plans.match(/plan: "[^"]+"/g) ?? []).length, keys.length);
-  assert.ok(home.includes('href="#jobs"') && home.includes('id="jobs"'));
+  const hero = read("src/components/ShopFloor.tsx");
+  assert.ok(home.includes("<ShopFloor") && hero.includes('href="#jobs"') && home.includes('id="jobs"'));
   assert.ok(home.includes('href={"/audit?job=" + key}'));
 });
 

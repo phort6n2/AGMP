@@ -81,11 +81,12 @@ export default function ReviewsPage() {
         })}
       />
       <PageHeader
+        editorial
         eyebrow="Results & proof"
         title={
           <>
-            Proof you can inspect. Results you can{" "}
-            <span className="text-gradient">measure.</span>
+            How we measure{" "}
+            <span className="text-gradient">booked work.</span>
           </>
         }
         subtitle="We're building our client-results library the honest way. Until a shop gives us permission to publish its name and numbers, we will show what is verifiable and be precise about what is not."

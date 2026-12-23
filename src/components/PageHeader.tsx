@@ -6,14 +6,16 @@ export function PageHeader({
   title,
   subtitle,
   children,
+  editorial = false,
 }: {
+  editorial?: boolean;
   eyebrow?: string;
   title: ReactNode;
   subtitle?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden pt-28 pb-12 sm:pt-32 sm:pb-14">
+    <section className={`relative overflow-hidden pt-28 pb-12 sm:pt-32 sm:pb-14 ${editorial ? "shop-intro" : ""}`}>
       <Container className="relative">
         <div className="mx-auto max-w-3xl text-center">
           {eyebrow && (
