@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { getRelatedArticles } from "../src/lib/related-articles.ts";
+import { summaryToArticle } from "../src/lib/article-summary.ts";
+import { getRelatedArticles, newestFirst } from "../src/lib/related-articles.ts";
 
 const source = readFileSync(
   new URL("../src/app/blog/[slug]/page.tsx", import.meta.url),
@@ -11,9 +12,14 @@ for (const required of [
   'authors: [{ name: site.name, url: site.url }]',
   'category: post.category',
   'twitter: {',
-  'images: [{ url: image, alt: post.title }]',
+  'url: post.image, alt: post.title',
+  '/opengraph-image`, alt: site.name',
+  'publishedTime: post.date || undefined',
+  'datePublished: post.date || undefined',
+  'dateModified: post.date || undefined',
   'aria-label="Breadcrumb"',
-  '<time dateTime={post.date}',
+  '{date && <time dateTime={date}>{formatDate(date)}</time>}',
+  'Map Pack position, reviews, website',
   'Published by {site.name} for independent auto glass shops.',
   'href="/about"',
   'Related resources',
@@ -29,6 +35,7 @@ assert.ok(
   !source.includes("We do this every day for auto glass shops"),
   "article route must not make an unsupported frequency claim",
 );
+assert.doesNotMatch(source, /lead path|text-ink-400/);
 
 const current = {
   slug: "current",
@@ -75,5 +82,28 @@ assert.deepEqual(
   ["best-match", "same-category", "same-service"],
   "related reading should prefer topic and service relevance over recency",
 );
+
+// Feed articles have keyword phrases instead of hand-curated service links.
+const feed = (slug, keywords, created_at) =>
+  summaryToArticle({ id: 1, title: slug, slug, keywords, created_at });
+const ads = feed("ads", ["auto glass Google Ads"], "2026-08-01");
+const map = feed("map", ["auto glass Google Map Pack"], "2026-12-01");
+const advice = feed("advice", ["auto glass google ads tips"], "2026-10-01");
+const mistakes = feed("mistakes", ["PPC", "Google Ads mistakes"], "2026-09-01");
+const general = feed("general", ["Auto glass shops"], "2026-12-02");
+const undated = feed("undated", ["auto glass Google Ads"]);
+assert.equal(undated.date, "");
+assert.equal(feed("bad", [], "invalid").date, "");
+assert.deepEqual(
+  getRelatedArticles(ads, [general, map, undated, mistakes, ads, advice], 5)
+    .map((post) => post.slug),
+  ["advice", "mistakes", "map", "general", "undated"],
+);
+assert.deepEqual(
+  [undated, ads, map].sort(newestFirst).map((post) => post.slug),
+  ["map", "ads", "undated"],
+);
+const seed = summaryToArticle({ id: 2, title: "Seed", slug: "seed", seedKeyword: "Google Ads" });
+assert.equal(getRelatedArticles(seed, [map, advice], 1)[0].slug, "advice");
 
 console.log("Article metadata, trust, navigation and related-reading checks passed.");

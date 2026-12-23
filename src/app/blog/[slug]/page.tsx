@@ -17,6 +17,17 @@ export function generateStaticParams() {
 export const dynamicParams = true;
 export const revalidate = 600;
 
+function ArticleTiming({ date, readingTime }: { date: string; readingTime: string }) {
+  if (!date && !readingTime) return null;
+  return (
+    <span className="text-xs text-ink-300">
+      {date && <time dateTime={date}>{formatDate(date)}</time>}
+      {date && readingTime && " · "}
+      {readingTime}
+    </span>
+  );
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -25,7 +36,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getArticle(slug);
   if (!post) return {};
-  const image = post.image ?? `${site.url}/opengraph-image`;
+  const image = post.image
+    ? { url: post.image, alt: post.title }
+    : { url: `${site.url}/opengraph-image`, alt: site.name };
   return {
     title: post.title,
     description: post.excerpt,
@@ -37,9 +50,9 @@ export async function generateMetadata({
       description: post.excerpt,
       type: "article",
       url: `${site.url}/blog/${slug}`,
-      publishedTime: post.date,
+      publishedTime: post.date || undefined,
       authors: [site.name],
-      images: [{ url: image, alt: post.title }],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
@@ -68,8 +81,8 @@ export default async function PostPage({
         "@type": "BlogPosting",
         headline: post.title,
         description: post.excerpt,
-        datePublished: post.date,
-        dateModified: post.date,
+        datePublished: post.date || undefined,
+        dateModified: post.date || undefined,
         articleSection: post.category,
         image: post.image,
         author: orgRef,
@@ -127,7 +140,7 @@ export default async function PostPage({
           <Container className="relative">
             <div className="mx-auto max-w-3xl">
               <nav aria-label="Breadcrumb">
-                <ol className="flex flex-wrap items-center gap-2 text-sm text-ink-400">
+                <ol className="flex flex-wrap items-center gap-2 text-sm text-ink-300">
                   <li>
                     <Link
                       href="/"
@@ -149,14 +162,11 @@ export default async function PostPage({
                   </li>
                 </ol>
               </nav>
-              <div className="mt-6 flex items-center gap-3 text-xs">
+              <div className="mt-6 flex flex-wrap items-center gap-3 text-xs">
                 <span className="rounded-full bg-glass-500/15 px-3 py-1 font-semibold text-glass-200">
                   {post.category}
                 </span>
-                <time dateTime={post.date} className="text-ink-400">
-                  {formatDate(post.date)}
-                  {post.readingTime ? ` · ${post.readingTime}` : ""}
-                </time>
+                <ArticleTiming date={post.date} readingTime={post.readingTime} />
               </div>
               <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
                 {post.title}
@@ -164,7 +174,7 @@ export default async function PostPage({
               <p className="mt-4 text-lg leading-relaxed text-ink-300">
                 {post.excerpt}
               </p>
-              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-5 text-sm text-ink-400">
+              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-5 text-sm text-ink-300">
                 <span>Published by {site.name} for independent auto glass shops.</span>
                 <Link
                   href="/about"
@@ -240,7 +250,7 @@ export default async function PostPage({
                   the service and methodology pages this article supports. */}
               {(post.relatedService || post.relatedGuide) && (
                 <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-300">
                     Keep reading
                   </h3>
                   <ul className="mt-3 space-y-2">
@@ -274,8 +284,8 @@ export default async function PostPage({
                   Want this handled for your shop?
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-ink-300">
-                  Start with the free audit to review your website, visibility
-                  and lead path.
+                  Get a free audit of your Map Pack position, reviews, website
+                  and AI visibility.
                 </p>
                 <div className="mt-5">
                   <Button href="/audit" size="lg" withArrow>
@@ -308,10 +318,11 @@ export default async function PostPage({
                   <h3 className="mt-4 flex-1 font-display text-lg font-bold leading-snug text-white">
                     {p.title}
                   </h3>
-                  <p className="mt-3 text-xs text-ink-400">
-                    {formatDate(p.date)}
-                    {p.readingTime ? ` · ${p.readingTime}` : ""}
-                  </p>
+                  {(p.date || p.readingTime) && (
+                    <div className="mt-3">
+                      <ArticleTiming date={p.date} readingTime={p.readingTime} />
+                    </div>
+                  )}
                   <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-glass-200">
                     Read
                     <IconArrow className="h-4 w-4 transition-transform group-hover:translate-x-1" />
