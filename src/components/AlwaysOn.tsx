@@ -26,14 +26,14 @@ export type AlwaysOnCopy = {
 
 export function AlwaysOn({ copy }: { copy: AlwaysOnCopy }) {
   return (
-    <section className="py-16 sm:py-20">
+    <section className="border-y border-[#101f36]/10 bg-[#fcfaf5] py-14 sm:py-20">
       <Container>
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow>{copy.eyebrow}</Eyebrow>
-          <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+          <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight text-balance text-[#101f36] sm:text-4xl">
             {copy.title}
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-ink-300">
+          <p className="mt-4 text-lg leading-relaxed text-ink-500">
             {copy.body}
           </p>
         </div>
@@ -42,20 +42,20 @@ export function AlwaysOn({ copy }: { copy: AlwaysOnCopy }) {
           {copy.cards.map((s, i) => {
             const Icon = icons[i % icons.length];
             return (
-            <div key={s.title} className="glass-card rounded-2xl p-6">
-              <div className="flex items-center justify-between">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-glass-500/15 text-glass-300">
+            <div key={s.title} className="rounded-2xl border border-[#101f36]/10 bg-white p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ffede3] text-[#101f36]">
                   <Icon className="h-5 w-5" />
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-glass-300/25 bg-glass-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-glass-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#101f36]/15 bg-[#fcfaf5] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#9f3b0c]">
                   <IconClock className="h-3 w-3" />
                   {s.cadence}
                 </span>
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-white">
+              <h3 className="mt-4 font-display text-lg font-bold text-[#101f36]">
                 {s.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-300">
+              <p className="mt-2 text-sm leading-relaxed text-ink-500">
                 {s.body}
               </p>
             </div>
@@ -63,7 +63,7 @@ export function AlwaysOn({ copy }: { copy: AlwaysOnCopy }) {
           })}
         </div>
 
-        <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-ink-400">
+        <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-ink-500">
           {copy.footnote}
         </p>
       </Container>

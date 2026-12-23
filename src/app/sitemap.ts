@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/lib/site";
-import { serviceSlugs } from "@/lib/services-content";
+import { paths, engine, checkup, calculator, caseStudy } from "@/lib/shop-paths";
 import { getArticles } from "@/lib/blog-source";
 
 // Regenerate so newly auto-published articles enter the sitemap.
@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/framework",
     "/services",
     "/platform",
+    engine, checkup, calculator, caseStudy,
     "/about",
     "/reviews",
     "/blog",
@@ -26,7 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       path === "" ? 1 : path === "/audit" || path === "/framework" ? 0.9 : 0.7,
   }));
 
-  const serviceRoutes = serviceSlugs.map((slug) => ({
+  const serviceRoutes = paths.map(({ slug }) => ({
     url: `${base}/services/${slug}`,
     changeFrequency: "monthly" as const,
     priority: 0.8,

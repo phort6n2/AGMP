@@ -1,7 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand palette — dark, premium, "glass" inspired */
+  /* Public shop pages. Keep the ink scale for product previews. */
+  --color-shop: #101f36;
+  --color-copy: #415065;
+  --color-paper: #fcfaf5;
+  --color-rule: #cfd6de;
+  --color-action: #ff783b;
+  --color-rust: #9b3b10;
+  --color-wash: #eef3f7;
   --color-ink-950: #05070f;
   --color-ink-900: #0a0e1a;
   --color-ink-850: #0f1424;
@@ -41,23 +48,16 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
-}
-
-@media (width < 64rem) {
-  html {
-    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
-  }
 }
 
 body {
-  background-color: var(--color-ink-900);
-  color: var(--color-ink-100);
+  background-color: var(--color-paper);
+  color: var(--color-shop);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -76,36 +76,35 @@ body {
     radial-gradient(500px circle at 85% 20%, rgba(56, 189, 248, 0.18), transparent 55%);
 }
 
-.text-gradient {
-  background: linear-gradient(120deg, #7dd3fc 0%, #3b82f6 45%, #38bdf8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+.text-gradient { color: var(--color-shop); }
+.text-gradient-amber { color: var(--color-rust); }
 
-.text-gradient-amber {
-  background: linear-gradient(100deg, #ff8438 0%, #ff6b1a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Glassy card surface */
 .glass-card {
-  /* First layer is the cursor spotlight (Motion.tsx sets --mx / --my). */
-  background-image:
-    radial-gradient(
-      360px circle at var(--mx, 50%) var(--my, -420px),
-      rgba(56, 189, 248, 0.16),
-      transparent 50%
-    ),
-    linear-gradient(160deg, rgba(30, 39, 64, 0.7) 0%, rgba(15, 20, 36, 0.75) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  backdrop-filter: blur(8px);
+  background: white;
+  border: 1px solid var(--color-rule);
 }
 
-.glass-card:hover {
-  border-color: rgba(56, 189, 248, 0.35);
+a.glass-card:hover {
+  border-color: var(--color-rust);
+  box-shadow: 0 6px 18px #101f360c;
+}
+
+.shop-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-shop);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.shop-label::before {
+  content: "";
+  width: 31px;
+  height: 4px;
+  background: #fa6928;
+  transform: skew(-25deg);
 }
 
 @keyframes float-slow {
@@ -291,26 +290,25 @@ body {
   background: rgba(56, 189, 248, 0.3);
 }
 
-/* Reserve the vendor's full form height before it arrives so the contact
-   actions do not jump when an iframe is injected. Keep the fallback outside
-   the vendor mount because its contents cannot be inspected. */
+/* Reserve the space for the vendor form and keep contact actions outside its mount. */
 .audit-stage {
   display: grid;
-  align-items: center;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
 }
 .audit-stage > * {
   grid-area: 1 / 1;
 }
-.audit-stage > .mwa-widget-container:empty {
-  min-height: 0 !important;
-}
 .audit-stage > .mwa-widget-container:not(:empty) + .audit-wait {
   display: none;
 }
-.audit-wait [role="status"] {
-  animation: audit-delay 0s 8s forwards;
+.audit-wait {
+  align-self: center;
 }
-@keyframes audit-delay {
+.audit-wait [role="status"] {
+  animation: audit-status-timeout 0s 8s forwards;
+}
+@keyframes audit-status-timeout {
   to { visibility: hidden; height: 0; margin: 0; }
 }
 @media (scripting: none) {
@@ -321,15 +319,22 @@ body {
   min-height: 2.875rem;
   align-items: center;
   justify-content: center;
-  color: var(--color-glass-200);
-  border: 1px solid var(--color-ink-500);
-  border-radius: 0.875rem;
+  border: 1px solid #8691a1;
+  border-radius: 7px;
+  color: #101f36;
+  background: #fff;
   font-size: 0.875rem;
   font-weight: 700;
 }
-.audit-contact:hover, .audit-contact:focus-visible {
-  background: var(--color-ink-700);
-  border-color: var(--color-glass-300);
+.audit-contact:hover,
+.audit-contact:focus-visible {
+  border-color: #101f36;
+  background: #101f36;
+  color: #fff;
+}
+.audit-contact:focus-visible {
+  outline: 2px solid #a44012;
+  outline-offset: 2px;
 }
 
 /* Center the MyWebAudit widget's injected card within its container */
@@ -344,9 +349,9 @@ body {
   margin-right: auto;
 }
 
-/* Rendered article HTML (e.g. BabyLoveGrowth auto-posts) — dark prose */
+/* Rendered article HTML (e.g. BabyLoveGrowth auto-posts) — shop typography */
 .article-prose {
-  color: var(--color-ink-200);
+  color: var(--color-copy);
   font-size: 1.075rem;
   line-height: 1.75;
 }
@@ -357,7 +362,7 @@ body {
 .article-prose h2,
 .article-prose h3,
 .article-prose h4 {
-  color: #fff;
+  color: var(--color-shop);
   font-family: var(--font-display);
   font-weight: 700;
   line-height: 1.25;
@@ -370,16 +375,16 @@ body {
   font-size: 1.3rem;
 }
 .article-prose a {
-  color: var(--color-glass-200);
+  color: var(--color-rust);
   text-decoration: underline;
   text-underline-offset: 2px;
-  text-decoration-color: rgba(56, 189, 248, 0.4);
+  text-decoration-color: var(--color-rust);
 }
 .article-prose a:hover {
-  color: #fff;
+  color: var(--color-shop);
 }
 .article-prose strong {
-  color: #fff;
+  color: var(--color-shop);
 }
 .article-prose ul,
 .article-prose ol {
@@ -395,7 +400,7 @@ body {
   margin-top: 0.5rem;
 }
 .article-prose li::marker {
-  color: var(--color-glass-300);
+  color: var(--color-rust);
 }
 .article-prose img {
   max-width: 100%;
@@ -405,10 +410,10 @@ body {
   margin: 1.75rem 0;
 }
 .article-prose blockquote {
-  border-left: 2px solid var(--color-glass-400);
+  border-left: 2px solid var(--color-rust);
   padding-left: 1.25rem;
   font-style: italic;
-  color: #fff;
+  color: var(--color-shop);
 }
 .article-prose code {
   background: rgba(148, 163, 184, 0.14);
@@ -417,7 +422,7 @@ body {
   font-size: 0.9em;
 }
 .article-prose pre {
-  background: var(--color-ink-950);
+  background: var(--color-wash);
   border: 1px solid rgba(148, 163, 184, 0.15);
   border-radius: 0.9rem;
   padding: 1.1rem 1.25rem;
@@ -435,13 +440,13 @@ body {
 }
 .article-prose th,
 .article-prose td {
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  border: 1px solid var(--color-rule);
   padding: 0.6rem 0.85rem;
   text-align: left;
 }
 .article-prose th {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-shop);
+  background: var(--color-wash);
 }
 .article-prose iframe {
   max-width: 100%;

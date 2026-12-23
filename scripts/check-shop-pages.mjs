@@ -1,0 +1,70 @@
+// Run after next build. Reads generated HTML only. No browser or server required.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { site } from "../src/lib/site.ts";
+
+const build = new URL("../.next/server/app/", import.meta.url);
+const read = (file) => readFileSync(new URL(file, build), "utf8");
+const pages = [
+  "/services",
+  "/services/google-ads",
+  "/services/local-seo",
+  "/services/web-design",
+  "/services/directory",
+  "/services/google-maps",
+  "/services/ai-search",
+  "/auto-glass-leads-engine",
+  "/case-studies/windshield-repair-hq",
+  "/blog",
+  "/blog/measure-auto-glass-marketing",
+  "/tools/shop-checkup",
+  "/tools/auto-glass-lead-calculator",
+];
+const urls = [...read("sitemap.xml.body").matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+const html = (path) => read(path.slice(1) + ".html");
+const links = (page) =>
+  [...page.matchAll(/<a\b[^>]*?href="([^"]+)"/g)].map((m) => m[1].replaceAll("&amp;", "&"));
+
+for (const path of pages) {
+  test(path + " is crawlable, canonical and linked", () => {
+    const doc = html(path);
+    assert.equal(urls.filter((u) => u === site.url + path).length, 1);
+    assert.ok(doc.includes('<link rel="canonical" href="' + site.url + path + '"'));
+    assert.equal([...doc.matchAll(/<h1\b/g)].length, 1);
+    const blocks = [...doc.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)].map(
+      (m) => JSON.parse(m[1]),
+    );
+    assert.ok(blocks.length >= 2);
+    assert.ok(links(doc).includes("/audit"));
+    for (const href of links(doc).filter((link) => link.startsWith("/"))) {
+      const { pathname } = new URL(href, site.url);
+      assert.ok(pathname === "/" || urls.includes(site.url + pathname), href);
+    }
+  });
+}
+
+test("services and resources expose the options without JavaScript", () => {
+  const mainLinks = (path) => links(html(path).split("<main")[1].split("</main>")[0]);
+  for (const path of pages.filter((p) => p.startsWith("/services/")))
+    assert.ok(mainLinks("/services").includes(path));
+  for (const path of pages.filter((p) => /^\/(tools|case-studies|blog)\//.test(p)))
+    assert.ok(mainLinks("/blog").includes(path));
+  assert.ok(html("/tools/shop-checkup").includes("How to check"));
+});
+
+test("directory referrals retain the entry source and campaign", () => {
+  for (const path of ["/services/directory", "/case-studies/windshield-repair-hq"]) {
+    const outbound = links(html(path))
+      .filter((link) => link.startsWith(site.directory.url + "/directory"))
+      .map((link) => new URL(link));
+    for (const suffix of ["", "/claim", "/search"]) {
+      const url = outbound.find((u) => u.pathname === "/directory" + suffix);
+      assert.ok(url);
+      assert.equal(url.searchParams.get("utm_source"), "agmp");
+      assert.equal(url.searchParams.get("utm_medium"), "referral");
+      assert.equal(url.searchParams.get("utm_campaign"), "shop-directory");
+      if (suffix === "/claim") assert.equal(url.searchParams.get("source"), "agmp-shop-directory");
+    }
+  }
+});

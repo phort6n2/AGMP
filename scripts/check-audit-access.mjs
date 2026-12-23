@@ -10,15 +10,21 @@ const html = (route) => readFileSync(
 
 test("an empty audit widget still offers direct contact and legal links", () => {
   const audit = html("audit");
-  assert.match(audit, /id="mwa-key-925479"/);
+  const widget = audit.indexOf('id="mwa-key-925479"');
+  const earlyEmail = audit.indexOf("Email Matt for a free audit");
+  assert.ok(earlyEmail >= 0 && earlyEmail < widget, "the email fallback precedes the widget");
+  assert.doesNotMatch(audit, /<form\b[^>]*\baction="\/api\/lead"/);
   assert.match(audit, /class="audit-stage [^"]*" style="min-height:552px"/);
   assert.match(audit, /class="audit-wait /);
   assert.match(audit, /If the form doesn’t appear,[^<]*send your name and website to Matt directly/);
-  assert.match(audit, /Share your name, email, and website/);
+  assert.match(audit, /Share your name, email and website/);
   assert.match(audit, /What happens after your audit/);
   const hrefs = [...audit.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)]
     .map(([, href]) => href.replaceAll("&amp;", "&"));
-  assert.ok(hrefs.includes(site.smsHref));
+  const actions = [...audit.matchAll(/<a\b[^>]*\bclass="audit-contact"[^>]*\bhref="([^"]+)"/g)]
+    .map(([, href]) => href.replaceAll("&amp;", "&"));
+  assert.ok(actions.includes(site.smsHref));
+  assert.ok(actions.some(href => href.split("?")[0] === `mailto:${site.email}`));
   assert.ok(hrefs.some(href => href.split("?")[0] === `mailto:${site.email}`));
   assert.ok(hrefs.includes("/privacy"));
   assert.ok(hrefs.includes("/terms"));

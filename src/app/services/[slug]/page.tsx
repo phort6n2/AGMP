@@ -1,14 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Container, Button, Badge, Eyebrow } from "@/components/ui";
+import { Container, Eyebrow } from "@/components/ui";
 import { CtaBand } from "@/components/CtaBand";
-import {
-  IconArrow,
-  IconCheck,
-  IconMessage,
-  iconMap,
-} from "@/components/Icons";
+import { IconArrow, iconMap } from "@/components/Icons";
+import { ChannelIntro } from "@/components/ShopGuide";
+import { paths } from "@/lib/shop-paths";
 import { AiVisibility } from "@/components/AiVisibility";
 import { AdsLandingPage } from "@/components/AdsLandingPage";
 import { AlwaysOn } from "@/components/AlwaysOn";
@@ -37,12 +34,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const s = servicesContent[slug];
-  if (!s) return {};
-  const title = `${s.name} for Auto Glass Shops`;
+  if (!Object.hasOwn(servicesContent, slug)) return {};
+  const title = paths.find((entry) => entry.slug === slug)?.title ?? s.name;
   return {
     title,
     description: s.metaDescription,
     alternates: { canonical: `/services/${slug}` },
+    twitter: { title, description: s.metaDescription, card: "summary_large_image" },
     openGraph: {
       title: `${title} | ${site.name}`,
       description: s.metaDescription,
@@ -59,9 +57,10 @@ export default async function ServiceDetailPage({
 }) {
   const { slug } = await params;
   const s = servicesContent[slug];
-  if (!s) notFound();
+  if (!Object.hasOwn(servicesContent, slug)) notFound();
 
-  const Icon = iconMap[s.icon as keyof typeof iconMap];
+  const item = paths.find((entry) => entry.slug === slug);
+  if (!item) notFound();
   const others = services.filter((o) => o.slug !== slug);
 
   const schema = {
@@ -112,77 +111,32 @@ export default async function ServiceDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      {/* Hero */}
-      <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-50" />
-        <div className="bg-radial-glow pointer-events-none absolute inset-0" />
-        <Container className="relative">
-          <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-            <div>
-              <Badge>
-                <span className="flex h-4 w-4 items-center justify-center text-glass-300">
-                  <Icon className="h-4 w-4" />
-                </span>
-                {s.eyebrow}
-              </Badge>
-              <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
-                {s.hero}
-              </h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
-                {s.heroSub}
-              </p>
-              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                <Button href="/audit" size="lg" withArrow>
-                  Get Your Free Audit
-                </Button>
-                <a
-                  href={site.smsHref}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-ink-600 px-6 py-3.5 text-base font-medium text-ink-100 transition-colors hover:border-glass-300 hover:text-white"
-                >
-                  <IconMessage className="h-5 w-5 text-glass-300" />
-                  Text us
-                </a>
-              </div>
-            </div>
-            <div className="glass-card rounded-3xl p-8">
-              <Eyebrow>What you get</Eyebrow>
-              <ul className="mt-5 space-y-3.5">
-                {s.outcomes.map((o) => (
-                  <li key={o} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal/15 text-signal">
-                      <IconCheck className="h-3.5 w-3.5" />
-                    </span>
-                    <span className="text-ink-100">{o}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </Container>
-      </section>
+      <ChannelIntro item={item} />
 
       <TopFeatures
         eyebrow="What matters most"
-        title={`The four things ${s.name} gets your shop`}
+        title={`What’s included in ${s.name}`}
         features={s.topFeatures}
       />
 
       {/* Problem */}
-      <section className="py-16">
+      <section className="border-y border-[#101f36]/10 bg-[#fcfaf5] py-14 sm:py-20">
         <Container>
-          <div className="mx-auto max-w-3xl text-center">
-            <Eyebrow>The problem</Eyebrow>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-              {s.problem.title}
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-300">
+          <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+            <div>
+              <Eyebrow>The problem</Eyebrow>
+              <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight text-balance text-[#101f36] sm:text-4xl">
+                {s.problem.title}
+              </h2>
+            </div>
+            <p className="border-l-2 border-[#ff783b] pl-5 text-lg leading-relaxed text-ink-500 sm:pl-7">
               {s.problem.body}
             </p>
           </div>
         </Container>
       </section>
 
-      {s.aiVisibility && <AiVisibility copy={s.aiVisibility} />}
+      {s.aiVisibility && <AiVisibility copy={s.aiVisibility} anchor={slug === "local-seo" ? "ai-search" : undefined} />}
       {s.alwaysOn && <AlwaysOn copy={s.alwaysOn} />}
       {slug === "google-ads" && <AdsLandingPage />}
       {s.proof && <DirectoryProof copy={s.proof} />}
@@ -205,31 +159,31 @@ export default async function ServiceDetailPage({
       />
 
       {/* Other services */}
-      <section className="py-12">
+      <section className="bg-[#fcfaf5] pb-16 pt-8 sm:pb-24">
         <Container>
           <div className="text-center">
             <Eyebrow>Keep exploring</Eyebrow>
-            <h2 className="mt-3 font-display text-2xl font-bold text-white">
+            <h2 className="mt-3 font-display text-2xl font-bold text-[#101f36]">
               Other ways we grow your shop
             </h2>
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
             {others.map((o) => {
               const OIcon = iconMap[o.icon as keyof typeof iconMap];
               return (
                 <Link
                   key={o.slug}
                   href={`/services/${o.slug}`}
-                  className="glass-card group flex items-center gap-4 rounded-2xl p-5"
+                  className="group flex items-center gap-3 rounded-2xl border border-[#101f36]/15 bg-white p-5 transition-colors hover:border-[#ff783b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#101f36]"
                 >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-glass-500/15 text-glass-300">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ffede3] text-[#101f36]">
                     <OIcon className="h-5 w-5" />
                   </span>
                   <div className="flex-1">
-                    <div className="font-semibold text-white">{o.name}</div>
-                    <div className="text-xs text-ink-400">{o.short}</div>
+                    <div className="font-semibold text-[#101f36]">{o.name}</div>
+                    <div className="mt-1 text-sm leading-snug text-ink-500">{o.short}</div>
                   </div>
-                  <IconArrow className="h-4 w-4 text-ink-500 transition-transform group-hover:translate-x-1 group-hover:text-glass-300" />
+                  <IconArrow className="h-4 w-4 shrink-0 text-ink-500 transition-transform group-hover:translate-x-1 group-hover:text-[#9f3b0c]" />
                 </Link>
               );
             })}

@@ -15,14 +15,14 @@ export default function TermsPage() {
       <PageHeader eyebrow="Legal" title="Terms of Service" />
       <section className="pb-20">
         <Container>
-          <div className="mx-auto max-w-3xl space-y-6 text-ink-300">
-            <p className="text-sm text-ink-500">Last updated: July 2026</p>
+          <div className="mx-auto max-w-3xl space-y-6 text-copy">
+            <p className="text-sm text-copy">Last updated: July 2026</p>
             <p>
               These terms govern your use of the {site.name} website. This is a
               starting template. Please have it reviewed by a qualified
               professional before relying on it.
             </p>
-            <h2 className="font-display text-xl font-bold text-white">
+            <h2 className="font-display text-xl font-bold text-shop">
               Use of this site
             </h2>
             <p>
@@ -30,7 +30,7 @@ export default function TermsPage() {
               provided for general information and does not constitute a
               guarantee of specific marketing results.
             </p>
-            <h2 className="font-display text-xl font-bold text-white">
+            <h2 className="font-display text-xl font-bold text-shop">
               Services
             </h2>
             <p>
@@ -38,7 +38,7 @@ export default function TermsPage() {
               otherwise agreed in writing. Specific deliverables, pricing, and
               terms will be set out in your service agreement.
             </p>
-            <h2 className="font-display text-xl font-bold text-white">
+            <h2 className="font-display text-xl font-bold text-shop">
               No guarantee of rankings
             </h2>
             <p>
@@ -46,12 +46,12 @@ export default function TermsPage() {
               algorithms. We follow proven best practices but cannot guarantee
               any specific ranking or result.
             </p>
-            <h2 className="font-display text-xl font-bold text-white">Contact</h2>
+            <h2 className="font-display text-xl font-bold text-shop">Contact</h2>
             <p>
               Questions about these terms? Email us at{" "}
               <a
                 href={`mailto:${site.email}`}
-                className="text-glass-200 hover:text-white"
+                className="text-rust hover:text-rust"
               >
                 {site.email}
               </a>
