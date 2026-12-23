@@ -49,7 +49,21 @@ type AuditProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+// Direct email until the owner can see and handle native requests in GlassLeads.
+const OWNER_INBOX_READY: boolean = false;
+
 async function AuditFallback({ searchParams }: AuditProps) {
+  if (!OWNER_INBOX_READY) {
+    return (
+      <p className="relative z-10 mb-5 text-center text-sm text-ink-100">
+        Audit tool not loading?{" "}
+        <a className="inline-block py-3 font-semibold text-white underline underline-offset-4 focus-visible:outline-2"
+          href={`mailto:${site.email}?subject=Free%20shop%20audit%20request`}>
+          Email Matt for a free audit
+        </a>
+      </p>
+    );
+  }
   // A page-scoped ID can silently discard a second submission after Back.
   // Without JS, let /api/lead assign a fresh ID per native POST.
   const fields = formFields(await searchParams);
