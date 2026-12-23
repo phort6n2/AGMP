@@ -31,12 +31,20 @@ test("accepts fixed, root and generated pages, excluding Next's slash rule", () 
 
 test("a new contact page must not disappear behind the legacy redirect", () => {
   const result = checkRedirects([contact], { ...pages, "/contact/page": "/contact" }, prerender);
-  assert.deepEqual(result.errors, ["Redirect masks page: /contact"]);
+  assert.deepEqual(result.errors, ["Redirect masks application path: /contact"]);
   assert.deepEqual(checkRedirects([contact], { ...pages, "/contact-us/page": "/contact-us" }, prerender).errors, []);
 });
 
+test("a route handler must not disappear behind a redirect", () => {
+  assert.deepEqual(check(rule("/api/lead", "/audit")).errors, [
+    "Redirect masks application path: /api/lead",
+  ]);
+});
+
 test("protects generated articles from case-insensitive redirects", () => {
-  assert.deepEqual(check(rule("/BLOG/seo", "/")).errors, ["Redirect masks page: /blog/seo"]);
+  assert.deepEqual(check(rule("/BLOG/seo", "/")).errors, [
+    "Redirect masks application path: /blog/seo",
+  ]);
 });
 
 test("rejects duplicate sources, chains and loops", () => {
@@ -46,7 +54,7 @@ test("rejects duplicate sources, chains and loops", () => {
   assert.equal(check(rule("/a", "/b"), rule("/b", "/a")).errors.length, 2);
 });
 
-test("rejects missing or removed slugs, route handlers and error pages", () => {
+test("rejects missing or removed slugs, route handlers and error pages as destinations", () => {
   for (const path of ["/blog/unknown", "/blog/removed", "/api/lead", "/_not-found"]) {
     assert.match(check(rule("/old", path)).errors[0], /no built page/);
   }
