@@ -2,8 +2,7 @@ import { IconCheck } from "./Icons";
 
 /**
  * Rank position visual for shops arriving from the Windshield Repair HQ
- * directory. Shows the top 3 (where the jobs go) against where the shop
- * actually sits — the gap is the entire argument, so it's shown, not stated.
+ * directory. Shows the top three against the position supplied by WRHQ.
  *
  * Falls back to a generic "top 3 vs. the rest" illustration when WRHQ hasn't
  * passed a rank.
@@ -22,11 +21,13 @@ export function RankVisual({
   return (
     <div className="glass-card rounded-3xl p-6 sm:p-8">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
-        {city ? `Auto glass shops in ${city}` : "Auto glass shops in your city"}
+        {city
+          ? `Auto glass listings in ${city}`
+          : "Auto glass listings in your city"}
       </p>
 
       <div className="mt-5 space-y-2.5">
-        {/* the top three — where the jobs actually go */}
+        {/* The top three positions supplied by the directory. */}
         {[1, 2, 3].map((pos) => {
           const isYou = rank === pos;
           return (
@@ -53,7 +54,7 @@ export function RankVisual({
               {isYou && (
                 <span className="ml-auto flex items-center gap-1.5 text-xs font-semibold text-signal">
                   <IconCheck className="h-3.5 w-3.5" />
-                  In the money
+                  Your position
                 </span>
               )}
             </div>
@@ -61,7 +62,7 @@ export function RankVisual({
         })}
 
         <p className="pt-1 text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-glass-300">
-          ↑ Where the calls go
+          Top three directory positions
         </p>
 
         {showActual ? (
@@ -75,7 +76,7 @@ export function RankVisual({
               </span>
               <span className="text-sm font-medium text-white">Your shop</span>
               <span className="ml-auto text-xs font-semibold text-amber-400">
-                {total ? `of ${total}` : "Below the fold"}
+                {total ? `of ${total}` : "Listed position"}
               </span>
             </div>
           </>
@@ -90,7 +91,7 @@ export function RankVisual({
                   ?
                 </span>
                 <span className="text-sm text-ink-300">
-                  Everyone else, maybe including you
+                  Your supplied position appears here
                 </span>
               </div>
             </>
@@ -99,20 +100,10 @@ export function RankVisual({
       </div>
 
       <p className="mt-5 border-t border-white/5 pt-4 text-sm leading-relaxed text-ink-300">
-        {showActual ? (
-          <>
-            Drivers with a cracked windshield almost never scroll past the top
-            three. At{" "}
-            <span className="font-semibold text-white">#{rank}</span>, you
-            aren&apos;t losing on price or quality. You&apos;re losing because
-            they never see you.
-          </>
-        ) : (
-          <>
-            Drivers with a cracked windshield almost never scroll past the top
-            three. Everything below that is competing for the leftovers.
-          </>
-        )}
+        This is the listing position supplied by {" "}
+        <span className="font-semibold text-white">Windshield Repair HQ</span>.
+        The free audit checks Google Maps, reviews, your website and other
+        visibility separately.
       </p>
     </div>
   );

@@ -13,9 +13,9 @@ import {
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Your Shop's Ranking: What It's Costing You",
+  title: "Your Shop's Local Search Position",
   description:
-    "You've seen where your shop ranks. Here's what that position actually costs in booked jobs, and what it takes to move up.",
+    "Use your directory position as a starting point, then check Google Maps visibility, reviews, your website path and attribution before deciding what to change.",
   alternates: { canonical: "/rank" },
   // Landing page for directory traffic — no independent search value.
   robots: { index: false, follow: true },
@@ -70,8 +70,44 @@ export default async function RankPage({
 
   const inTop3 = typeof rank === "number" && rank <= 3;
 
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${site.url}/rank#webpage`,
+        url: `${site.url}/rank`,
+        name: "Your Shop's Local Search Position",
+        description:
+          "A Windshield Repair HQ handoff that separates a directory position from the wider search evidence an auto glass shop should check.",
+        isPartOf: { "@id": `${site.url}/#website` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: site.url,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Local search position",
+            item: `${site.url}/rank`,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      />
       {/* ---------- Hero ---------- */}
       <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36">
         <div className="bg-grid pointer-events-none absolute inset-0 opacity-50" />
@@ -84,21 +120,21 @@ export default async function RankPage({
               <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
                 {inTop3 ? (
                   <>
-                    You&apos;re in the top 3
+                    Your listing is in the top 3
                     {city ? ` in ${city}` : ""}.{" "}
-                    <span className="text-gradient">Now hold it.</span>
+                    <span className="text-gradient">Now check the rest.</span>
                   </>
                 ) : rank ? (
                   <>
-                    You&apos;re{" "}
+                    Your listing is{" "}
                     <span className="text-gradient-amber">#{rank}</span>
-                    {city ? ` in ${city}` : ""}. Here&apos;s what that&apos;s{" "}
-                    <span className="text-gradient">costing you</span>
+                    {city ? ` in ${city}` : ""}. Now check the{" "}
+                    <span className="text-gradient">wider picture</span>
                   </>
                 ) : (
                   <>
-                    You&apos;ve seen your listing. Now see what it&apos;s{" "}
-                    <span className="text-gradient">costing you</span>
+                    You&apos;ve seen your listing. Now check the{" "}
+                    <span className="text-gradient">wider picture</span>
                   </>
                 )}
               </h1>
@@ -106,17 +142,17 @@ export default async function RankPage({
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
                 {shop ? `${shop} is listed on ` : "You found your shop on "}
                 {site.directory.name}, a directory drivers use to find glass
-                work.{" "}
-                {inTop3
-                  ? "Top-3 position is the most valuable spot in local search, and it's also the easiest to lose. Holding it is a maintenance job."
-                  : "But the directory is only one place drivers look. The bigger question is where you land on Google, because that's where most of the searching happens."}
+                work. That directory position is one useful signal, but it does
+                not tell you where Google Maps, organic search, paid search or
+                AI assistants show your shop. Those channels need their own
+                measurements.
               </p>
 
               <ul className="mt-7 space-y-3">
                 {[
-                  "A free audit of your Google ranking, reviews, and website",
-                  "Built only for auto glass: we know insurance, steering & calibration",
-                  "No cost, no contract, no pressure",
+                  "A free audit of Google Maps visibility, reviews and your website path",
+                  "Questions tailored to replacement, repair, calibration and insurance work",
+                  "Evidence and prioritized next steps before you decide what to change",
                 ].map((p) => (
                   <li key={p} className="flex items-start gap-3">
                     <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal/15 text-signal">
@@ -152,14 +188,14 @@ export default async function RankPage({
           <div className="mx-auto max-w-2xl text-center">
             <Eyebrow>The gap</Eyebrow>
             <h2 className="mt-3 font-display text-3xl font-bold text-white sm:text-4xl">
-              Being listed and being{" "}
-              <span className="text-gradient">found</span> aren&apos;t the same
-              thing
+              One listing and your wider{" "}
+              <span className="text-gradient">search visibility</span> answer
+              different questions
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-ink-300">
-              A directory listing helps. But most drivers with a cracked
-              windshield open Google or ask an AI assistant, and whoever shows
-              up there gets the call, usually before anyone else is considered.
+              Your directory position describes where you appear in that
+              directory. Maps, organic results, ads and AI answers each use
+              different signals. Check each one before choosing the next move.
             </p>
           </div>
 
@@ -167,18 +203,18 @@ export default async function RankPage({
             {[
               {
                 icon: IconBolt,
-                title: "The search is urgent",
-                body: "A crack spreads and a driver acts the same day. The first shop that shows up and answers usually books the job.",
+                title: "Search context varies",
+                body: "A driver may be comparing repair, replacement, calibration or insurance help. The audit checks whether the path matches those needs.",
               },
               {
                 icon: IconShield,
-                title: "The chains outspend you",
-                body: "National chains have budget and TPA relationships. Local ranking is where an independent can actually beat them.",
+                title: "Visibility is competitive",
+                body: "Maps and search results change by location, query and device. A measured view is more useful than assuming one position represents the market.",
               },
               {
                 icon: IconCheck,
-                title: "It's fixable",
-                body: "Ranking isn't luck. It's profile completeness, review signal, and relevance: all of it work you can actually control.",
+                title: "Evidence sets priorities",
+                body: "Profile details, reviews, site relevance and conversion paths are observable. The audit separates what can be checked now from what needs more data.",
               },
             ].map((c) => (
               <div key={c.title} className="glass-card rounded-2xl p-6">
@@ -216,14 +252,15 @@ export default async function RankPage({
             <div className="bg-radial-glow pointer-events-none absolute inset-0" />
             <div className="relative">
               <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-                {rank && !inTop3
-                  ? `Let's find out why you're #${rank}`
-                  : "Let's see where you actually stand"}
+                {rank
+                  ? `Use position #${rank} as a starting point`
+                  : "Start with the evidence you can check"}
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-lg text-ink-300">
                 The free audit checks your Map Pack position, reviews, website,
-                and whether AI assistants recommend you. Takes about a minute,
-                and you keep it either way.
+                and whether AI assistants name your shop. The time required
+                depends on the details you provide, and the results are yours
+                to review before you choose a next step.
               </p>
               <div className="mt-8">
                 <Button href={auditHref} size="lg" withArrow>
@@ -231,7 +268,8 @@ export default async function RankPage({
                 </Button>
               </div>
               <p className="mt-5 text-sm text-ink-300">
-                {site.owner} reads these personally. No obligation, no pressure.
+                AGMP reviews the submitted audit details. There is no obligation
+                to purchase a service.
               </p>
             </div>
           </div>
