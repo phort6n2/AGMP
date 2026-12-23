@@ -37,7 +37,7 @@ export const socialProfiles = Object.values(site.social).filter(Boolean);
 export type NavItem = {
   label: string;
   href: string;
-  children?: { label: string; href: string; desc?: string }[];
+  children?: { label: string; href: string; desc: string }[];
 };
 
 export const nav: NavItem[] = [
@@ -51,10 +51,14 @@ export const nav: NavItem[] = [
         desc: "Google Maps, Search and AI answers",
       },
       {
-        label: "Google Maps", href: "/services/google-maps",
+        label: "Google Maps",
+        href: "/services/google-maps",
+        desc: "Map rankings by service and area",
       },
       {
-        label: "AI Search", href: "/services/ai-search",
+        label: "AI Search",
+        href: "/services/ai-search",
+        desc: "How AI search describes your shop",
       },
       {
         label: "Google Ads",
@@ -72,7 +76,9 @@ export const nav: NavItem[] = [
         desc: "Partner listing on Windshield Repair HQ",
       },
       {
-        label: "Auto Glass Leads Engine", href: "/auto-glass-leads-engine",
+        label: "Auto Glass Leads Engine",
+        href: "/auto-glass-leads-engine",
+        desc: "From the first search to a booked job",
       },
       {
         label: "Your Shop Portal",

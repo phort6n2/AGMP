@@ -136,9 +136,7 @@ export function Navbar() {
                         <div className="text-sm font-bold text-[#101f36]">
                           {c.label}
                         </div>
-                        {c.desc && (
-                          <div className="mt-0.5 text-xs text-[#415065]">{c.desc}</div>
-                        )}
+                        <div className="mt-0.5 text-xs text-[#415065]">{c.desc}</div>
                       </Link>
                     ))}
                   </div>
@@ -228,16 +226,20 @@ export function Navbar() {
                     </svg>
                   </button>
                   {servicesOpen && (
-                    <div className="ml-3 space-y-1 border-l border-white/10 pl-4">
-                      <Link href={item.href} className="block py-3 text-sm text-white">All services</Link>
+                    <div className="ml-3 border-l border-white/10 pl-4">
+                      <Link href={item.href} className="block py-2">
+                        <span className="block text-sm font-semibold text-white">All services</span>
+                        <span className="mt-0.5 block text-xs text-ink-200">Compare services for your shop</span>
+                      </Link>
                       {item.children.map((c) => (
                         <Link
                           key={c.href}
                           href={c.href}
-                        aria-current={pathname === c.href ? "page" : undefined}
-                          className="block min-h-11 py-3 text-sm text-ink-200 hover:text-white"
+                          aria-current={pathname === c.href ? "page" : undefined}
+                          className="block py-2"
                         >
-                          {c.label}
+                          <span className="block text-sm font-semibold text-white">{c.label}</span>
+                          <span className="mt-0.5 block text-xs text-ink-200">{c.desc}</span>
                         </Link>
                       ))}
                     </div>
