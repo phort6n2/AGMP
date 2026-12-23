@@ -26,10 +26,10 @@ export function MarketingJobFlow() {
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-glass-300">
-              The job flow
+              The tracking flow
             </p>
             <p className="mt-1 text-sm text-ink-300">
-              Every channel points to one result.
+              Every channel should produce a source you can inspect.
             </p>
           </div>
           <span className="rounded-full border border-signal/25 bg-signal/10 px-3 py-1 text-xs font-semibold text-signal">
@@ -66,10 +66,10 @@ export function MarketingJobFlow() {
             </span>
             <div>
               <p className="font-display text-lg font-bold text-white">
-                Qualified call → booked job
+                Qualified call or form
               </p>
               <p className="text-xs text-ink-300">
-                Calls, forms, and booked jobs tracked back to marketing.
+                Attributed to the marketing source that created the opportunity.
               </p>
             </div>
           </div>
@@ -86,7 +86,7 @@ export function MarketingJobFlow() {
         </div>
 
         <p className="mt-4 text-center text-[11px] leading-relaxed text-ink-500">
-          No vanity dashboard. You see which marketing created real shop opportunities.
+          Shop-recorded bookings and revenue are added only when the shop&apos;s records support them.
         </p>
       </div>
     </div>
