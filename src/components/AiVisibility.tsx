@@ -13,9 +13,9 @@ export type AiVisibilityCopy = {
   surfaces: { name: string; desc: string }[];
 };
 
-export function AiVisibility({ copy }: { copy: AiVisibilityCopy }) {
+export function AiVisibility({ copy, anchor }: { copy: AiVisibilityCopy; anchor?: string }) {
   return (
-    <section className="relative overflow-hidden py-16 sm:py-20">
+    <section id={anchor} className="relative scroll-mt-28 overflow-hidden py-16 sm:py-20">
       <div className="bg-radial-glow pointer-events-none absolute inset-0 opacity-70" />
       <Container className="relative">
         <div className="glass-card overflow-hidden rounded-3xl p-7 sm:p-10">

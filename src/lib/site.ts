@@ -51,6 +51,12 @@ export const nav: NavItem[] = [
         desc: "Google Maps, Search and AI answers",
       },
       {
+        label: "Google Maps", href: "/services/google-maps",
+      },
+      {
+        label: "AI Search", href: "/services/ai-search",
+      },
+      {
         label: "Google Ads",
         href: "/services/google-ads",
         desc: "Search ads in your own account",
@@ -64,6 +70,9 @@ export const nav: NavItem[] = [
         label: "Shop Directory",
         href: "/services/directory",
         desc: "Partner listing on Windshield Repair HQ",
+      },
+      {
+        label: "Auto Glass Leads Engine", href: "/auto-glass-leads-engine",
       },
       {
         label: "Your Shop Portal",

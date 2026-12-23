@@ -1,14 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Container, Button, Badge, Eyebrow } from "@/components/ui";
+import { Container, Eyebrow } from "@/components/ui";
 import { CtaBand } from "@/components/CtaBand";
-import {
-  IconArrow,
-  IconCheck,
-  IconMessage,
-  iconMap,
-} from "@/components/Icons";
+import { IconArrow, iconMap } from "@/components/Icons";
+import { ChannelIntro } from "@/components/ShopGuide";
+import { paths } from "@/lib/shop-paths";
 import { AiVisibility } from "@/components/AiVisibility";
 import { AdsLandingPage } from "@/components/AdsLandingPage";
 import { AlwaysOn } from "@/components/AlwaysOn";
@@ -37,12 +34,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const s = servicesContent[slug];
-  if (!s) return {};
-  const title = `${s.name} for Auto Glass Shops`;
+  if (!Object.hasOwn(servicesContent, slug)) return {};
+  const title = paths.find((entry) => entry.slug === slug)?.title ?? s.name;
   return {
     title,
     description: s.metaDescription,
     alternates: { canonical: `/services/${slug}` },
+    twitter: { title, description: s.metaDescription, card: "summary_large_image" },
     openGraph: {
       title: `${title} | ${site.name}`,
       description: s.metaDescription,
@@ -59,9 +57,10 @@ export default async function ServiceDetailPage({
 }) {
   const { slug } = await params;
   const s = servicesContent[slug];
-  if (!s) notFound();
+  if (!Object.hasOwn(servicesContent, slug)) notFound();
 
-  const Icon = iconMap[s.icon as keyof typeof iconMap];
+  const item = paths.find((entry) => entry.slug === slug);
+  if (!item) notFound();
   const others = services.filter((o) => o.slug !== slug);
 
   const schema = {
@@ -112,58 +111,11 @@ export default async function ServiceDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      {/* Hero */}
-      <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-50" />
-        <div className="bg-radial-glow pointer-events-none absolute inset-0" />
-        <Container className="relative">
-          <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-            <div>
-              <Badge>
-                <span className="flex h-4 w-4 items-center justify-center text-glass-300">
-                  <Icon className="h-4 w-4" />
-                </span>
-                {s.eyebrow}
-              </Badge>
-              <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
-                {s.hero}
-              </h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
-                {s.heroSub}
-              </p>
-              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                <Button href="/audit" size="lg" withArrow>
-                  Get Your Free Audit
-                </Button>
-                <a
-                  href={site.smsHref}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-ink-600 px-6 py-3.5 text-base font-medium text-ink-100 transition-colors hover:border-glass-300 hover:text-white"
-                >
-                  <IconMessage className="h-5 w-5 text-glass-300" />
-                  Text us
-                </a>
-              </div>
-            </div>
-            <div className="glass-card rounded-3xl p-8">
-              <Eyebrow>What you get</Eyebrow>
-              <ul className="mt-5 space-y-3.5">
-                {s.outcomes.map((o) => (
-                  <li key={o} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal/15 text-signal">
-                      <IconCheck className="h-3.5 w-3.5" />
-                    </span>
-                    <span className="text-ink-100">{o}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </Container>
-      </section>
+      <ChannelIntro item={item} />
 
       <TopFeatures
         eyebrow="What matters most"
-        title={`The four things ${s.name} gets your shop`}
+        title={`What’s included in ${s.name}`}
         features={s.topFeatures}
       />
 
@@ -182,7 +134,7 @@ export default async function ServiceDetailPage({
         </Container>
       </section>
 
-      {s.aiVisibility && <AiVisibility copy={s.aiVisibility} />}
+      {s.aiVisibility && <AiVisibility copy={s.aiVisibility} anchor={slug === "local-seo" ? "ai-search" : undefined} />}
       {s.alwaysOn && <AlwaysOn copy={s.alwaysOn} />}
       {slug === "google-ads" && <AdsLandingPage />}
       {s.proof && <DirectoryProof copy={s.proof} />}
