@@ -1,6 +1,6 @@
 import { ORG_ID, WEBSITE_ID, FOUNDER_ID } from "@/lib/schema";
 import type { Metadata } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Barlow_Condensed, Inter, Sora } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -12,6 +12,14 @@ import { AuditConversion } from "@/components/AuditConversion";
 import { Motion } from "@/components/Motion";
 import { ClarityAnalytics } from "@/components/ClarityAnalytics";
 import { site, socialProfiles } from "@/lib/site";
+
+const headline = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: "700",
+  variable: "--font-headline",
+  display: "swap",
+  preload: false,
+});
 
 const inter = Inter({
   subsets: ["latin"],
@@ -120,7 +128,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${sora.variable}`}>
+    <html lang="en" className={`${inter.variable} ${sora.variable} ${headline.variable}`}>
       <body className="min-h-screen antialiased">
         {/* Plain <script>, not next/script: JSON-LD must be in the server
             HTML that crawlers fetch, not injected after hydration. */}
