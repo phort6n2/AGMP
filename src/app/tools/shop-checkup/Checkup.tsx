@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { calculator } from "@/lib/shop-paths";
+import { summarizeChecks, type Answer } from "./results";
 
 const checks = [
   [
@@ -37,16 +38,15 @@ const checks = [
   ],
   [
     "Can you tell what you paid for each booked job from ads?",
-    "Pick one month. Count unique qualified inquiries and the jobs they produced. Divide your ad spend by the number booked. Skip this calculation if you don’t run ads.",
+    "If you don’t run ads, choose N/A. Otherwise, pick one month and count the jobs booked from that month’s leads. Divide ad spend by bookings only if at least one job was booked. With zero bookings, cost per booked job is undefined.",
     calculator,
     "Open the calculator",
   ],
 ] as const;
 
 export default function Checkup() {
-  const [answers, setAnswers] = useState<Record<number, string>>({});
-  const complete = Object.keys(answers).length;
-  const gaps = checks.filter((_, i) => answers[i] === "fix");
+  const [answers, setAnswers] = useState<Partial<Record<number, Answer>>>({});
+  const { answered, checked, skipped, gaps, title, message } = summarizeChecks(checks, answers);
   const next = gaps[0];
   return (
     <section className="shop-guide" data-no-reveal id="questions">
@@ -72,11 +72,11 @@ export default function Checkup() {
                   <legend>
                     {i + 1}. {question}
                   </legend>
-                  {[
+                  {([
                     ["yes", "Yes"],
                     ["fix", "Needs work"],
                     ["skip", "N/A"],
-                  ].map(([key, label]) => (
+                  ] as const).map(([key, label]) => (
                     <label key={key}>
                       <input
                         type="radio"
@@ -98,22 +98,11 @@ export default function Checkup() {
           <aside id="action-list" className="sg-note">
             <div role="status" aria-atomic="true">
               <div className="sg-label">
-                {complete} of {checks.length} answered
+                {answered} of {checks.length} answered
+                {skipped > 0 && ` · ${checked} checked · ${skipped} skipped`}
               </div>
-              <h3>
-                {next
-                  ? "Start here"
-                  : complete < checks.length
-                    ? "Your action list"
-                    : "Checklist complete"}
-              </h3>
-              <p>
-                {next
-                  ? next[1]
-                  : complete < checks.length
-                    ? "Choose “Needs work” to add a fix. Start with the calls and forms already coming in."
-                    : "You flagged no problems. Recheck the list when your hours, service area or team changes."}
-              </p>
+              <h3>{title}</h3>
+              <p>{next ? next[1] : message}</p>
             </div>
             <div className="sg-links">
               {gaps.map(([, , href, label]) => (
