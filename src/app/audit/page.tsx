@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     "Request a free Google Business Profile audit for your auto glass shop. See how your shop appears in local searches and where you could win more calls.",
   alternates: { canonical: "/audit" },
   openGraph: {
+    images: [brandImage],
     title: "Free Auto Glass Marketing Audit",
     description:
       "Find out how your auto glass shop appears in local searches with a free Google Business Profile audit.",
@@ -78,11 +80,10 @@ export default function AuditPage() {
         <Container className="relative">
           <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16">
             <div>
-              <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.13em] text-[#101f36]">
-                <span aria-hidden="true" className="h-1 w-8 -skew-x-12 bg-[#ff783b]" />
+              <p className="shop-label">
                 Free marketing audit
               </p>
-              <h1 className="mt-4 max-w-xl font-display text-[clamp(2rem,5vw,4.25rem)] font-bold leading-[1.08] tracking-[-0.052em] text-[#101f36]">
+              <h1 className="brand-title mt-4 max-w-xl">
                 Can local drivers{" "}
                 <span className="text-[#a44012]">find your shop?</span>
               </h1>

@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { ORG_ID, WEBSITE_ID, FOUNDER_ID } from "@/lib/schema";
 import type { Metadata } from "next";
 import { Barlow_Condensed, Inter, Sora } from "next/font/google";
@@ -30,7 +31,7 @@ const inter = Inter({
 const sora = Sora({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
-  variable: "--font-display",
+  variable: "--font-sora",
   display: "swap",
 });
 
@@ -50,6 +51,7 @@ export const metadata: Metadata = {
     "auto glass leads",
   ],
   openGraph: {
+    images: [brandImage],
     type: "website",
     url: site.url,
     title: `${site.name} | More Auto Glass Jobs, Not Clicks`,
@@ -57,6 +59,7 @@ export const metadata: Metadata = {
     siteName: site.name,
   },
   twitter: {
+    images: [brandImage],
     card: "summary_large_image",
     title: `${site.name} | More Auto Glass Jobs, Not Clicks`,
     description: site.description,
@@ -138,7 +141,7 @@ export default function RootLayout({
         />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-glass-500 focus:px-4 focus:py-2 focus:text-white"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-rust focus:px-4 focus:py-2 focus:text-white"
         >
           Skip to content
         </a>

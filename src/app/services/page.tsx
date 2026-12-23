@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import type { Metadata } from "next";
 import { GuideHero, ServiceMenu } from "@/components/ShopGuide";
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     "Auto glass marketing services: Local SEO, Google Ads, web design and a Windshield Repair HQ listing, with a shop portal for every lead.",
   alternates: { canonical: "/services" },
   openGraph: {
+    images: [brandImage],
     title: "Services | Auto Glass Marketing Pros",
     description:
       "Local SEO, Google Ads, web design and a Windshield Repair HQ listing, with a shop portal for every lead.",

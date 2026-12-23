@@ -72,7 +72,9 @@ test("directory referrals retain campaign tags, and claims have an explicit WRHQ
 });
 
 test("homepage keyboard focus has at least 3:1 contrast on light and dark sections", () => {
-  const css = read("src/app/shop-home.css");
+  const tokens = read("src/app/globals.css");
+  const css = read("src/app/shop-home.css").replace(/var\((--color-[\w-]+)\)/g,
+    (raw, name) => tokens.match(new RegExp(name + ":\\s*(#[a-f0-9]{6})", "i"))?.[1] ?? raw);
   const general = css.match(/\.shopHome a:focus-visible,\.shopHome summary:focus-visible\{outline:3px solid (#[0-9a-f]{6});outline-offset:4px\}/i)?.[1];
   const deep = css.match(/\.shopHome \.deep a:focus-visible\{outline-color:(#[0-9a-f]{6})\}/i)?.[1];
   const base = css.match(/\.shopHome\{background:(#[0-9a-f]{6})/i)?.[1];

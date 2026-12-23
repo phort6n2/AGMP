@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
     "Practical marketing guides for auto glass shops: local SEO, Google Ads, web design, and growth strategy from Auto Glass Marketing Pros.",
   alternates: { canonical: "/blog" },
   openGraph: {
+    images: [brandImage],
     title: "Resources: Auto Glass Marketing Guides",
     description:
       "Tools and guides for auto glass shops, from the first search to a booked job.",

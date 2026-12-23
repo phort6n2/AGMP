@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { orgRef, websiteRef } from "@/lib/schema";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -29,13 +30,13 @@ export async function generateMetadata({
     description: post.excerpt,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {
+      images: post.image ? [post.image] : [brandImage],
       title: post.title,
       description: post.excerpt,
       type: "article",
       url: `${site.url}/blog/${slug}`,
       publishedTime: post.date,
       authors: [site.name],
-      images: post.image ? [post.image] : undefined,
     },
   };
 }
@@ -123,8 +124,8 @@ export default async function PostPage({
                 <IconArrow className="h-4 w-4 rotate-180" />
                 All resources
               </Link>
-              <div className="mt-6 flex items-center gap-3 text-xs">
-                <span className="rounded-full bg-[#ffebdc] px-3 py-1 font-semibold text-rust">
+              <div className="mt-6 flex flex-wrap items-center gap-3 text-xs">
+                <span className="shop-label">
                   {post.category}
                 </span>
                 <span className="text-copy">
@@ -132,7 +133,7 @@ export default async function PostPage({
                   {post.readingTime ? ` · ${post.readingTime}` : ""}
                 </span>
               </div>
-              <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-shop sm:text-4xl">
+              <h1 className="brand-title mt-4">
                 {post.title}
               </h1>
               <p className="mt-4 text-lg leading-relaxed text-copy">

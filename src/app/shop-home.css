@@ -1,4 +1,4 @@
-.shopHome{background:#fcfaf5;color:#101f36;color-scheme:light;padding-top:64px;font:17px/1.65 var(--font-inter),sans-serif}
+.shopHome{background:var(--color-paper);color:var(--color-shop);color-scheme:light;padding-top:64px;font:17px/1.65 var(--font-inter),sans-serif}
 .shopHome .wrap{width:min(1110px,89%);margin:auto;padding:84px 0}
 .shopHome .split{display:grid;grid-template-columns:1.07fr 1fr;gap:6%;align-items:center}
 .shopHome h1,.shopHome h2,.shopHome h3{font-family:var(--font-display),sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.052em;text-wrap:balance}
@@ -13,7 +13,7 @@
 .shopHome a:focus-visible,.shopHome summary:focus-visible{outline:3px solid #b04417;outline-offset:4px}
 .shopHome a:hover{color:#a44012}
 .shopHome .actions{display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:16px}
-.shopHome .primary{background:#ff783b;color:#0b182c;text-decoration:none;border-radius:7px;padding:16px 21px;font-weight:750;display:inline-block}
+.shopHome .primary{background:var(--color-action);color:#0b182c;text-decoration:none;border-radius:7px;padding:16px 21px;font-weight:750;display:inline-block}
 .shopHome .primary:hover{background:#ff955d;color:#0b182c}
 .shopHome .strip{border-block:1px solid #cfd6de;background:white}
 .shopHome .strip .wrap{padding:24px 0;display:flex;justify-content:space-between;gap:15px;font-size:15px;font-weight:650}
@@ -110,7 +110,7 @@
 .floorControls span{display:grid;margin-right:12px;color:#fff;font-size:15px;font-weight:650;line-height:1.4;text-shadow:0 1px 5px #000}
 .floorControls b{font:600 11px/1.7 var(--font-inter),sans-serif;letter-spacing:.16em;color:#ffab7d}
 .floorControls button{display:grid;place-items:center;cursor:pointer;width:44px;height:44px;background:#0b182c66;border:1px solid #fffa;border-radius:50%}
-.floorControls button:hover{background:white;color:#101f36}
+.floorControls button:hover{background:white;color:var(--color-shop)}
 .shopHome .strip .wrap{justify-content:space-around;align-items:center}
 .shopHome .strip span{display:flex;align-items:center;gap:12px}
 .shopHome .strip span:before{content:"";display:block;background:#f56b2b;width:4px;height:17px;transform:skew(-20deg)}

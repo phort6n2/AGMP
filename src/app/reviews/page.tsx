@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container, SectionHeading, Button } from "@/components/ui";
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
     "See the proof behind Auto Glass Marketing Pros: an inspectable national shop directory, transparent measurement, and month-to-month accountability.",
   alternates: { canonical: "/reviews" },
   openGraph: {
+    images: [brandImage],
     title: "Results & Verifiable Proof | Auto Glass Marketing Pros",
     description:
       "Why auto glass shops trust AGMP: honest communication, deep industry focus, and month-to-month accountability.",
@@ -81,7 +83,6 @@ export default function ReviewsPage() {
         })}
       />
       <PageHeader
-        editorial
         eyebrow="Results & proof"
         title={
           <>

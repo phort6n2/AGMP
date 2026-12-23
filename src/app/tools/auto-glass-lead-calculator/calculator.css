@@ -2,7 +2,7 @@ body:has(.jobTool) > header {
   background: #0b182c;
 }
 .jobTool {
-  background: linear-gradient(#0b182c 0 420px, #f9f8f2 420px);
+  background: linear-gradient(#0b182c 0 420px, var(--color-paper) 420px);
   color: #10233c;
   color-scheme: light;
   padding: 115px 0 88px;
@@ -23,7 +23,7 @@ body:has(.jobTool) > header {
 }
 .jobTool header svg {
   width: 23%;
-  color: #94d6f6;
+  color: var(--color-action);
 }
 .jobTool header p {
   color: #ccdaed;
@@ -46,7 +46,6 @@ body:has(.jobTool) > header {
   text-wrap: balance;
 }
 .jobTool h1 {
-  font-size: clamp(38px, 4.3vw, 55px);
   margin-top: 14px;
 }
 .jobTool a,
@@ -187,7 +186,7 @@ body:has(.jobTool) > header {
   overflow: hidden;
 }
 .jobMeter div {
-  background: #83dcff;
+  background: var(--color-action);
   height: 100%;
 }
 .jobGuide {
@@ -216,7 +215,7 @@ body:has(.jobTool) > header {
 .jobGuide .jobAudit {
   display: inline-block;
   color: #0b182c;
-  background: #ff813f;
+  background: var(--color-action);
   text-decoration: none;
   border-radius: 8px;
   padding: 14px 20px;
