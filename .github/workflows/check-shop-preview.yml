@@ -36,7 +36,7 @@ jobs:
                 return req.method()==='GET'?r.continue():r.abort()
               })
               const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' overflow '+p.url())
-              await p.goto(origin+'/?utm_source=fixture')
+              await p.goto(origin+'/?utm_source=fixture');await p.waitForTimeout(400)
               await fit()
               const links=p.locator('details a[href^="/audit?job="]')
               assert.equal(await links.count(),5)
@@ -51,6 +51,7 @@ jobs:
                   await p.waitForTimeout(350);assert.equal(hits.length,1)
                   const event=JSON.parse(hits.pop());assert.equal(event.job,job);assert.equal(event.utm_source,'fixture')
                 }
+                await p.locator('details:has(#audit-fallback) > summary').click()
                 await p.fill('#audit-fallback [name=company]','Example');await p.fill('#audit-fallback [name=email]','fixture@example.invalid')
                 await p.click('#audit-fallback button');await p.waitForTimeout(300)
                 assert.equal(hits.length,1);assert.equal(new URLSearchParams(hits.pop()).get('job'),job)
