@@ -124,10 +124,49 @@ const commentedRobots = real[layoutPath].replace(
 assert.throws(() => run({ [layoutPath]: commentedRobots }), /robots/);
 
 const sitemapPath = "src/app/sitemap.ts";
-for (const badPath of ['"audit",', '("audit"),']) {
+for (const badPath of [
+  '"audit",',
+  '("audit"),',
+  '("audit" as const),',
+  '<string>"audit",',
+  '("audit" satisfies string)!,',
+]) {
   const relativeAuditPath = real[sitemapPath].replace('"/audit",', badPath);
   assert.notEqual(relativeAuditPath, real[sitemapPath]);
   assert.throws(() => run({ [sitemapPath]: relativeAuditPath }), /static sitemap paths must start with/);
+}
+
+const typedSitemap = real[sitemapPath].replace('"/audit",', '("/audit" as const),');
+assert.notEqual(typedSitemap, real[sitemapPath]);
+assert.deepEqual(run({ [sitemapPath]: typedSitemap }), run());
+
+for (const badPath of ['"au" + "dit",', 'otherPath,', '...otherPaths,', ',']) {
+  const unsupportedPath = real[sitemapPath].replace('"/audit",', badPath);
+  assert.notEqual(unsupportedPath, real[sitemapPath]);
+  assert.throws(() => run({ [sitemapPath]: unsupportedPath }), /literals or known shop-path imports/);
+}
+
+const shadowedShopPath = real[sitemapPath].replace(
+  "  const base = site.url;",
+  '  const engine = "wrong-host";\n  const base = site.url;',
+);
+assert.notEqual(shadowedShopPath, real[sitemapPath]);
+assert.throws(() => run({ [sitemapPath]: shadowedShopPath }), /without shadowing/);
+
+const sitePath = "src/lib/site.ts";
+const localSite = real[sitePath].replace("export const site", "const site");
+assert.notEqual(localSite, real[sitePath]);
+assert.throws(() => run({
+  [sitePath]: localSite + '\nconst deployedSite = { ...site, url: "https://preview.example.invalid" };\nexport { deployedSite as site };\n',
+}), /site must be a directly exported const/);
+
+const schemaPath = "src/lib/schema.ts";
+for (const id of ["ORG_ID", "WEBSITE_ID", "FOUNDER_ID"]) {
+  const localId = real[schemaPath].replace(`export const ${id}`, `const ${id}`);
+  assert.notEqual(localId, real[schemaPath]);
+  assert.throws(() => run({
+    [schemaPath]: localId + `\nconst previewId = "https://preview.example.invalid/#preview";\nexport { previewId as ${id} };\n`,
+  }), new RegExp(`${id} must be a directly exported const`));
 }
 
 const httpSitemap = real[sitemapPath].replace(

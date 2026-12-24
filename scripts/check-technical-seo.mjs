@@ -43,8 +43,28 @@ function variableInitializer(statements, name) {
   return declarations[0].initializer;
 }
 
+function exportedConstInitializer(checker, source, name) {
+  const module = checker.getSymbolAtLocation(source);
+  const exported = module && checker.getExportsOfModule(module).find((symbol) => symbol.name === name);
+  const declaration = exported?.valueDeclaration;
+  const list = declaration?.parent;
+  assert.ok(declaration && ts.isVariableDeclaration(declaration) &&
+    list && ts.isVariableDeclarationList(list) && (list.flags & ts.NodeFlags.Const) !== 0 &&
+    ts.isVariableStatement(list.parent) && list.parent.parent === source &&
+    list.parent.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) &&
+    isIdentifier(declaration.name, name) && declaration.initializer,
+  `${name} must be a directly exported const with an initializer`);
+  return declaration.initializer;
+}
+
 function unwrap(expression) {
-  while (expression && ts.isParenthesizedExpression(expression)) {
+  while (expression && (
+    ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isTypeAssertionExpression(expression) ||
+    ts.isSatisfiesExpression(expression) ||
+    ts.isNonNullExpression(expression)
+  )) {
     expression = expression.expression;
   }
   return expression;
@@ -164,7 +184,7 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   const checker = program.getTypeChecker();
 
   const config = objectProperties(
-    variableInitializer(program.getSourceFile("src/lib/site.ts").statements, "site"), "site",
+    exportedConstInitializer(checker, program.getSourceFile("src/lib/site.ts"), "site"), "site",
   );
   const url = config.get("url");
   const domain = config.get("domain");
@@ -246,7 +266,7 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     WEBSITE_ID: "website",
     FOUNDER_ID: "founder",
   })) {
-    const initializer = variableInitializer(schemaSource.statements, id);
+    const initializer = exportedConstInitializer(checker, schemaSource, id);
     assert.equal(initializer?.getText(),
       '`${site.url}/#' + fragment + '`', `${id} must be derived from site.url`);
     assertSharedSiteUrl(checker, initializer.templateSpans[0].expression, schemaSite);
@@ -268,6 +288,10 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
 
   const sitemapSource = program.getSourceFile("src/app/sitemap.ts");
   const [sitemapSite] = assertNamedImports(sitemapSource, "@/lib/site", ["site"]);
+  const shopPathImports = assertNamedImports(sitemapSource, "@/lib/shop-paths", [
+    "engine", "checkup", "calculator", "caseStudy",
+  ]);
+  const shopPathsByName = new Map(shopPathImports.map((specifier) => [specifier.name.text, specifier]));
   const sitemapBody = defaultRouteBody(sitemapSource, "sitemap");
   const base = variableInitializer(sitemapBody.statements, "base");
   assert.ok(isSiteUrl(base), "Sitemap base must be site.url");
@@ -285,8 +309,15 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
       assert.ok(ts.isArrayLiteralExpression(paths), "staticRoutes must map a literal path array");
       for (const element of paths.elements) {
         const path = unwrap(element);
-        if (!ts.isStringLiteralLike(path) || path.text === "") continue;
-        assert.ok(path.text.startsWith("/"), "nonempty static sitemap paths must start with /");
+        if (ts.isStringLiteralLike(path)) {
+          assert.ok(path.text === "" || path.text.startsWith("/"),
+            "nonempty static sitemap paths must start with /");
+          continue;
+        }
+        const importedPath = ts.isIdentifier(path) && shopPathsByName.get(path.text);
+        assert.ok(importedPath, "static sitemap paths must be literals or known shop-path imports");
+        assertBinding(checker, path, importedPath,
+          "static sitemap shop paths must use their imports without shadowing");
       }
     }
     const properties = objectProperties(entry, `${name} sitemap entry`,
