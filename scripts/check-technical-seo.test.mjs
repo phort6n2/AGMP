@@ -337,18 +337,38 @@ for (const [path, original, replacement, message] of [
 }
 
 const regularRobots = "robots: { index: true, follow: true },";
-const withOtherMetadata = (properties) => {
-  const changed = real[layoutPath].replace(regularRobots,
-    regularRobots + "\n  other: { " + properties + " },");
+const regularVerification = "verification: {";
+const withOtherMetadata = (properties, anchor = regularRobots) => {
+  const changed = real[layoutPath].replace(anchor,
+    anchor + "\n    other: { " + properties + " },");
   assert.notEqual(changed, real[layoutPath]);
   return changed;
 };
 
-assert.deepEqual(run({ [layoutPath]: withOtherMetadata('"example-verification": "synthetic"') }), run());
-for (const name of ["robots", "googlebot", "GoogleBot-News"]) {
-  assert.throws(() => run({
-    [layoutPath]: withOtherMetadata(`"${name}": "noindex, nofollow"`),
-  }), /metadata\.other must not declare a second crawler directive/);
+for (const [anchor, message] of [
+  [regularRobots, /metadata\.other must not declare a second crawler directive/],
+  [regularVerification, /metadata\.verification\.other must not declare a second crawler directive/],
+]) {
+  assert.deepEqual(run({
+    [layoutPath]: withOtherMetadata('"example-verification": "synthetic"', anchor),
+  }), run());
+  for (const name of ["robots", "googlebot", "GoogleBot-News"]) {
+    assert.throws(() => run({
+      [layoutPath]: withOtherMetadata(`"${name}": "noindex, nofollow"`, anchor),
+    }), message);
+  }
+}
+
+for (const [name, id, swappedId, fragment, message] of [
+  ["orgRef", "ORG_ID", "WEBSITE_ID", "organization", /orgRef @id must reference ORG_ID/],
+  ["websiteRef", "WEBSITE_ID", "ORG_ID", "website", /websiteRef @id must reference WEBSITE_ID/],
+]) {
+  for (const replacement of [`"https://preview.example.invalid/#${fragment}"`, swappedId]) {
+    const original = `export const ${name} = { "@id": ${id} };`;
+    const changed = real[schemaPath].replace(original, `export const ${name} = { "@id": ${replacement} };`);
+    assert.notEqual(changed, real[schemaPath], `Test must change ${original}`);
+    assert.throws(() => run({ [schemaPath]: changed }), message);
+  }
 }
 
 for (const [original, replacement, message] of [

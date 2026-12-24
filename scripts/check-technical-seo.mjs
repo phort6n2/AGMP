@@ -112,6 +112,16 @@ function objectProperties(object, context, allowedSpreadKey) {
   return properties;
 }
 
+function assertNoCrawlerMetadata(properties, context) {
+  if (!properties.has("other")) return;
+  const other = objectProperties(unwrap(properties.get("other")), context);
+  const crawlerNames = new Set(["robots", "googlebot", "googlebot-news"]);
+  for (const name of other.keys()) {
+    assert.ok(!crawlerNames.has(name.trim().toLowerCase()),
+      `${context} must not declare a second crawler directive (${name})`);
+  }
+}
+
 function defaultRouteBody(source, name) {
   const declarations = source.statements.filter((statement) =>
     ts.isFunctionDeclaration(statement) && statement.body && statement.name?.text === name &&
@@ -240,13 +250,10 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   }
   assert.equal(robotsMetadata.size, 2, "metadata robots must contain only index and follow directives");
 
-  if (metadata.has("other")) {
-    const other = objectProperties(unwrap(metadata.get("other")), "metadata.other");
-    const crawlerNames = new Set(["robots", "googlebot", "googlebot-news"]);
-    for (const name of other.keys()) {
-      assert.ok(!crawlerNames.has(name.trim().toLowerCase()),
-        `metadata.other must not declare a second crawler directive (${name})`);
-    }
+  assertNoCrawlerMetadata(metadata, "metadata.other");
+  if (metadata.has("verification")) {
+    const verification = objectProperties(unwrap(metadata.get("verification")), "metadata.verification");
+    assertNoCrawlerMetadata(verification, "metadata.verification.other");
   }
 
   const jsonLd = objectProperties(variableInitializer(layoutSource.statements, "jsonLd"), "jsonLd");
@@ -296,6 +303,7 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
 
   const schemaSource = program.getSourceFile("src/lib/schema.ts");
   const [schemaSite] = assertNamedImports(schemaSource, "./site", ["site"]);
+  const schemaIdDeclarations = new Map();
   for (const [id, fragment] of Object.entries({
     ORG_ID: "organization",
     WEBSITE_ID: "website",
@@ -305,6 +313,15 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     assert.equal(initializer?.getText(),
       '`${site.url}/#' + fragment + '`', `${id} must be derived from site.url`);
     assertSharedSiteUrl(checker, initializer.templateSpans[0].expression, schemaSite);
+    schemaIdDeclarations.set(id, initializer.parent);
+  }
+  for (const [name, id] of Object.entries({ orgRef: "ORG_ID", websiteRef: "WEBSITE_ID" })) {
+    const initializer = exportedConstInitializer(checker, schemaSource, name);
+    const properties = objectProperties(unwrap(initializer), name);
+    const reference = unwrap(properties.get("@id"));
+    assert.ok(isIdentifier(reference, id), `${name} @id must reference ${id}`);
+    assertBinding(checker, reference, schemaIdDeclarations.get(id),
+      `${name} @id must use the exported ${id} binding`);
   }
 
   const robotsSource = program.getSourceFile("src/app/robots.ts");
