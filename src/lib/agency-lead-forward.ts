@@ -148,7 +148,7 @@ export function signAgencyBody(secret: string, body: string): string {
  * was sent (no secret) or the request itself failed (timeout, network).
  */
 export type ForwardResult =
-  | { forwarded: true; status: number }
+  | { forwarded: true; status: number; duplicate?: boolean }
   | { forwarded: false; reason: string; status?: number };
 
 /** Signs and posts one event. Reports; never throws. */
@@ -159,6 +159,7 @@ export async function forwardAgencyLead(
     url: process.env.AGENCY_LEAD_URL,
   },
   doFetch: typeof fetch = fetch,
+  requireReceipt = false,
 ): Promise<ForwardResult> {
   const secret = env.secret?.trim();
   if (!secret) return { forwarded: false, reason: "AGENCY_LEAD_SECRET is not set" };
@@ -173,7 +174,15 @@ export async function forwardAgencyLead(
       },
       body,
       signal: AbortSignal.timeout(TIMEOUT_MS),
+      redirect: "error",
     });
+    if (requireReceipt && res.ok) {
+      const receipt = await res.json();
+      if (receipt?.ok !== true || (!receipt.id && receipt.duplicate !== true)) {
+        return { forwarded: false, reason: "Missing storage receipt" };
+      }
+      return { forwarded: true, status: res.status, duplicate: receipt.duplicate === true };
+    }
     // 200 is stored or a duplicate; 422 is a refused payload and must not be
     // retried; 401 is a secret that does not match GlassLeads'; 503 is
     // GlassLeads with no secret set. Each is named in the log.

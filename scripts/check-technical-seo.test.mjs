@@ -93,7 +93,31 @@ assert.throws(
         'const base = "https://example.com"',
       ),
     }),
-  (error) => error.message.includes("const base = site\\.url"),
+  /Sitemap base/,
 );
 
-console.log("Technical SEO guard passed 8 positive and negative cases.");
+const layoutPath = "src/app/layout.tsx";
+for (const type of ["Organization", "WebSite"]) {
+  const original = real[layoutPath];
+  const changed = original.replace(
+    new RegExp(`("@type": "${type}",[^]*?\\burl: )site\\.url`),
+    '$1"https://example.invalid"',
+  );
+  assert.notEqual(changed, original, `Test must change the ${type} URL`);
+  assert.throws(() => run({ [layoutPath]: changed }), new RegExp(`${type} url`));
+}
+
+const commentedRobots = real[layoutPath].replace(
+  "robots: { index: true, follow: true }",
+  "// robots: { index: true, follow: true },\n  robots: { index: false, follow: false }",
+);
+assert.throws(() => run({ [layoutPath]: commentedRobots }), /robots/);
+
+const sitemapPath = "src/app/sitemap.ts";
+const httpSitemap = real[sitemapPath].replace(
+  "const base = site.url;",
+  'const base = site.url.replace("https://", "http://");',
+);
+assert.throws(() => run({ [sitemapPath]: httpSitemap }), /Sitemap base/);
+
+console.log("Technical SEO guard passed 12 positive and negative cases.");

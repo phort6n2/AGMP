@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 const requiredFiles = [
   "src/lib/site.ts",
@@ -9,6 +10,40 @@ const requiredFiles = [
   "src/app/robots.ts",
   "src/app/sitemap.ts",
 ];
+
+function parseSource(path, text) {
+  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  assert.equal(source.parseDiagnostics.length, 0, `${path} must parse`);
+  return source;
+}
+
+function variableInitializer(statements, name) {
+  const declarations = statements
+    .filter(ts.isVariableStatement)
+    .flatMap((statement) => [...statement.declarationList.declarations])
+    .filter((declaration) => ts.isIdentifier(declaration.name) && declaration.name.text === name);
+  assert.equal(declarations.length, 1, `Expected one declaration of ${name}`);
+  return declarations[0].initializer;
+}
+
+function objectProperty(object, name) {
+  assert.ok(object && ts.isObjectLiteralExpression(object), `Expected an object containing ${name}`);
+  const properties = object.properties.filter(
+    (property) => property.name &&
+      (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) &&
+      property.name.text === name,
+  );
+  if (properties.length === 0) return undefined;
+  assert.equal(properties.length, 1, `Expected one property named ${name}`);
+  assert.ok(ts.isPropertyAssignment(properties[0]), `Expected a value for ${name}`);
+  return properties[0].initializer;
+}
+
+function isSiteUrl(node) {
+  return node && ts.isPropertyAccessExpression(node) &&
+    ts.isIdentifier(node.expression) && node.expression.text === "site" &&
+    node.name.text === "url" && !node.questionDotToken;
+}
 
 export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   const files = Object.fromEntries(requiredFiles.map((path) => [path, read(path)]));
@@ -45,10 +80,31 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     );
   }
 
-  assert.match(layout, /metadataBase:\s*new URL\(site\.url\)/);
-  assert.match(layout, /robots:\s*{\s*index:\s*true,\s*follow:\s*true\s*}/);
-  assert.match(layout, /"@type":\s*"Organization"[\s\S]*?url:\s*site\.url/);
-  assert.match(layout, /"@type":\s*"WebSite"[\s\S]*?url:\s*site\.url/);
+  const layoutSource = parseSource("layout.tsx", layout);
+  const metadata = variableInitializer(layoutSource.statements, "metadata");
+  const metadataBase = objectProperty(metadata, "metadataBase");
+  assert.ok(metadataBase && ts.isNewExpression(metadataBase) &&
+    ts.isIdentifier(metadataBase.expression) && metadataBase.expression.text === "URL" &&
+    metadataBase.arguments?.length === 1 && isSiteUrl(metadataBase.arguments[0]),
+  "metadataBase must be new URL(site.url)");
+
+  const robotsMetadata = objectProperty(metadata, "robots");
+  for (const directive of ["index", "follow"]) {
+    assert.equal(objectProperty(robotsMetadata, directive)?.kind, ts.SyntaxKind.TrueKeyword,
+      `metadata robots.${directive} must be true`);
+  }
+
+  const graph = objectProperty(variableInitializer(layoutSource.statements, "jsonLd"), "@graph");
+  assert.ok(graph && ts.isArrayLiteralExpression(graph), "jsonLd must define an @graph array");
+  for (const kind of ["Organization", "WebSite"]) {
+    const nodes = graph.elements.filter((element) => {
+      if (!ts.isObjectLiteralExpression(element)) return false;
+      const type = objectProperty(element, "@type");
+      return type && ts.isStringLiteral(type) && type.text === kind;
+    });
+    assert.equal(nodes.length, 1, `Expected one ${kind} schema node`);
+    assert.ok(isSiteUrl(objectProperty(nodes[0], "url")), `${kind} url must be site.url`);
+  }
 
   for (const id of ["ORG_ID", "WEBSITE_ID", "FOUNDER_ID"]) {
     assert.match(
@@ -65,7 +121,13 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     "robots sitemap must be derived from site.url",
   );
 
-  assert.match(sitemap, /const base = site\.url/);
+  const sitemapSource = parseSource("sitemap.ts", sitemap);
+  const sitemapFunction = sitemapSource.statements.find(
+    (statement) => ts.isFunctionDeclaration(statement) && statement.name?.text === "sitemap",
+  );
+  assert.ok(sitemapFunction?.body, "Expected the sitemap function");
+  assert.ok(isSiteUrl(variableInitializer(sitemapFunction.body.statements, "base")),
+    "Sitemap base must be site.url");
   assert.ok(
     sitemap.includes('url: `${base}${path}`'),
     "static sitemap entries must use the canonical base",

@@ -1,9 +1,9 @@
 import { frameworkStages } from "@/lib/framework";
 
 const accentRing: Record<string, string> = {
-  amber: "border-amber-500/40 bg-amber-500/10 text-amber-400",
-  glass: "border-glass-300/40 bg-glass-500/10 text-glass-300",
-  signal: "border-signal/40 bg-signal/10 text-signal",
+  amber: "border-amber-500/40 bg-amber-500/10 text-rust",
+  glass: "border-rule bg-[#ffebdc] text-rust",
+  signal: "border-signal/40 bg-signal/10 text-emerald-800",
 };
 
 const accentBar: Record<string, string> = {
@@ -56,7 +56,7 @@ export function StageJourney() {
                 className="flex flex-col justify-end"
                 style={{ paddingBottom: `${i * 85}px` }}
               >
-                <div className="glass-card rounded-2xl p-5">
+                <div className="glass-card rounded-xl p-5">
                   <div className="flex items-center gap-2.5">
                     <span
                       className={`flex h-9 w-9 items-center justify-center rounded-xl border font-display text-sm font-bold ${
@@ -65,15 +65,15 @@ export function StageJourney() {
                     >
                       {stage.n}
                     </span>
-                    <h3 className="font-display text-lg font-bold text-white">
+                    <h3 className="font-display text-lg font-bold text-shop">
                       {stage.name}
                     </h3>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-300">
+                  <p className="mt-3 text-sm leading-relaxed text-copy">
                     {stage.headline}
                   </p>
                   {/* signal strength bar — grows with the stage */}
-                  <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/5">
+                  <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-wash">
                     <div
                       className={`h-full rounded-full bg-gradient-to-r ${
                         accentBar[stage.accent]
@@ -88,32 +88,32 @@ export function StageJourney() {
         </div>
 
         {/* axis label */}
-        <div className="mt-4 flex items-center justify-between border-t border-white/5 pt-4 text-xs font-medium uppercase tracking-[0.18em] text-ink-500">
+        <div className="mt-4 flex items-center justify-between border-t border-rule pt-4 text-xs font-medium uppercase tracking-[0.18em] text-copy">
           <span>Referrals &amp; luck</span>
-          <span className="text-glass-300">Predictable booked jobs</span>
+          <span className="text-rust">Predictable booked jobs</span>
         </div>
       </div>
 
       {/* ---------- Mobile / tablet: vertical rail ---------- */}
       <div className="lg:hidden">
-        <div className="relative space-y-4 border-l border-white/10 pl-7">
+        <div className="relative space-y-4 border-l border-rule pl-7">
           {frameworkStages.map((stage, i) => (
             <div key={stage.n} className="relative">
               <span
-                className={`absolute -left-[37px] flex h-[22px] w-[22px] items-center justify-center rounded-full border bg-ink-900 text-[10px] font-bold ${
+                className={`absolute -left-[37px] flex h-[22px] w-[22px] items-center justify-center rounded-full border bg-white text-[10px] font-bold ${
                   accentRing[stage.accent]
                 }`}
               >
                 {stage.n}
               </span>
-              <div className="glass-card rounded-2xl p-5">
-                <h3 className="font-display text-lg font-bold text-white">
+              <div className="glass-card rounded-xl p-5">
+                <h3 className="font-display text-lg font-bold text-shop">
                   {stage.name}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-300">
+                <p className="mt-2 text-sm leading-relaxed text-copy">
                   {stage.headline}
                 </p>
-                <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/5">
+                <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-wash">
                   <div
                     className={`h-full rounded-full bg-gradient-to-r ${
                       accentBar[stage.accent]

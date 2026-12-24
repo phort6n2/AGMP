@@ -1,6 +1,7 @@
+import { brandImage } from "@/lib/brand";
 import { ORG_ID, WEBSITE_ID, FOUNDER_ID } from "@/lib/schema";
 import type { Metadata } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Barlow_Condensed, Inter, Sora } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -13,6 +14,14 @@ import { Motion } from "@/components/Motion";
 import { ClarityAnalytics } from "@/components/ClarityAnalytics";
 import { site, socialProfiles } from "@/lib/site";
 
+const headline = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: "700",
+  variable: "--font-headline",
+  display: "swap",
+  preload: false,
+});
+
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
@@ -22,7 +31,7 @@ const inter = Inter({
 const sora = Sora({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
-  variable: "--font-display",
+  variable: "--font-sora",
   display: "swap",
 });
 
@@ -42,6 +51,7 @@ export const metadata: Metadata = {
     "auto glass leads",
   ],
   openGraph: {
+    images: [brandImage],
     type: "website",
     url: site.url,
     title: `${site.name} | More Auto Glass Jobs, Not Clicks`,
@@ -49,6 +59,7 @@ export const metadata: Metadata = {
     siteName: site.name,
   },
   twitter: {
+    images: [brandImage],
     card: "summary_large_image",
     title: `${site.name} | More Auto Glass Jobs, Not Clicks`,
     description: site.description,
@@ -120,7 +131,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${sora.variable}`}>
+    <html lang="en" className={`${inter.variable} ${sora.variable} ${headline.variable}`}>
       <body className="min-h-screen antialiased">
         {/* Plain <script>, not next/script: JSON-LD must be in the server
             HTML that crawlers fetch, not injected after hydration. */}
@@ -130,7 +141,7 @@ export default function RootLayout({
         />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-glass-500 focus:px-4 focus:py-2 focus:text-white"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-rust focus:px-4 focus:py-2 focus:text-white"
         >
           Skip to content
         </a>

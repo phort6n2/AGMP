@@ -1,7 +1,10 @@
+import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui";
-import { PageHeader } from "@/components/PageHeader";
+import { GuideHero } from "@/components/ShopGuide";
+import { calculator, caseStudy, checkup } from "@/lib/shop-paths";
+import { breadcrumbs, jsonLdScript, orgRef } from "@/lib/schema";
 import { CtaBand } from "@/components/CtaBand";
 import { IconArrow } from "@/components/Icons";
 import { getArticles } from "@/lib/blog-source";
@@ -14,9 +17,10 @@ export const metadata: Metadata = {
     "Practical marketing guides for auto glass shops: local SEO, Google Ads, web design, and growth strategy from Auto Glass Marketing Pros.",
   alternates: { canonical: "/blog" },
   openGraph: {
+    images: [brandImage],
     title: "Resources: Auto Glass Marketing Guides",
     description:
-      "Practical, no-fluff marketing guides written specifically for auto glass shops.",
+      "Tools and guides for auto glass shops, from the first search to a booked job.",
     url: `${site.url}/blog`,
     type: "website",
   },
@@ -31,47 +35,58 @@ export default async function BlogPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Resources"
-        title={
-          <>
-            Grow your shop with{" "}
-            <span className="text-gradient">real-world guides</span>
-          </>
-        }
-        subtitle="No fluff, no theory. Practical marketing advice written specifically for auto glass shops. Steal our playbook."
-      />
-
-      <section className="pb-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript({
+        "@context": "https://schema.org", "@graph": [
+          breadcrumbs([{name:"Resources", path:"/blog"}]),
+          {"@type":"CollectionPage", name:"Auto glass marketing resources", url:site.url+"/blog", publisher:orgRef},
+        ],
+      })}/>
+      <GuideHero scene="repair" label="Free tools and field guides" title="Auto glass marketing resources"
+        copy="Compare the cost of booking a chip repair with a replacement. Check your quote process. Or pick a guide for the problem you’re working on today."
+        query="what does a booked job cost?" primary={calculator} cta="Open the calculator" href={checkup} secondary="Check my shop"/>
+      <section className="shop-guide sg-strip">
+        <div className="sg-wrap sg-split">
+          <div><div className="sg-label">Field guides</div><h2>Pick a question from the shop floor.</h2>
+            <Link href={caseStudy}>Inside Windshield Repair HQ →</Link>
+          </div>
+          <div className="sg-links">
+            <Link href="/blog/measure-auto-glass-marketing">Which numbers should I track monthly?</Link>
+            <Link href="/blog/rank-in-google-map-pack-auto-glass">How do I show up on Maps?</Link>
+            <Link href="/blog/google-ads-mistakes-auto-glass-shops">Where is my ad budget going?</Link>
+            <Link href="/blog/auto-glass-website-that-books-jobs">Why aren’t visitors asking for quotes?</Link>
+          </div>
+        </div>
+      </section>
+      <section className="py-16">
         <Container>
-          {/* Featured */}
+          <h2 className="mb-8 font-display text-3xl font-bold text-shop">Latest articles</h2>
           {featured && (
             <Link
               href={`/blog/${featured.slug}`}
-              className="glass-card group grid gap-6 rounded-3xl p-7 sm:p-9 lg:grid-cols-2 lg:items-center"
+              className="glass-card group grid gap-6 rounded-xl p-7 sm:p-9 lg:grid-cols-2 lg:items-center"
             >
               <div className="order-2 lg:order-1">
                 <div className="flex items-center gap-3 text-xs">
-                  <span className="rounded-full bg-glass-500/15 px-3 py-1 font-semibold text-glass-200">
+                  <span className="rounded-full bg-[#ffebdc] px-3 py-1 font-semibold text-rust">
                     {featured.category}
                   </span>
-                  <span className="text-ink-400">
+                  <span className="text-copy">
                     {formatDate(featured.date)}
                     {featured.readingTime ? ` · ${featured.readingTime}` : ""}
                   </span>
                 </div>
-                <h2 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-3xl">
+                <h2 className="mt-4 font-display text-2xl font-bold leading-tight text-shop sm:text-3xl">
                   {featured.title}
                 </h2>
-                <p className="mt-3 leading-relaxed text-ink-300">
+                <p className="mt-3 leading-relaxed text-copy">
                   {featured.excerpt}
                 </p>
-                <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-white">
+                <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-shop">
                   Read the guide
-                  <IconArrow className="h-4 w-4 text-glass-300 transition-transform group-hover:translate-x-1" />
+                  <IconArrow className="h-4 w-4 text-rust transition-transform group-hover:translate-x-1" />
                 </div>
               </div>
-              <div className="relative order-1 flex aspect-[16/10] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-ink-700 to-ink-850 lg:order-2">
+              <div className="relative order-1 flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl bg-wash lg:order-2">
                 {featured.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -81,9 +96,7 @@ export default async function BlogPage() {
                   />
                 ) : (
                   <>
-                    <div className="bg-radial-glow pointer-events-none absolute inset-0" />
-                    <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" />
-                    <span className="relative font-display text-6xl font-extrabold text-white/15">
+                    <span className="relative font-display text-6xl font-extrabold text-shop/15">
                       AGMP
                     </span>
                   </>
@@ -98,20 +111,20 @@ export default async function BlogPage() {
               <Link
                 key={p.slug}
                 href={`/blog/${p.slug}`}
-                className="glass-card group flex flex-col rounded-2xl p-6"
+                className="glass-card group flex flex-col rounded-xl p-6"
               >
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="rounded-full bg-glass-500/15 px-2.5 py-0.5 font-semibold text-glass-200">
+                  <span className="rounded-full bg-[#ffebdc] px-2.5 py-0.5 font-semibold text-rust">
                     {p.category}
                   </span>
                 </div>
-                <h3 className="mt-4 flex-1 font-display text-lg font-bold leading-snug text-white">
+                <h3 className="mt-4 flex-1 font-display text-lg font-bold leading-snug text-shop">
                   {p.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-400 line-clamp-3">
+                <p className="mt-3 text-sm leading-relaxed text-copy line-clamp-3">
                   {p.excerpt}
                 </p>
-                <div className="mt-5 flex items-center justify-between text-xs text-ink-400">
+                <div className="mt-5 flex items-center justify-between text-xs text-copy">
                   <span>{formatDate(p.date)}</span>
                   {p.readingTime && <span>{p.readingTime}</span>}
                 </div>
@@ -123,7 +136,7 @@ export default async function BlogPage() {
 
       <CtaBand
         title="Rather we just did it for you?"
-        subtitle="Reading is great. Booked bays are better. Let's build your growth engine together."
+        subtitle="See where drivers find your shop and where you could be losing quote requests."
       />
     </>
   );
