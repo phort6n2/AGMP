@@ -137,6 +137,70 @@ for (const [path, original, message] of [
 const robotsPath = "src/app/robots.ts";
 for (const [path, original, replacement, message] of [
   [
+    layoutPath,
+    "robots: { index: true, follow: true },",
+    "robots: { index: true, follow: true, googleBot: { index: false, follow: false } },",
+    /metadata robots must contain only index and follow/,
+  ],
+  [
+    robotsPath,
+    "export default function robots",
+    'export default function wrappedRobots() {\n' +
+      '  return { ...robots(), rules: { userAgent: "*", disallow: "/" } };\n' +
+      '}\n\nfunction robots',
+    /robots to be a directly default-exported function/,
+  ],
+  [
+    sitemapPath,
+    "export default async function sitemap",
+    'export default async function wrappedSitemap() {\n' +
+      '  return (await sitemap()).map((entry) => ({ ...entry, url: "http://preview.example.invalid" }));\n' +
+      '}\n\nasync function sitemap',
+    /sitemap to be a directly default-exported function/,
+  ],
+  [
+    layoutPath,
+    'import { site, socialProfiles } from "@/lib/site";',
+    'import { socialProfiles } from "@/lib/site";\nconst site = { url: "http://preview.example.invalid" };',
+    /site must be imported from @\/lib\/site/,
+  ],
+  [
+    "src/lib/schema.ts",
+    'import { site } from "./site";',
+    'import { site } from "./preview-site";',
+    /site must be imported from \.\/site/,
+  ],
+  [
+    robotsPath,
+    'import { site } from "@/lib/site";',
+    'const site = { url: "http://preview.example.invalid" };',
+    /site must be imported from @\/lib\/site/,
+  ],
+  [
+    sitemapPath,
+    'import { site } from "@/lib/site";',
+    'import { site } from "@/lib/preview-site";',
+    /site must be imported from @\/lib\/site/,
+  ],
+  [
+    robotsPath,
+    "  return {",
+    '  const { site } = { site: { url: "http://preview.example.invalid" } };\n  return {',
+    /site\.url must use the shared site import without shadowing/,
+  ],
+  [
+    sitemapPath,
+    "  const base = site.url;",
+    '  const site = { url: "http://preview.example.invalid" };\n  const base = site.url;',
+    /site\.url must use the shared site import without shadowing/,
+  ],
+  [
+    sitemapPath,
+    "articles.map((post) => {",
+    'articles.map((post) => {\n    const base = "http://preview.example.invalid";',
+    /postRoutes sitemap entries must use the canonical base without shadowing/,
+  ],
+  [
     robotsPath,
     "  return {",
     '  if (process.env.NODE_ENV === "production") return { rules: { userAgent: "*", disallow: "/" } };\n  return {',

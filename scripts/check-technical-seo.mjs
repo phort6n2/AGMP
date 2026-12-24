@@ -17,6 +17,23 @@ function parseSource(path, text) {
   return source;
 }
 
+function sourceProgram(files) {
+  const sources = new Map(Object.entries(files).map(([path, text]) =>
+    [path, parseSource(path, text)]));
+  // Bind the supplied source text without resolving or loading dependencies.
+  return ts.createProgram([...sources.keys()], { noResolve: true, noLib: true, types: [] }, {
+    getSourceFile: (path) => sources.get(path),
+    fileExists: (path) => sources.has(path),
+    readFile: (path) => files[path],
+    getDefaultLibFileName: () => "lib.d.ts",
+    getCurrentDirectory: () => "",
+    getCanonicalFileName: (path) => path,
+    useCaseSensitiveFileNames: () => true,
+    getNewLine: () => "\n",
+    writeFile: () => { throw new Error("SEO source checks must not emit files"); },
+  });
+}
+
 function variableInitializer(statements, name) {
   const declarations = statements
     .filter(ts.isVariableStatement)
@@ -74,12 +91,13 @@ function objectProperties(object, context, allowedSpreadKey) {
   return properties;
 }
 
-function functionBody(statements, name) {
-  const declaration = statements.find(
-    (statement) => ts.isFunctionDeclaration(statement) && statement.name?.text === name,
-  );
-  assert.ok(declaration?.body, `Expected the ${name} function`);
-  return declaration.body;
+function defaultRouteBody(source, name) {
+  const declarations = source.statements.filter((statement) =>
+    ts.isFunctionDeclaration(statement) && statement.body && statement.name?.text === name &&
+    statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) &&
+    statement.modifiers.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword));
+  assert.equal(declarations.length, 1, `Expected ${name} to be a directly default-exported function`);
+  return declarations[0].body;
 }
 
 function returnedValue(body, context) {
@@ -112,11 +130,12 @@ function assertNamedImports(source, moduleName, names) {
     !statement.importClause.isTypeOnly);
   const imports = declarations.flatMap(({ importClause: { namedBindings } }) =>
     namedBindings && ts.isNamedImports(namedBindings) ? [...namedBindings.elements] : []);
-  for (const name of names) {
-    assert.ok(imports.some((specifier) => !specifier.isTypeOnly && specifier.name.text === name &&
-      (!specifier.propertyName || specifier.propertyName.text === name)),
-    `${name} must be imported from ${moduleName}`);
-  }
+  return names.map((name) => {
+    const matches = imports.filter((specifier) => !specifier.isTypeOnly &&
+      specifier.name.text === name && (!specifier.propertyName || specifier.propertyName.text === name));
+    assert.equal(matches.length, 1, `${name} must be imported from ${moduleName}`);
+    return matches[0];
+  });
 }
 
 function isSiteUrl(node) {
@@ -125,16 +144,27 @@ function isSiteUrl(node) {
     node.name.text === "url" && !node.questionDotToken;
 }
 
+function assertBinding(checker, reference, declaration, message) {
+  const declarations = checker.getSymbolAtLocation(reference)?.declarations;
+  assert.ok(declarations?.length === 1 && declarations[0] === declaration, message);
+}
+
+function assertSharedSiteUrl(checker, expression, siteImport) {
+  assertBinding(checker, expression.expression, siteImport,
+    "site.url must use the shared site import without shadowing");
+}
+
 export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   const files = Object.fromEntries(requiredFiles.map((path) => [path, read(path)]));
-  const site = files["src/lib/site.ts"];
   const schema = files["src/lib/schema.ts"];
   const layout = files["src/app/layout.tsx"];
   const robots = files["src/app/robots.ts"];
   const sitemap = files["src/app/sitemap.ts"];
+  const program = sourceProgram(files);
+  const checker = program.getTypeChecker();
 
   const config = objectProperties(
-    variableInitializer(parseSource("site.ts", site).statements, "site"), "site",
+    variableInitializer(program.getSourceFile("src/lib/site.ts").statements, "site"), "site",
   );
   const url = config.get("url");
   const domain = config.get("domain");
@@ -160,7 +190,8 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     );
   }
 
-  const layoutSource = parseSource("layout.tsx", layout);
+  const layoutSource = program.getSourceFile("src/app/layout.tsx");
+  const [layoutSite] = assertNamedImports(layoutSource, "@/lib/site", ["site"]);
   const metadata = objectProperties(
     variableInitializer(layoutSource.statements, "metadata"), "metadata",
   );
@@ -169,15 +200,18 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     ts.isIdentifier(metadataBase.expression) && metadataBase.expression.text === "URL" &&
     metadataBase.arguments?.length === 1 && isSiteUrl(metadataBase.arguments[0]),
   "metadataBase must be new URL(site.url)");
+  assertSharedSiteUrl(checker, metadataBase.arguments[0], layoutSite);
 
   const openGraph = objectProperties(metadata.get("openGraph"), "metadata.openGraph");
   assert.ok(isSiteUrl(openGraph.get("url")), "metadata.openGraph.url must be site.url");
+  assertSharedSiteUrl(checker, openGraph.get("url"), layoutSite);
 
   const robotsMetadata = objectProperties(metadata.get("robots"), "metadata.robots");
   for (const directive of ["index", "follow"]) {
     assert.equal(robotsMetadata.get(directive)?.kind, ts.SyntaxKind.TrueKeyword,
       `metadata robots.${directive} must be true`);
   }
+  assert.equal(robotsMetadata.size, 2, "metadata robots must contain only index and follow directives");
 
   const jsonLd = objectProperties(variableInitializer(layoutSource.statements, "jsonLd"), "jsonLd");
   const graph = jsonLd.get("@graph");
@@ -195,34 +229,43 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     assert.ok(isIdentifier(nodes[0].get("@id"), id), `${kind} @id must reference ${id}`);
     if (kind !== "Person") {
       assert.ok(isSiteUrl(nodes[0].get("url")), `${kind} url must be site.url`);
+      assertSharedSiteUrl(checker, nodes[0].get("url"), layoutSite);
     }
   }
 
-  const schemaSource = parseSource("schema.ts", schema);
+  const schemaSource = program.getSourceFile("src/lib/schema.ts");
+  const [schemaSite] = assertNamedImports(schemaSource, "./site", ["site"]);
   for (const [id, fragment] of Object.entries({
     ORG_ID: "organization",
     WEBSITE_ID: "website",
     FOUNDER_ID: "founder",
   })) {
-    assert.equal(variableInitializer(schemaSource.statements, id)?.getText(),
+    const initializer = variableInitializer(schemaSource.statements, id);
+    assert.equal(initializer?.getText(),
       '`${site.url}/#' + fragment + '`', `${id} must be derived from site.url`);
+    assertSharedSiteUrl(checker, initializer.templateSpans[0].expression, schemaSite);
   }
 
-  const robotsSource = parseSource("robots.ts", robots);
+  const robotsSource = program.getSourceFile("src/app/robots.ts");
+  const [robotsSite] = assertNamedImports(robotsSource, "@/lib/site", ["site"]);
   const robotsOutput = objectProperties(
-    returnedValue(functionBody(robotsSource.statements, "robots"), "robots"), "robots output",
+    returnedValue(defaultRouteBody(robotsSource, "robots"), "robots"), "robots output",
   );
   const rules = objectProperties(robotsOutput.get("rules"), "robots rules");
   assert.equal(rules.get("userAgent")?.getText(), '"*"', "robots must cover all agents");
   assert.equal(rules.get("allow")?.getText(), '"/"', "robots must allow crawling");
   assert.ok(!rules.has("disallow"), "public robots rules must not block crawling");
-  assert.equal(robotsOutput.get("sitemap")?.getText(),
+  const sitemapLocation = robotsOutput.get("sitemap");
+  assert.equal(sitemapLocation?.getText(),
     '`${site.url}/sitemap.xml`', "robots sitemap must be derived from site.url");
+  assertSharedSiteUrl(checker, sitemapLocation.templateSpans[0].expression, robotsSite);
 
-  const sitemapSource = parseSource("sitemap.ts", sitemap);
-  const sitemapBody = functionBody(sitemapSource.statements, "sitemap");
-  assert.ok(isSiteUrl(variableInitializer(sitemapBody.statements, "base")),
-    "Sitemap base must be site.url");
+  const sitemapSource = program.getSourceFile("src/app/sitemap.ts");
+  const [sitemapSite] = assertNamedImports(sitemapSource, "@/lib/site", ["site"]);
+  const sitemapBody = defaultRouteBody(sitemapSource, "sitemap");
+  const base = variableInitializer(sitemapBody.statements, "base");
+  assert.ok(isSiteUrl(base), "Sitemap base must be site.url");
+  assertSharedSiteUrl(checker, base, sitemapSite);
   const routeUrls = {
     staticRoutes: '`${base}${path}`',
     serviceRoutes: '`${base}/services/${slug}`',
@@ -232,8 +275,11 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     const entry = mappedObject(variableInitializer(sitemapBody.statements, name), name);
     const properties = objectProperties(entry, `${name} sitemap entry`,
       name === "postRoutes" ? "lastModified" : undefined);
-    assert.equal(properties.get("url")?.getText(), expected,
+    const entryUrl = properties.get("url");
+    assert.equal(entryUrl?.getText(), expected,
       `${name} sitemap entries must use the canonical base`);
+    assertBinding(checker, entryUrl.templateSpans[0].expression, base.parent,
+      `${name} sitemap entries must use the canonical base without shadowing`);
   }
   const sitemapOutput = returnedValue(sitemapBody, "sitemap");
   const routeNames = Object.keys(routeUrls);
