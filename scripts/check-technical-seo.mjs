@@ -127,15 +127,18 @@ function assertNoCrawlerJsx(node) {
   if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
     isIdentifier(node.tagName, "meta")) {
     for (const attribute of node.attributes.properties) {
+      // A spread can supply or override the crawler name at runtime.
+      assert.ok(!ts.isJsxSpreadAttribute(attribute),
+        "layout JSX meta must declare attributes explicitly (unsupported spread)");
       if (!ts.isJsxAttribute(attribute) || !isIdentifier(attribute.name, "name")) continue;
       const initializer = attribute.initializer;
       const name = initializer && ts.isJsxExpression(initializer)
         ? unwrap(initializer.expression)
         : initializer;
-      if (name && ts.isStringLiteralLike(name)) {
-        assert.ok(!crawlerNames.has(name.text.trim().toLowerCase()),
-          `layout JSX must not declare a second crawler directive (${name.text})`);
-      }
+      assert.ok(name && ts.isStringLiteralLike(name),
+        "layout JSX meta name must use a string literal");
+      assert.ok(!crawlerNames.has(name.text.trim().toLowerCase()),
+        `layout JSX must not declare a second crawler directive (${name.text})`);
     }
   }
   ts.forEachChild(node, assertNoCrawlerJsx);

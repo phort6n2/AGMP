@@ -369,6 +369,9 @@ const withLayoutHead = (jsx) => {
 assert.deepEqual(run({
   [layoutPath]: withLayoutHead('<meta name="google-site-verification" content="synthetic" />'),
 }), run());
+assert.deepEqual(run({
+  [layoutPath]: withLayoutHead('<meta charSet="utf-8" />'),
+}), run());
 for (const jsx of [
   '<meta name="robots" content="noindex, nofollow" />',
   '<meta content="noindex" name={"GoogleBot"} />',
@@ -377,6 +380,17 @@ for (const jsx of [
   assert.throws(() => run({ [layoutPath]: withLayoutHead(jsx) }),
     /layout JSX must not declare a second crawler directive/);
 }
+for (const jsx of [
+  '<meta {...{ name: "robots" }} content="noindex" />',
+  '<meta name="example" {...extra} content="noindex" />',
+  '<meta {...extra} name="example" content="noindex"></meta>',
+]) {
+  assert.throws(() => run({ [layoutPath]: withLayoutHead(jsx) }),
+    /layout JSX meta must declare attributes explicitly/);
+}
+assert.throws(() => run({
+  [layoutPath]: withLayoutHead('<meta name={directiveName} content="noindex" />'),
+}), /layout JSX meta name must use a string literal/);
 
 for (const [name, id, swappedId, fragment, message] of [
   ["orgRef", "ORG_ID", "WEBSITE_ID", "organization", /orgRef @id must reference ORG_ID/],
