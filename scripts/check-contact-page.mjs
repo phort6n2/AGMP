@@ -12,8 +12,24 @@ function markup(html) {
 }
 
 function links(html) {
-  return [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)]
-    .map(([, href]) => href.replaceAll("&amp;", "&"));
+  const anchors = /<a(?=[\s>])((?:"[^"]*"|'[^']*'|[^"'<>])*)>([\s\S]*?)<\/a\s*>/gi;
+  const attributes = /([^\s=<>/"']+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  return [...html.matchAll(anchors)].map(([, openingTag, contents]) => {
+    const hrefs = [...openingTag.matchAll(attributes)]
+      .filter(([, name]) => name.toLowerCase() === "href");
+    assert.ok(hrefs.length <= 1, "anchor must not repeat href");
+    const [, , doubleQuoted, singleQuoted, unquoted] = hrefs[0] ?? [];
+    const href = (doubleQuoted ?? singleQuoted ?? unquoted)?.replaceAll("&amp;", "&");
+    const label = contents.replace(/<svg\b[\s\S]*?<\/svg>/gi, "")
+      .replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    return { href, label };
+  });
+}
+
+function assertLink(anchors, label, href) {
+  const matches = anchors.filter((anchor) => anchor.label === label);
+  assert.equal(matches.length, 1, "expected one link labelled " + label);
+  assert.equal(matches[0].href, href, label + " must point to " + href);
 }
 
 const contactPath = "/contact-us";
@@ -26,11 +42,11 @@ assert.equal([...main.matchAll(/<h1\b/gi)].length, 1);
 assert.ok(contactMarkup.includes('<link rel="canonical" href="' + contactUrl + '"'));
 assert.ok(contactMarkup.includes("<title>Contact | " + site.name + "</title>"));
 
-const destinations = links(main);
-assert.ok(destinations.includes("/audit"), "contact page links to the audit");
-assert.ok(destinations.includes(site.smsHref), "text opens the agency SMS destination");
-assert.ok(destinations.includes("mailto:" + site.email), "email opens the agency inbox");
-assert.ok(!destinations.some(href => href.startsWith("tel:")), "contact page offers no call CTA");
+const contactLinks = links(main);
+assertLink(contactLinks, "Start your free audit", "/audit");
+assertLink(contactLinks, site.phone, site.smsHref);
+assertLink(contactLinks, "Email " + site.owner.split(" ")[0], "mailto:" + site.email);
+assert.ok(!contactLinks.some(({ href }) => href?.startsWith("tel:")), "contact page offers no call CTA");
 assert.doesNotMatch(main, /<form\b/i);
 
 const graphs = [...contact.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
@@ -40,7 +56,7 @@ assert.ok(graphs.some(node => node["@type"] === "BreadcrumbList" && node.itemLis
 
 const home = markup(readBuild("server/app/index.html"));
 const footer = home.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/i)?.[1];
-assert.ok(footer && links(footer).includes(contactPath), "home footer links to contact");
+assert.ok(footer && links(footer).some(({ href }) => href === contactPath), "home footer links to contact");
 assert.ok(readBuild("server/app/sitemap.xml.body").includes("<loc>" + contactUrl + "</loc>"), "sitemap lists /contact-us");
 
 const redirects = JSON.parse(readBuild("routes-manifest.json")).redirects;
