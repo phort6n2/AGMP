@@ -97,6 +97,16 @@ assert.throws(
 );
 
 const layoutPath = "src/app/layout.tsx";
+const localMetadata = real[layoutPath].replace("export const metadata", "const metadata");
+assert.notEqual(localMetadata, real[layoutPath]);
+assert.throws(() => run({ [layoutPath]: localMetadata }), /declaration of metadata/);
+assert.throws(() => run({
+  [layoutPath]: localMetadata + '\nexport function generateMetadata() { return { ...metadata, robots: { index: false, follow: false } }; }\n',
+}), /generateMetadata is unsupported/);
+assert.throws(() => run({
+  [layoutPath]: real[layoutPath] + '\nfunction dynamicMetadata() { return {}; }\nexport { dynamicMetadata as generateMetadata };\n',
+}), /generateMetadata is unsupported/);
+
 for (const type of ["Organization", "WebSite"]) {
   const original = real[layoutPath];
   const changed = original.replace(
@@ -114,6 +124,12 @@ const commentedRobots = real[layoutPath].replace(
 assert.throws(() => run({ [layoutPath]: commentedRobots }), /robots/);
 
 const sitemapPath = "src/app/sitemap.ts";
+for (const badPath of ['"audit",', '("audit"),']) {
+  const relativeAuditPath = real[sitemapPath].replace('"/audit",', badPath);
+  assert.notEqual(relativeAuditPath, real[sitemapPath]);
+  assert.throws(() => run({ [sitemapPath]: relativeAuditPath }), /static sitemap paths must start with/);
+}
+
 const httpSitemap = real[sitemapPath].replace(
   "const base = site.url;",
   'const base = site.url.replace("https://", "http://");',

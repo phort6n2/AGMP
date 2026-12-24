@@ -192,9 +192,15 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
 
   const layoutSource = program.getSourceFile("src/app/layout.tsx");
   const [layoutSite] = assertNamedImports(layoutSource, "@/lib/site", ["site"]);
-  const metadata = objectProperties(
-    variableInitializer(layoutSource.statements, "metadata"), "metadata",
-  );
+  const layoutExports = checker.getExportsOfModule(checker.getSymbolAtLocation(layoutSource));
+  assert.ok(!layoutExports.some((symbol) => symbol.name === "generateMetadata"),
+    "layout generateMetadata is unsupported by the static SEO guard");
+  const metadata = objectProperties(variableInitializer(
+    layoutSource.statements.filter((statement) => ts.isVariableStatement(statement) &&
+      statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) &&
+      (statement.declarationList.flags & ts.NodeFlags.Const) !== 0),
+    "metadata",
+  ), "exported layout metadata");
   const metadataBase = metadata.get("metadataBase");
   assert.ok(metadataBase && ts.isNewExpression(metadataBase) &&
     ts.isIdentifier(metadataBase.expression) && metadataBase.expression.text === "URL" &&
@@ -272,7 +278,17 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     postRoutes: '`${base}/blog/${post.slug}`',
   };
   for (const [name, expected] of Object.entries(routeUrls)) {
-    const entry = mappedObject(variableInitializer(sitemapBody.statements, name), name);
+    const initializer = variableInitializer(sitemapBody.statements, name);
+    const entry = mappedObject(initializer, name);
+    if (name === "staticRoutes") {
+      const paths = unwrap(initializer.expression.expression);
+      assert.ok(ts.isArrayLiteralExpression(paths), "staticRoutes must map a literal path array");
+      for (const element of paths.elements) {
+        const path = unwrap(element);
+        if (!ts.isStringLiteralLike(path) || path.text === "") continue;
+        assert.ok(path.text.startsWith("/"), "nonempty static sitemap paths must start with /");
+      }
+    }
     const properties = objectProperties(entry, `${name} sitemap entry`,
       name === "postRoutes" ? "lastModified" : undefined);
     const entryUrl = properties.get("url");
