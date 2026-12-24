@@ -359,6 +359,25 @@ for (const [anchor, message] of [
   }
 }
 
+const withLayoutHead = (jsx) => {
+  const body = '      <body className="min-h-screen antialiased">';
+  const changed = real[layoutPath].replace(body, `      <head>${jsx}</head>\n${body}`);
+  assert.notEqual(changed, real[layoutPath], "Test must insert JSX before the layout body");
+  return changed;
+};
+
+assert.deepEqual(run({
+  [layoutPath]: withLayoutHead('<meta name="google-site-verification" content="synthetic" />'),
+}), run());
+for (const jsx of [
+  '<meta name="robots" content="noindex, nofollow" />',
+  '<meta content="noindex" name={"GoogleBot"} />',
+  '<meta name={`googlebot-news`} content="noindex"></meta>',
+]) {
+  assert.throws(() => run({ [layoutPath]: withLayoutHead(jsx) }),
+    /layout JSX must not declare a second crawler directive/);
+}
+
 for (const [name, id, swappedId, fragment, message] of [
   ["orgRef", "ORG_ID", "WEBSITE_ID", "organization", /orgRef @id must reference ORG_ID/],
   ["websiteRef", "WEBSITE_ID", "ORG_ID", "website", /websiteRef @id must reference WEBSITE_ID/],

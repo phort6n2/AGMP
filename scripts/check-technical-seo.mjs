@@ -12,6 +12,8 @@ const requiredFiles = [
   "src/app/sitemap.ts",
 ];
 
+const crawlerNames = new Set(["robots", "googlebot", "googlebot-news"]);
+
 function parseSource(path, text) {
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   assert.equal(source.parseDiagnostics.length, 0, `${path} must parse`);
@@ -115,11 +117,28 @@ function objectProperties(object, context, allowedSpreadKey) {
 function assertNoCrawlerMetadata(properties, context) {
   if (!properties.has("other")) return;
   const other = objectProperties(unwrap(properties.get("other")), context);
-  const crawlerNames = new Set(["robots", "googlebot", "googlebot-news"]);
   for (const name of other.keys()) {
     assert.ok(!crawlerNames.has(name.trim().toLowerCase()),
       `${context} must not declare a second crawler directive (${name})`);
   }
+}
+
+function assertNoCrawlerJsx(node) {
+  if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+    isIdentifier(node.tagName, "meta")) {
+    for (const attribute of node.attributes.properties) {
+      if (!ts.isJsxAttribute(attribute) || !isIdentifier(attribute.name, "name")) continue;
+      const initializer = attribute.initializer;
+      const name = initializer && ts.isJsxExpression(initializer)
+        ? unwrap(initializer.expression)
+        : initializer;
+      if (name && ts.isStringLiteralLike(name)) {
+        assert.ok(!crawlerNames.has(name.text.trim().toLowerCase()),
+          `layout JSX must not declare a second crawler directive (${name.text})`);
+      }
+    }
+  }
+  ts.forEachChild(node, assertNoCrawlerJsx);
 }
 
 function defaultRouteBody(source, name) {
@@ -255,6 +274,7 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     const verification = objectProperties(unwrap(metadata.get("verification")), "metadata.verification");
     assertNoCrawlerMetadata(verification, "metadata.verification.other");
   }
+  assertNoCrawlerJsx(layoutSource);
 
   const jsonLd = objectProperties(variableInitializer(layoutSource.statements, "jsonLd"), "jsonLd");
   const graph = jsonLd.get("@graph");
