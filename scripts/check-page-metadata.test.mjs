@@ -117,7 +117,6 @@ test("each generated result is checked separately, excluding nested functions", 
   const path = "src/app/blog/[slug]/page.tsx";
   files[path] = files[path].replace("const { slug }", `
     const nested = () => { return { title: "Unrelated" }; };
-    if (!params) return {};
     if (preview) return { description: "Preview", alternates: { canonical: \`/blog/\${slug}\` } };
     const { slug }`);
   assert.deepEqual(checkPageMetadata(files), ["/blog/[slug]: missing metadata title"]);
@@ -163,4 +162,120 @@ test("the sitemap must return each route collection", () => {
     files[path] = files[path].replace("..." + name, "/* ..." + name + " */");
     assert.deepEqual(checkPageMetadata(files), ["sitemap must include ..." + name]);
   }
+});
+
+const sitemapPath = "src/app/sitemap.ts";
+const shopPathsPath = "src/lib/shop-paths.ts";
+const helperPath = "src/components/VisibilityGuide.tsx";
+const guidePage = "src/app/services/google-maps/page.tsx";
+const dynamicService = "src/app/services/[slug]/page.tsx";
+const blogPage = "src/app/blog/[slug]/page.tsx";
+
+function shopFixture() {
+  const files = fixture();
+  files[shopPathsPath] = `
+    export const engine = "/engine";
+    export const paths = [
+      { slug: "google-maps", title: "Maps", intro: "Map coverage" },
+      { slug: "google-ads", title: "Ads", intro: "Ad management" },
+    ] as const;
+  `;
+  files["src/lib/services-content.ts"] = "export const servicesContent = { 'google-ads': {} };";
+  files[sitemapPath] = `
+    import { paths, engine } from "@/lib/shop-paths";
+    import { site } from "@/lib/site";
+    export default function sitemap() {
+      const base = site.url;
+      const staticRoutes = ["", "/about", engine].map(path => ({ url: base + path }));
+      const serviceRoutes = paths.map(({ slug }) => ({ url: \`\${base}/services/\${slug}\` }));
+      const postRoutes = [];
+      return [...staticRoutes, ...serviceRoutes, ...postRoutes];
+    }
+  `;
+  files["src/app/engine/page.tsx"] = 'import { engine } from "@/lib/shop-paths";\n' +
+    page("/engine").replace('canonical: "/engine"', "canonical: engine");
+  files["src/app/about/page.tsx"] = 'const route = "/about";\n' +
+    page("/about").replace('canonical: "/about"', "canonical: route");
+  files[guidePage] = `
+    import { visibilityMetadata } from "@/components/VisibilityGuide";
+    export const metadata = visibilityMetadata("google-maps");
+  `;
+  files[helperPath] = `
+    import { paths } from "@/lib/shop-paths";
+    function channel(slug) {
+      const item = paths.find(item => item.slug === slug);
+      if (!item) throw new Error("Unknown channel");
+      return item;
+    }
+    export function visibilityMetadata(slug) {
+      const { title, intro: description } = channel(slug);
+      const canonical = "/services/" + slug;
+      return { title, description, alternates: { canonical }, openGraph: { title, description } };
+    }
+  `;
+  files[dynamicService] = 'import { servicesContent } from "@/lib/services-content";\n' +
+    files[dynamicService].replace("return { title", "if (!Object.hasOwn(servicesContent, slug)) return {};\nreturn { title");
+  files[blogPage] = 'import { getArticle } from "@/lib/blog-source";\n' +
+    files[blogPage].replace("return { title", "const post = await getArticle(slug);\nif (!post) return {};\nreturn { title");
+  return files;
+}
+
+test("supports imported and local paths, mapped services and known metadata fallbacks", () => {
+  assert.deepEqual(checkPageMetadata(shopFixture()), []);
+});
+
+test("requires concrete services to appear in the sitemap", () => {
+  const files = shopFixture();
+  files[shopPathsPath] = files[shopPathsPath].replace('{ slug: "google-maps", title: "Maps", intro: "Map coverage" },', "");
+  assert.ok(checkPageMetadata(files).includes("/services/google-maps: indexed route missing from sitemap"));
+});
+
+test("requires actual metadata helper fields and matching canonical", () => {
+  const cases = [
+    ["return { title, description,", "return { title,", "missing metadata description"],
+    ['"/services/" + slug', '"/wrong/" + slug', "canonical must equal /services/google-maps"],
+    ["intro: description", "title: description", "cannot resolve visibilityMetadata description"],
+  ];
+  for (const [from, to, expected] of cases) {
+    const files = shopFixture();
+    files[helperPath] = files[helperPath].replace(from, to);
+    assert.ok(checkPageMetadata(files).includes("/services/google-maps: " + expected));
+  }
+});
+
+test("ignores unrelated helpers and rejects mismatched helper arguments", () => {
+  const files = shopFixture();
+  files[guidePage] = files[guidePage].replace("VisibilityGuide", "Unrelated");
+  assert.ok(checkPageMetadata(files).includes("/services/google-maps: missing metadata title"));
+  files[guidePage] = shopFixture()[guidePage].replace('"google-maps"', '"google-ads"');
+  assert.ok(checkPageMetadata(files).includes("/services/google-maps: cannot resolve visibilityMetadata"));
+});
+
+test("rejects arbitrary empty metadata branches", () => {
+  for (const [path, from, to, route] of [
+    [dynamicService, "servicesContent, slug", 'servicesContent, "wrong"', "/services/[slug]"],
+    [blogPage, "!post", "!params", "/blog/[slug]"],
+  ]) {
+    const files = shopFixture();
+    files[path] = files[path].replace(from, to);
+    assert.ok(checkPageMetadata(files).includes(route + ": missing canonical metadata"));
+  }
+});
+
+test("reports missing sitemap spreads even when a path is unresolvable", () => {
+  const files = shopFixture();
+  files[sitemapPath] = files[sitemapPath].replace("...serviceRoutes, ", "");
+  files[shopPathsPath] = files[shopPathsPath].replace('"/engine"', '"engine"');
+  const errors = checkPageMetadata(files);
+  assert.ok(errors.includes("sitemap must include ...serviceRoutes"));
+  assert.ok(errors.includes("src/app/sitemap.ts: cannot resolve staticRoutes path"));
+});
+
+test("rejects service URL drift and stale dynamic service entries", () => {
+  const files = shopFixture();
+  files[sitemapPath] = files[sitemapPath].replace("/services/", "/other/");
+  assert.ok(checkPageMetadata(files).includes("src/app/sitemap.ts: cannot resolve serviceRoutes URLs"));
+  files[sitemapPath] = shopFixture()[sitemapPath];
+  files["src/lib/services-content.ts"] = "export const servicesContent = {};";
+  assert.ok(checkPageMetadata(files).includes("/services/google-ads: service sitemap entry has no page"));
 });
