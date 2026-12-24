@@ -336,4 +336,35 @@ for (const [path, original, replacement, message] of [
   assert.throws(() => run({ [path]: changed }), message);
 }
 
+const regularRobots = "robots: { index: true, follow: true },";
+const withOtherMetadata = (properties) => {
+  const changed = real[layoutPath].replace(regularRobots,
+    regularRobots + "\n  other: { " + properties + " },");
+  assert.notEqual(changed, real[layoutPath]);
+  return changed;
+};
+
+assert.deepEqual(run({ [layoutPath]: withOtherMetadata('"example-verification": "synthetic"') }), run());
+for (const name of ["robots", "googlebot", "GoogleBot-News"]) {
+  assert.throws(() => run({
+    [layoutPath]: withOtherMetadata(`"${name}": "noindex, nofollow"`),
+  }), /metadata\.other must not declare a second crawler directive/);
+}
+
+for (const [original, replacement, message] of [
+  ['founder: { "@id": FOUNDER_ID }',
+    'founder: { "@id": "https://preview.example.invalid/#founder" }', /Organization\.founder @id/],
+  ['publisher: { "@id": ORG_ID }',
+    'publisher: { "@id": "https://preview.example.invalid/#organization" }', /WebSite\.publisher @id/],
+  ['worksFor: { "@id": ORG_ID }', 'worksFor: { "@id": WEBSITE_ID }', /Person\.worksFor @id/],
+  ['url: `${site.url}/about`',
+    'url: "https://preview.example.invalid/about"', /Person url must be the \/about page/],
+  ['url: `${site.url}/about`',
+    'url: `${site.url}/contact`', /Person url must be the \/about page/],
+]) {
+  const changed = real[layoutPath].replace(original, replacement);
+  assert.notEqual(changed, real[layoutPath], `Test must change ${original}`);
+  assert.throws(() => run({ [layoutPath]: changed }), message);
+}
+
 console.log("Technical SEO guard passed all positive and negative cases.");

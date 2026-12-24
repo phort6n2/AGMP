@@ -240,11 +240,26 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   }
   assert.equal(robotsMetadata.size, 2, "metadata robots must contain only index and follow directives");
 
+  if (metadata.has("other")) {
+    const other = objectProperties(unwrap(metadata.get("other")), "metadata.other");
+    const crawlerNames = new Set(["robots", "googlebot", "googlebot-news"]);
+    for (const name of other.keys()) {
+      assert.ok(!crawlerNames.has(name.trim().toLowerCase()),
+        `metadata.other must not declare a second crawler directive (${name})`);
+    }
+  }
+
   const jsonLd = objectProperties(variableInitializer(layoutSource.statements, "jsonLd"), "jsonLd");
   const graph = jsonLd.get("@graph");
   assert.ok(graph && ts.isArrayLiteralExpression(graph), "jsonLd must define an @graph array");
   const schemaIds = { Organization: "ORG_ID", WebSite: "WEBSITE_ID", Person: "FOUNDER_ID" };
-  assertNamedImports(layoutSource, "@/lib/schema", Object.values(schemaIds));
+  const imports = assertNamedImports(layoutSource, "@/lib/schema", Object.values(schemaIds));
+  const schemaIdImports = new Map(imports.map((specifier) => [specifier.name.text, specifier]));
+  const schemaLinks = {
+    Organization: ["founder", "FOUNDER_ID"],
+    WebSite: ["publisher", "ORG_ID"],
+    Person: ["worksFor", "ORG_ID"],
+  };
   const graphNodes = graph.elements.map((element) =>
     objectProperties(element, "jsonLd @graph node", "sameAs"));
   for (const [kind, id] of Object.entries(schemaIds)) {
@@ -253,10 +268,29 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
       return type && ts.isStringLiteral(type) && type.text === kind;
     });
     assert.equal(nodes.length, 1, `Expected one ${kind} schema node`);
-    assert.ok(isIdentifier(nodes[0].get("@id"), id), `${kind} @id must reference ${id}`);
-    if (kind !== "Person") {
-      assert.ok(isSiteUrl(nodes[0].get("url")), `${kind} url must be site.url`);
-      assertSharedSiteUrl(checker, nodes[0].get("url"), layoutSite);
+    const node = nodes[0];
+    const nodeId = node.get("@id");
+    assert.ok(isIdentifier(nodeId, id), `${kind} @id must reference ${id}`);
+    assertBinding(checker, nodeId, schemaIdImports.get(id), `${kind} @id must use the schema import`);
+
+    const [property, targetId] = schemaLinks[kind];
+    const link = objectProperties(unwrap(node.get(property)), `${kind}.${property}`);
+    const reference = unwrap(link.get("@id"));
+    assert.ok(isIdentifier(reference, targetId), `${kind}.${property} @id must reference ${targetId}`);
+    assertBinding(checker, reference, schemaIdImports.get(targetId),
+      `${kind}.${property} @id must use the schema import`);
+
+    const nodeUrl = unwrap(node.get("url"));
+    if (kind === "Person") {
+      assert.ok(nodeUrl && ts.isTemplateExpression(nodeUrl) &&
+        nodeUrl.head.text === "" && nodeUrl.templateSpans.length === 1 &&
+        nodeUrl.templateSpans[0].literal.text === "/about" &&
+        isSiteUrl(nodeUrl.templateSpans[0].expression),
+      "Person url must be the /about page derived from site.url");
+      assertSharedSiteUrl(checker, nodeUrl.templateSpans[0].expression, layoutSite);
+    } else {
+      assert.ok(isSiteUrl(nodeUrl), `${kind} url must be site.url`);
+      assertSharedSiteUrl(checker, nodeUrl, layoutSite);
     }
   }
 
