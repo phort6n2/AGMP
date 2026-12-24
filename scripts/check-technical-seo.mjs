@@ -6,6 +6,7 @@ import ts from "typescript";
 const requiredFiles = [
   "src/lib/site.ts",
   "src/lib/schema.ts",
+  "src/lib/shop-paths.ts",
   "src/app/layout.tsx",
   "src/app/robots.ts",
   "src/app/sitemap.ts",
@@ -130,13 +131,13 @@ function returnedValue(body, context) {
   return unwrap(last.expression);
 }
 
-function mappedObject(initializer, name) {
+function mapCallback(initializer, name) {
   assert.ok(initializer && ts.isCallExpression(initializer) &&
     ts.isPropertyAccessExpression(initializer.expression) &&
     initializer.expression.name.text === "map", `${name} must map to sitemap entries`);
   const callback = initializer.arguments[0];
   assert.ok(callback && ts.isArrowFunction(callback), `${name} must have a map callback`);
-  return returnedValue(callback.body, name);
+  return callback;
 }
 
 function isIdentifier(node, name) {
@@ -292,6 +293,12 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     "engine", "checkup", "calculator", "caseStudy",
   ]);
   const shopPathsByName = new Map(shopPathImports.map((specifier) => [specifier.name.text, specifier]));
+  const shopPathsSource = program.getSourceFile("src/lib/shop-paths.ts");
+  for (const name of shopPathsByName.keys()) {
+    const path = unwrap(exportedConstInitializer(checker, shopPathsSource, name));
+    assert.ok(ts.isStringLiteralLike(path) && path.text.startsWith("/"),
+      `Exported sitemap path ${name} must be a literal starting with /`);
+  }
   const sitemapBody = defaultRouteBody(sitemapSource, "sitemap");
   const base = variableInitializer(sitemapBody.statements, "base");
   assert.ok(isSiteUrl(base), "Sitemap base must be site.url");
@@ -303,7 +310,8 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   };
   for (const [name, expected] of Object.entries(routeUrls)) {
     const initializer = variableInitializer(sitemapBody.statements, name);
-    const entry = mappedObject(initializer, name);
+    const callback = mapCallback(initializer, name);
+    const entry = returnedValue(callback.body, name);
     if (name === "staticRoutes") {
       const paths = unwrap(initializer.expression.expression);
       assert.ok(ts.isArrayLiteralExpression(paths), "staticRoutes must map a literal path array");
@@ -327,6 +335,10 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
       `${name} sitemap entries must use the canonical base`);
     assertBinding(checker, entryUrl.templateSpans[0].expression, base.parent,
       `${name} sitemap entries must use the canonical base without shadowing`);
+    if (name === "staticRoutes") {
+      assertBinding(checker, entryUrl.templateSpans[1].expression, callback.parameters[0],
+        "Static sitemap URLs must use the first map parameter as their path");
+    }
   }
   const sitemapOutput = returnedValue(sitemapBody, "sitemap");
   const routeNames = Object.keys(routeUrls);

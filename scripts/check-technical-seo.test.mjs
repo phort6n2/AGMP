@@ -5,6 +5,7 @@ import { checkTechnicalSeo } from "./check-technical-seo.mjs";
 const paths = [
   "src/lib/site.ts",
   "src/lib/schema.ts",
+  "src/lib/shop-paths.ts",
   "src/app/layout.tsx",
   "src/app/robots.ts",
   "src/app/sitemap.ts",
@@ -16,7 +17,7 @@ const run = (changes = {}) =>
 
 assert.deepEqual(run(), {
   canonical: "https://autoglassmarketingpros.com",
-  files: 5,
+  files: 6,
 });
 
 assert.throws(
@@ -168,6 +169,20 @@ for (const id of ["ORG_ID", "WEBSITE_ID", "FOUNDER_ID"]) {
     [schemaPath]: localId + `\nconst previewId = "https://preview.example.invalid/#preview";\nexport { previewId as ${id} };\n`,
   }), new RegExp(`${id} must be a directly exported const`));
 }
+
+const shopPathsPath = "src/lib/shop-paths.ts";
+for (const name of ["engine", "checkup", "calculator", "caseStudy"]) {
+  const relativeShopPath = real[shopPathsPath].replace(`export const ${name} = "/`, `export const ${name} = "`);
+  assert.notEqual(relativeShopPath, real[shopPathsPath]);
+  assert.throws(() => run({ [shopPathsPath]: relativeShopPath }),
+    new RegExp(`Exported sitemap path ${name} must be a literal starting with /`));
+}
+
+const transformedSitemap = real[sitemapPath]
+  .replace('].map((path) => ({', '].map((route) => {\n    const path = route.slice(1);\n    return {')
+  .replace('  }));\n\n  const serviceRoutes', '    };\n  });\n\n  const serviceRoutes');
+assert.notEqual(transformedSitemap, real[sitemapPath]);
+assert.throws(() => run({ [sitemapPath]: transformedSitemap }), /first map parameter/);
 
 const httpSitemap = real[sitemapPath].replace(
   "const base = site.url;",
