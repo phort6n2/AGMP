@@ -134,4 +134,72 @@ for (const [path, original, message] of [
   assert.throws(() => run({ [path]: changed }), message);
 }
 
-console.log("Technical SEO guard passed 18 positive and negative cases.");
+const robotsPath = "src/app/robots.ts";
+for (const [path, original, replacement, message] of [
+  [
+    robotsPath,
+    "  return {",
+    '  if (process.env.NODE_ENV === "production") return { rules: { userAgent: "*", disallow: "/" } };\n  return {',
+    /robots must have one final return/,
+  ],
+  [
+    layoutPath,
+    "robots: { index: true, follow: true },",
+    'robots: { index: true, follow: true },\n  ...(process.env.NODE_ENV === "production" && { robots: { index: false, follow: false } }),',
+    /metadata has an unsupported spread property/,
+  ],
+  [
+    layoutPath,
+    "url: site.url,\n    title:",
+    'url: "https://preview.example.invalid",\n    title:',
+    /metadata\.openGraph\.url must be site\.url/,
+  ],
+  [
+    layoutPath,
+    '"@id": ORG_ID,',
+    '"@id": "https://preview.example.invalid/#organization",',
+    /Organization @id must reference ORG_ID/,
+  ],
+  [
+    sitemapPath,
+    "return [...staticRoutes, ...serviceRoutes, ...postRoutes];",
+    'return [...staticRoutes, ...serviceRoutes, ...postRoutes].map((entry) => ({ ...entry, url: entry.url.replace("https://", "http://") }));',
+    /sitemap must return the staticRoutes, serviceRoutes, and postRoutes arrays directly/,
+  ],
+  [
+    sitemapPath,
+    "  const base = site.url;",
+    "  if (process.env.PREVIEW) return [];\n  const base = site.url;",
+    /sitemap must have one final return/,
+  ],
+  [
+    sitemapPath,
+    "return [...staticRoutes, ...serviceRoutes, ...postRoutes];",
+    "return [...staticRoutes, ...serviceRoutes];",
+    /sitemap must return the staticRoutes, serviceRoutes, and postRoutes arrays directly/,
+  ],
+  [
+    sitemapPath,
+    "{ lastModified: d }",
+    '{ lastModified: d, url: "http://preview.example.invalid" }',
+    /postRoutes sitemap entry has an unsupported spread property/,
+  ],
+  [
+    robotsPath,
+    'allow: "/"',
+    'allow: "/", ["dis" + "allow"]: "/"',
+    /robots rules must use static property names/,
+  ],
+  [
+    layoutPath,
+    'import { ORG_ID, WEBSITE_ID, FOUNDER_ID } from "@/lib/schema";',
+    'import { WEBSITE_ID as ORG_ID, FOUNDER_ID, ORG_ID as WEBSITE_ID } from "@/lib/schema";',
+    /ORG_ID must be imported from @\/lib\/schema/,
+  ],
+]) {
+  const changed = real[path].replace(original, replacement);
+  assert.notEqual(changed, real[path], `Test must change ${original}`);
+  assert.throws(() => run({ [path]: changed }), message);
+}
+
+console.log("Technical SEO guard passed all positive and negative cases.");

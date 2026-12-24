@@ -26,17 +26,52 @@ function variableInitializer(statements, name) {
   return declarations[0].initializer;
 }
 
-function objectProperty(object, name) {
-  assert.ok(object && ts.isObjectLiteralExpression(object), `Expected an object containing ${name}`);
-  const properties = object.properties.filter(
-    (property) => property.name &&
+function unwrap(expression) {
+  while (expression && ts.isParenthesizedExpression(expression)) {
+    expression = expression.expression;
+  }
+  return expression;
+}
+
+function isLiteralSpreadBranch(expression, allowedKey) {
+  const object = unwrap(expression);
+  return ts.isObjectLiteralExpression(object) && object.properties.every(
+    (property) => ts.isPropertyAssignment(property) &&
       (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) &&
-      property.name.text === name,
+      property.name.text === allowedKey,
   );
-  if (properties.length === 0) return undefined;
-  assert.equal(properties.length, 1, `Expected one property named ${name}`);
-  assert.ok(ts.isPropertyAssignment(properties[0]), `Expected a value for ${name}`);
-  return properties[0].initializer;
+}
+
+function isAllowedSpread(spread, allowedKey) {
+  const expression = unwrap(spread.expression);
+  if (ts.isConditionalExpression(expression)) {
+    return isLiteralSpreadBranch(expression.whenTrue, allowedKey) &&
+      isLiteralSpreadBranch(expression.whenFalse, allowedKey);
+  }
+  return ts.isBinaryExpression(expression) &&
+    expression.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken &&
+    isLiteralSpreadBranch(expression.right, allowedKey);
+}
+
+// Protect the declared literal shape. This AST check does not execute application
+// modules or follow mutations and side effects through arbitrary expressions.
+function objectProperties(object, context, allowedSpreadKey) {
+  assert.ok(object && ts.isObjectLiteralExpression(object), `${context} must be an object literal`);
+  const properties = new Map();
+  for (const property of object.properties) {
+    if (ts.isSpreadAssignment(property)) {
+      assert.ok(allowedSpreadKey && isAllowedSpread(property, allowedSpreadKey),
+        `${context} has an unsupported spread property`);
+      continue;
+    }
+    assert.ok(ts.isIdentifier(property.name) || ts.isStringLiteral(property.name) ||
+      ts.isNumericLiteral(property.name), `${context} must use static property names`);
+    const name = property.name.text;
+    assert.ok(!properties.has(name), `${context} has duplicate property ${name}`);
+    assert.ok(ts.isPropertyAssignment(property), `${context}.${name} must have an explicit value`);
+    properties.set(name, property.initializer);
+  }
+  return properties;
 }
 
 function functionBody(statements, name) {
@@ -47,13 +82,14 @@ function functionBody(statements, name) {
   return declaration.body;
 }
 
-function returnedValue(body) {
-  if (!ts.isBlock(body)) {
-    return ts.isParenthesizedExpression(body) ? body.expression : body;
-  }
-  const returns = body.statements.filter(ts.isReturnStatement);
-  assert.equal(returns.length, 1, "Expected one return value");
-  return returns[0].expression;
+function returnedValue(body, context) {
+  if (!ts.isBlock(body)) return unwrap(body);
+  const last = body.statements.at(-1);
+  assert.ok(last && ts.isReturnStatement(last) &&
+    body.statements.slice(0, -1).every((statement) =>
+      ts.isVariableStatement(statement) && statement.declarationList.flags & ts.NodeFlags.Const),
+  `${context} must have one final return preceded only by const declarations`);
+  return unwrap(last.expression);
 }
 
 function mappedObject(initializer, name) {
@@ -62,12 +98,30 @@ function mappedObject(initializer, name) {
     initializer.expression.name.text === "map", `${name} must map to sitemap entries`);
   const callback = initializer.arguments[0];
   assert.ok(callback && ts.isArrowFunction(callback), `${name} must have a map callback`);
-  return returnedValue(callback.body);
+  return returnedValue(callback.body, name);
+}
+
+function isIdentifier(node, name) {
+  return node && ts.isIdentifier(node) && node.text === name;
+}
+
+function assertNamedImports(source, moduleName, names) {
+  const declarations = source.statements.filter((statement) =>
+    ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier) &&
+    statement.moduleSpecifier.text === moduleName && statement.importClause &&
+    !statement.importClause.isTypeOnly);
+  const imports = declarations.flatMap(({ importClause: { namedBindings } }) =>
+    namedBindings && ts.isNamedImports(namedBindings) ? [...namedBindings.elements] : []);
+  for (const name of names) {
+    assert.ok(imports.some((specifier) => !specifier.isTypeOnly && specifier.name.text === name &&
+      (!specifier.propertyName || specifier.propertyName.text === name)),
+    `${name} must be imported from ${moduleName}`);
+  }
 }
 
 function isSiteUrl(node) {
   return node && ts.isPropertyAccessExpression(node) &&
-    ts.isIdentifier(node.expression) && node.expression.text === "site" &&
+    isIdentifier(node.expression, "site") &&
     node.name.text === "url" && !node.questionDotToken;
 }
 
@@ -79,9 +133,11 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   const robots = files["src/app/robots.ts"];
   const sitemap = files["src/app/sitemap.ts"];
 
-  const config = variableInitializer(parseSource("site.ts", site).statements, "site");
-  const url = objectProperty(config, "url");
-  const domain = objectProperty(config, "domain");
+  const config = objectProperties(
+    variableInitializer(parseSource("site.ts", site).statements, "site"), "site",
+  );
+  const url = config.get("url");
+  const domain = config.get("domain");
   assert.ok(url && ts.isStringLiteral(url), "site.url must be a string literal");
   assert.ok(domain && ts.isStringLiteral(domain), "site.domain must be a string literal");
 
@@ -105,29 +161,41 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   }
 
   const layoutSource = parseSource("layout.tsx", layout);
-  const metadata = variableInitializer(layoutSource.statements, "metadata");
-  const metadataBase = objectProperty(metadata, "metadataBase");
+  const metadata = objectProperties(
+    variableInitializer(layoutSource.statements, "metadata"), "metadata",
+  );
+  const metadataBase = metadata.get("metadataBase");
   assert.ok(metadataBase && ts.isNewExpression(metadataBase) &&
     ts.isIdentifier(metadataBase.expression) && metadataBase.expression.text === "URL" &&
     metadataBase.arguments?.length === 1 && isSiteUrl(metadataBase.arguments[0]),
   "metadataBase must be new URL(site.url)");
 
-  const robotsMetadata = objectProperty(metadata, "robots");
+  const openGraph = objectProperties(metadata.get("openGraph"), "metadata.openGraph");
+  assert.ok(isSiteUrl(openGraph.get("url")), "metadata.openGraph.url must be site.url");
+
+  const robotsMetadata = objectProperties(metadata.get("robots"), "metadata.robots");
   for (const directive of ["index", "follow"]) {
-    assert.equal(objectProperty(robotsMetadata, directive)?.kind, ts.SyntaxKind.TrueKeyword,
+    assert.equal(robotsMetadata.get(directive)?.kind, ts.SyntaxKind.TrueKeyword,
       `metadata robots.${directive} must be true`);
   }
 
-  const graph = objectProperty(variableInitializer(layoutSource.statements, "jsonLd"), "@graph");
+  const jsonLd = objectProperties(variableInitializer(layoutSource.statements, "jsonLd"), "jsonLd");
+  const graph = jsonLd.get("@graph");
   assert.ok(graph && ts.isArrayLiteralExpression(graph), "jsonLd must define an @graph array");
-  for (const kind of ["Organization", "WebSite"]) {
-    const nodes = graph.elements.filter((element) => {
-      if (!ts.isObjectLiteralExpression(element)) return false;
-      const type = objectProperty(element, "@type");
+  const schemaIds = { Organization: "ORG_ID", WebSite: "WEBSITE_ID", Person: "FOUNDER_ID" };
+  assertNamedImports(layoutSource, "@/lib/schema", Object.values(schemaIds));
+  const graphNodes = graph.elements.map((element) =>
+    objectProperties(element, "jsonLd @graph node", "sameAs"));
+  for (const [kind, id] of Object.entries(schemaIds)) {
+    const nodes = graphNodes.filter((node) => {
+      const type = node.get("@type");
       return type && ts.isStringLiteral(type) && type.text === kind;
     });
     assert.equal(nodes.length, 1, `Expected one ${kind} schema node`);
-    assert.ok(isSiteUrl(objectProperty(nodes[0], "url")), `${kind} url must be site.url`);
+    assert.ok(isIdentifier(nodes[0].get("@id"), id), `${kind} @id must reference ${id}`);
+    if (kind !== "Person") {
+      assert.ok(isSiteUrl(nodes[0].get("url")), `${kind} url must be site.url`);
+    }
   }
 
   const schemaSource = parseSource("schema.ts", schema);
@@ -141,27 +209,39 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   }
 
   const robotsSource = parseSource("robots.ts", robots);
-  const robotsOutput = returnedValue(functionBody(robotsSource.statements, "robots"));
-  const rules = objectProperty(robotsOutput, "rules");
-  assert.equal(objectProperty(rules, "userAgent")?.getText(), '"*"', "robots must cover all agents");
-  assert.equal(objectProperty(rules, "allow")?.getText(), '"/"', "robots must allow crawling");
-  assert.equal(objectProperty(rules, "disallow"), undefined, "public robots rules must not block crawling");
-  assert.equal(objectProperty(robotsOutput, "sitemap")?.getText(),
+  const robotsOutput = objectProperties(
+    returnedValue(functionBody(robotsSource.statements, "robots"), "robots"), "robots output",
+  );
+  const rules = objectProperties(robotsOutput.get("rules"), "robots rules");
+  assert.equal(rules.get("userAgent")?.getText(), '"*"', "robots must cover all agents");
+  assert.equal(rules.get("allow")?.getText(), '"/"', "robots must allow crawling");
+  assert.ok(!rules.has("disallow"), "public robots rules must not block crawling");
+  assert.equal(robotsOutput.get("sitemap")?.getText(),
     '`${site.url}/sitemap.xml`', "robots sitemap must be derived from site.url");
 
   const sitemapSource = parseSource("sitemap.ts", sitemap);
   const sitemapBody = functionBody(sitemapSource.statements, "sitemap");
   assert.ok(isSiteUrl(variableInitializer(sitemapBody.statements, "base")),
     "Sitemap base must be site.url");
-  for (const [name, expected] of Object.entries({
+  const routeUrls = {
     staticRoutes: '`${base}${path}`',
     serviceRoutes: '`${base}/services/${slug}`',
     postRoutes: '`${base}/blog/${post.slug}`',
-  })) {
-    const entries = mappedObject(variableInitializer(sitemapBody.statements, name), name);
-    assert.equal(objectProperty(entries, "url")?.getText(), expected,
+  };
+  for (const [name, expected] of Object.entries(routeUrls)) {
+    const entry = mappedObject(variableInitializer(sitemapBody.statements, name), name);
+    const properties = objectProperties(entry, `${name} sitemap entry`,
+      name === "postRoutes" ? "lastModified" : undefined);
+    assert.equal(properties.get("url")?.getText(), expected,
       `${name} sitemap entries must use the canonical base`);
   }
+  const sitemapOutput = returnedValue(sitemapBody, "sitemap");
+  const routeNames = Object.keys(routeUrls);
+  assert.ok(sitemapOutput && ts.isArrayLiteralExpression(sitemapOutput) &&
+    sitemapOutput.elements.length === routeNames.length &&
+    sitemapOutput.elements.every((element, index) =>
+      ts.isSpreadElement(element) && isIdentifier(element.expression, routeNames[index])),
+  "sitemap must return the staticRoutes, serviceRoutes, and postRoutes arrays directly");
 
   return { canonical: canonical.origin, files: requiredFiles.length };
 }
