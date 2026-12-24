@@ -5,6 +5,7 @@ import { Container, Button, Eyebrow } from "@/components/ui";
 import { IconArrow, IconMail, IconMessage, IconSearch } from "@/components/Icons";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import { site } from "@/lib/site";
+import { brandImage } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
     "Contact Auto Glass Marketing Pros for a free shop marketing audit, or reach founder Matt Lubbes directly by text or email.",
   alternates: { canonical: "/contact-us" },
   openGraph: {
+    images: [brandImage],
     title: `Contact ${site.name}`,
     description: "Start with a free auto glass marketing audit, text Matt, or send an email.",
     url: `${site.url}/contact-us`,
@@ -23,7 +25,7 @@ const contactOptions = [
   {
     title: "Start with the free audit",
     description:
-      "Show us your shop and market. We will look at the places drivers find you and point out the clearest opportunities.",
+      "Get a starting picture of how your shop appears in local search.",
     href: "/audit",
     label: "Start your free audit",
     icon: IconSearch,
@@ -80,7 +82,7 @@ export default function ContactPage() {
             <span className="text-gradient">auto glass business.</span>
           </>
         }
-        subtitle="Start with a free audit, text Matt directly or send an email. No call center and no generic agency handoff."
+        subtitle="Start with a free audit, text Matt directly or send an email."
       >
         <Button href="/audit" size="lg" withArrow>
           Start Your Free Audit
@@ -98,23 +100,23 @@ export default function ContactPage() {
                 </>
               );
               const linkClass =
-                "mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-glass-200 transition-colors hover:text-white";
+                "mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-rust underline-offset-4 hover:text-shop hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust";
               return (
                 <div
                   key={option.title}
-                  className={`flex h-full flex-col rounded-3xl border p-7 sm:p-8 ${
+                  className={`flex h-full flex-col rounded-xl border p-7 sm:p-8 ${
                     option.primary
-                      ? "border-glass-300/30 bg-glass-500/10"
+                      ? "border-rule bg-wash"
                       : "glass-card"
                   }`}
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-glass-500/15 text-glass-300">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-paper text-rust">
                     <option.icon className="h-6 w-6" />
                   </span>
-                  <h2 className="mt-5 font-display text-2xl font-bold text-white">
+                  <h2 className="mt-5 font-display text-2xl font-bold text-shop">
                     {option.title}
                   </h2>
-                  <p className="mt-3 flex-1 leading-relaxed text-ink-300">
+                  <p className="mt-3 flex-1 leading-relaxed text-copy">
                     {option.description}
                   </p>
                   {option.href.startsWith("/") ? (
@@ -135,27 +137,27 @@ export default function ContactPage() {
 
       <section className="pb-20 sm:pb-24">
         <Container>
-          <div className="mx-auto max-w-3xl rounded-3xl border border-white/10 bg-ink-800/70 p-7 sm:p-10">
+          <div className="mx-auto max-w-3xl rounded-xl border border-rule bg-white p-7 sm:p-10">
             <Eyebrow>What happens next</Eyebrow>
-            <h2 className="mt-3 font-display text-3xl font-bold text-white">
-              A useful first conversation, not a pressure pitch.
+            <h2 className="mt-3 font-display text-3xl font-bold text-shop">
+              What we’ll discuss
             </h2>
-            <div className="mt-6 grid gap-6 text-ink-300 sm:grid-cols-3">
+            <div className="mt-6 grid gap-6 text-copy sm:grid-cols-3">
               {[
                 ["01", "We learn your market", "Your shop, service area, best jobs and current lead sources."],
                 ["02", "We find the gaps", "Visibility, conversion and tracking problems that are holding the shop back."],
                 ["03", "You get a clear next step", "What to fix first, whether or not you decide to work with us."],
               ].map(([number, title, body]) => (
                 <div key={number}>
-                  <p className="font-display text-sm font-bold text-glass-300">{number}</p>
-                  <h3 className="mt-2 font-display text-lg font-bold text-white">{title}</h3>
+                  <p className="font-display text-sm font-bold text-rust">{number}</p>
+                  <h3 className="mt-2 font-display text-lg font-bold text-shop">{title}</h3>
                   <p className="mt-2 text-sm leading-relaxed">{body}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-8 border-t border-white/10 pt-6 text-sm text-ink-300">
+            <p className="mt-8 border-t border-rule pt-6 text-sm text-copy">
               Prefer to look around first? Read how the{" "}
-              <Link href="/framework" className="font-semibold text-glass-200 hover:text-white">
+              <Link href="/framework" className="font-semibold text-rust underline underline-offset-4 hover:text-shop focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust">
                 Auto Glass Marketing Framework
               </Link>{" "}
               works, then come back when you are ready.

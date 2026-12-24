@@ -15,15 +15,15 @@ export default function PrivacyPage() {
       <PageHeader eyebrow="Legal" title="Privacy Policy" />
       <section className="pb-20">
         <Container>
-          <div className="mx-auto max-w-3xl space-y-6 text-ink-300">
-            <p className="text-sm text-ink-500">Last updated: July 2026</p>
+          <div className="mx-auto max-w-3xl space-y-6 text-copy">
+            <p className="text-sm text-copy">Last updated: July 2026</p>
             <p>
               {site.name} (&quot;we,&quot; &quot;us&quot;) respects your privacy.
               This policy explains what information we collect and how we use it.
               This is a starting template. Please have it reviewed by a
               qualified professional before relying on it.
             </p>
-            <h2 className="font-display text-xl font-bold text-white">
+            <h2 className="font-display text-xl font-bold text-shop">
               Information we collect
             </h2>
             <p>
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
               details you provide, such as your name, shop name, email, and
               phone number, so we can respond to your request.
             </p>
-            <h2 className="font-display text-xl font-bold text-white">
+            <h2 className="font-display text-xl font-bold text-shop">
               How we use it
             </h2>
             <p>
@@ -39,7 +39,7 @@ export default function PrivacyPage() {
               and the services you asked about. We do not sell your personal
               information.
             </p>
-            <h2 className="font-display text-xl font-bold text-white">
+            <h2 className="font-display text-xl font-bold text-shop">
               Analytics &amp; cookies
             </h2>
             <p>
@@ -47,12 +47,12 @@ export default function PrivacyPage() {
               our site so we can improve it. These tools may set cookies in your
               browser.
             </p>
-            <h2 className="font-display text-xl font-bold text-white">Contact</h2>
+            <h2 className="font-display text-xl font-bold text-shop">Contact</h2>
             <p>
               Questions about this policy? Email us at{" "}
               <a
                 href={`mailto:${site.email}`}
-                className="text-glass-200 hover:text-white"
+                className="text-rust hover:text-rust"
               >
                 {site.email}
               </a>

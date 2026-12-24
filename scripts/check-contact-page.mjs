@@ -1,19 +1,50 @@
+// Run after the production build with Node 24.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { site } from "../src/lib/site.ts";
 
-const source = readFileSync(new URL("../src/app/contact-us/page.tsx", import.meta.url), "utf8");
+function readBuild(path) {
+  return readFileSync(new URL("../.next/" + path, import.meta.url), "utf8");
+}
 
-assert.match(source, /alternates:\s*\{ canonical: "\/contact-us" \}/);
-assert.match(source, /"@type": "ContactPage"/);
-assert.match(source, /breadcrumbs\(\[\{ name: "Contact", path: "\/contact-us" \}\]\)/);
-assert.match(source, /href: site\.smsHref/);
-assert.match(source, /href: `mailto:\$\{site\.email\}`/);
-assert.match(source, /href: "\/audit"/);
-assert.match(source, /title: "Contact"/);
-assert.match(source, /option\.href\.startsWith\("\/"\)/);
-assert.match(source, /label: `Email \$\{site\.owner\.split\(" "\)\[0\]\}`/);
-assert.match(source, /border-white\/10 pt-6 text-sm text-ink-300/);
-assert.doesNotMatch(source, /tel:/, "the site promises text and email, not phone support");
-assert.doesNotMatch(source, /within \d+|same day|24 hours/i, "do not invent a response-time promise");
+function markup(html) {
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+}
 
-console.log("Contact page source checks passed");
+function links(html) {
+  return [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)]
+    .map(([, href]) => href.replaceAll("&amp;", "&"));
+}
+
+const contactPath = "/contact-us";
+const contactUrl = site.url + contactPath;
+const contact = readBuild("server/app/contact-us.html");
+const contactMarkup = markup(contact);
+const main = contactMarkup.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
+assert.ok(main, "contact page has a main region");
+assert.equal([...main.matchAll(/<h1\b/gi)].length, 1);
+assert.ok(contactMarkup.includes('<link rel="canonical" href="' + contactUrl + '"'));
+assert.ok(contactMarkup.includes("<title>Contact | " + site.name + "</title>"));
+
+const destinations = links(main);
+assert.ok(destinations.includes("/audit"), "contact page links to the audit");
+assert.ok(destinations.includes(site.smsHref), "text opens the agency SMS destination");
+assert.ok(destinations.includes("mailto:" + site.email), "email opens the agency inbox");
+assert.ok(!destinations.some(href => href.startsWith("tel:")), "contact page offers no call CTA");
+assert.doesNotMatch(main, /<form\b/i);
+
+const graphs = [...contact.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
+  .flatMap(([, value]) => JSON.parse(value)["@graph"] ?? []);
+assert.ok(graphs.some(node => node["@type"] === "ContactPage" && node.url === contactUrl));
+assert.ok(graphs.some(node => node["@type"] === "BreadcrumbList" && node.itemListElement.at(-1)?.item === contactUrl));
+
+const home = markup(readBuild("server/app/index.html"));
+const footer = home.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/i)?.[1];
+assert.ok(footer && links(footer).includes(contactPath), "home footer links to contact");
+assert.ok(readBuild("server/app/sitemap.xml.body").includes("<loc>" + contactUrl + "</loc>"), "sitemap lists /contact-us");
+
+const redirects = JSON.parse(readBuild("routes-manifest.json")).redirects;
+assert.ok(redirects.some(rule => rule.source === "/contact" && rule.destination === "/audit" && rule.statusCode === 308));
+assert.ok(!redirects.some(rule => new RegExp(rule.regex).test(contactPath)), "no redirect shadows the contact page");
+
+console.log("Built contact page, footer discovery, sitemap and redirect checks passed");

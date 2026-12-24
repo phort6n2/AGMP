@@ -21,6 +21,34 @@ export type Block =
 
 export const posts: Post[] = [
   {
+    slug: "measure-auto-glass-marketing",
+    title: "How to measure auto glass marketing from search to booked job",
+    category: "Shop reporting",
+    date: "2026-12-22",
+    readingTime: "3 min read",
+    excerpt: "A monthly review for shop owners. Separate visibility, inquiries and bookings so you know where to look when the schedule slows down.",
+    relatedService: { slug: "google-ads", anchor: "Google Ads for auto glass shops" },
+    relatedGuide: { href: "/tools/auto-glass-lead-calculator", anchor: "Calculate ad cost per booked job" },
+    body: [
+      { type: "p", text: "Your calendar has gaps next week. Before you buy more clicks, find the first place where this month looks different. Use two complete months and keep the service area and job type the same. Compare the same month last year too if storms or seasonal travel affect your business." },
+      { type: "h2", text: "Start with one service and one town" },
+      { type: "p", text: "Take windshield replacements in your busiest town. Write down the service page and the searches you expect a driver to use. Keep chip repairs in a separate row. One hailstorm can change the mix enough to hide a problem with your regular replacement work." },
+      { type: "ul", items: [
+        "Visibility — record impressions, clicks and average position for that page and those searches in Search Console. Compare map rankings from the same locations each time.",
+        "Visits — count visits to the page in your website analytics. Search clicks and visits measure different steps, so keep both.",
+        "Inquiries — count unique drivers asking for work you perform in your area. A call and form from the same person about the same job count once. Keep unanswered calls in a list to check.",
+        "Bookings — count the inquiries that became appointments. Attach late bookings to the original inquiry month and give both months the same follow-up time.",
+      ] },
+      { type: "h2", text: "Find the first number that changed" },
+      { type: "p", text: "If visibility dropped, check the old page address and whether the new one can be found. If visits held steady but requests fell, try the phone and quote paths on a small screen. If requests held steady, check callback times and the reasons drivers declined." },
+      { type: "h2", text: "Compare a real cost with a real outcome" },
+      { type: "p", text: "Here’s a hypothetical month. Spending $2,400 for 60 qualified leads comes to $40 each. When 24 book, each booked job costs $100 in ads. A different campaign at $30 per lead and one booking per five leads costs $150 per booking. The cheaper lead can cost more to put on the calendar." },
+      { type: "p", text: "Keep calls directly from ads separate from website visits. Use only ad spend and bookings you can tie to the same campaign. If you can’t identify the source, mark it unknown. With no bookings, leave cost per booking blank." },
+      { type: "h2", text: "Choose one change to check next month" },
+      { type: "p", text: "Write down what you changed, the date and the number you expect it to affect. For example, assign missed calls to one person per shift and check how many get a callback. Review completed jobs and costs separately before deciding whether to spend more." },
+    ],
+  },
+  {
     slug: "rank-in-google-map-pack-auto-glass",
     title: "How Auto Glass Shops Can Rank in the Google Map Pack",
     excerpt:

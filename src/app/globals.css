@@ -1,7 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand palette — dark, premium, "glass" inspired */
+  /* Public shop pages. Keep the ink scale for product previews. */
+  --color-navy: #0b182c;
+  --color-shop: #101f36;
+  --color-copy: #415065;
+  --color-paper: #fcfaf5;
+  --color-rule: #cfd6de;
+  --color-action: #ff783b;
+  --color-rust: #a44012;
+  --color-wash: #eef3f7;
   --color-ink-950: #05070f;
   --color-ink-900: #0a0e1a;
   --color-ink-850: #0f1424;
@@ -14,12 +22,12 @@
   --color-ink-200: #c4cbdc;
   --color-ink-100: #e6e9f2;
 
-  /* Glass accent — electric blue → cyan */
-  --color-glass-600: #0b63d6;
-  --color-glass-500: #2563eb;
-  --color-glass-400: #3b82f6;
-  --color-glass-300: #38bdf8;
-  --color-glass-200: #7dd3fc;
+  /* Existing product illustration utilities use the same warm scale. */
+  --color-glass-600: #80300e;
+  --color-glass-500: var(--color-rust);
+  --color-glass-400: var(--color-action);
+  --color-glass-300: #ffab7d;
+  --color-glass-200: #ffd3b8;
 
   /* Conversion accent — warm amber */
   --color-amber-600: #e2560f;
@@ -30,18 +38,18 @@
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: var(--font-display), var(--font-inter), ui-sans-serif,
+  --font-display: var(--font-sora), var(--font-inter), ui-sans-serif,
     system-ui, sans-serif;
 
   --radius-xl2: 1.25rem;
 
-  --shadow-glow: 0 0 60px -15px rgba(56, 189, 248, 0.45);
+  --shadow-glow: 0 0 60px -15px rgba(255, 120, 59, 0.25);
   --shadow-amber: 0 12px 30px -10px rgba(255, 107, 26, 0.55);
   --shadow-card: 0 20px 50px -25px rgba(0, 0, 0, 0.8);
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html {
@@ -49,8 +57,8 @@ html {
 }
 
 body {
-  background-color: var(--color-ink-900);
-  color: var(--color-ink-100);
+  background-color: var(--color-paper);
+  color: var(--color-shop);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -65,40 +73,39 @@ body {
 
 .bg-radial-glow {
   background:
-    radial-gradient(600px circle at 50% -10%, rgba(37, 99, 235, 0.28), transparent 60%),
-    radial-gradient(500px circle at 85% 20%, rgba(56, 189, 248, 0.18), transparent 55%);
+    radial-gradient(600px circle at 50% -10%, rgba(255, 120, 59, 0.15), transparent 60%);
 }
 
-.text-gradient {
-  background: linear-gradient(120deg, #7dd3fc 0%, #3b82f6 45%, #38bdf8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+.text-gradient { color: var(--color-shop); }
+.text-gradient-amber { color: var(--color-rust); }
 
-.text-gradient-amber {
-  background: linear-gradient(100deg, #ff8438 0%, #ff6b1a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Glassy card surface */
 .glass-card {
-  /* First layer is the cursor spotlight (Motion.tsx sets --mx / --my). */
-  background-image:
-    radial-gradient(
-      360px circle at var(--mx, 50%) var(--my, -420px),
-      rgba(56, 189, 248, 0.16),
-      transparent 50%
-    ),
-    linear-gradient(160deg, rgba(30, 39, 64, 0.7) 0%, rgba(15, 20, 36, 0.75) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  backdrop-filter: blur(8px);
+  background: white;
+  border: 1px solid var(--color-rule);
 }
 
-.glass-card:hover {
-  border-color: rgba(56, 189, 248, 0.35);
+a.glass-card:hover {
+  border-color: var(--color-rust);
+  box-shadow: 0 6px 18px #101f360c;
+}
+
+.shop-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-shop);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.shop-label::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, var(--color-action) 0 4px, transparent 4px 8px);
+  transform: skew(-22deg);
 }
 
 @keyframes float-slow {
@@ -206,8 +213,8 @@ body {
 }
 
 @keyframes mk-pulse-border {
-  0%, 100% { border-color: rgba(56, 189, 248, 0.4); }
-  50% { border-color: rgba(125, 211, 252, 0.9); }
+  0%, 100% { border-color: rgba(255, 120, 59, 0.4); }
+  50% { border-color: rgba(255, 171, 125, 0.9); }
 }
 .mk-pulse-border {
   animation:
@@ -281,7 +288,8 @@ body {
 }
 
 ::selection {
-  background: rgba(56, 189, 248, 0.3);
+  background: #ffddc9;
+  color: var(--color-navy);
 }
 
 /* Center the MyWebAudit widget's injected card within its container */
@@ -296,9 +304,9 @@ body {
   margin-right: auto;
 }
 
-/* Rendered article HTML (e.g. BabyLoveGrowth auto-posts) — dark prose */
+/* Rendered article HTML (e.g. BabyLoveGrowth auto-posts) — shop typography */
 .article-prose {
-  color: var(--color-ink-200);
+  color: var(--color-copy);
   font-size: 1.075rem;
   line-height: 1.75;
 }
@@ -309,7 +317,7 @@ body {
 .article-prose h2,
 .article-prose h3,
 .article-prose h4 {
-  color: #fff;
+  color: var(--color-shop);
   font-family: var(--font-display);
   font-weight: 700;
   line-height: 1.25;
@@ -322,16 +330,16 @@ body {
   font-size: 1.3rem;
 }
 .article-prose a {
-  color: var(--color-glass-200);
+  color: var(--color-rust);
   text-decoration: underline;
   text-underline-offset: 2px;
-  text-decoration-color: rgba(56, 189, 248, 0.4);
+  text-decoration-color: var(--color-rust);
 }
 .article-prose a:hover {
-  color: #fff;
+  color: var(--color-shop);
 }
 .article-prose strong {
-  color: #fff;
+  color: var(--color-shop);
 }
 .article-prose ul,
 .article-prose ol {
@@ -347,7 +355,7 @@ body {
   margin-top: 0.5rem;
 }
 .article-prose li::marker {
-  color: var(--color-glass-300);
+  color: var(--color-rust);
 }
 .article-prose img {
   max-width: 100%;
@@ -357,10 +365,10 @@ body {
   margin: 1.75rem 0;
 }
 .article-prose blockquote {
-  border-left: 2px solid var(--color-glass-400);
+  border-left: 2px solid var(--color-rust);
   padding-left: 1.25rem;
   font-style: italic;
-  color: #fff;
+  color: var(--color-shop);
 }
 .article-prose code {
   background: rgba(148, 163, 184, 0.14);
@@ -369,7 +377,7 @@ body {
   font-size: 0.9em;
 }
 .article-prose pre {
-  background: var(--color-ink-950);
+  background: var(--color-wash);
   border: 1px solid rgba(148, 163, 184, 0.15);
   border-radius: 0.9rem;
   padding: 1.1rem 1.25rem;
@@ -387,13 +395,13 @@ body {
 }
 .article-prose th,
 .article-prose td {
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  border: 1px solid var(--color-rule);
   padding: 0.6rem 0.85rem;
   text-align: left;
 }
 .article-prose th {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-shop);
+  background: var(--color-wash);
 }
 .article-prose iframe {
   max-width: 100%;
@@ -433,4 +441,29 @@ summary:focus-visible {
   html {
     scroll-behavior: auto;
   }
+}
+
+.shop-intro {
+  background: #fcfaf5;
+  border-bottom: 1px solid #dcdedb;
+  margin-bottom: clamp(18px, 3vw, 38px);
+}
+.shop-intro h1, .brand-title, .jobTool header h1, .brand-close h2 {
+  overflow-wrap: anywhere;
+  font: 700 clamp(42px, 5.5vw, 80px)/.99 var(--font-headline), Impact, sans-serif;
+  letter-spacing: -.022em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.shop-intro .text-gradient, .brand-title .text-gradient { color: var(--color-rust); }
+.brand-title, .jobTool header h1 { font-size: clamp(39px, 5vw, 72px); }
+.brand-close h2 { font-size: clamp(38px, 4.6vw, 60px); }
+.brand-close h2::before {
+  content: "";
+  display: block;
+  background: var(--color-action);
+  transform: skew(-22deg);
+  margin: 0 auto 1.25rem;
+  width: 52px;
+  height: 5px;
 }

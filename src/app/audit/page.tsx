@@ -1,7 +1,8 @@
+import { brandImage } from "@/lib/brand";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import type { Metadata } from "next";
-import { Container, Eyebrow } from "@/components/ui";
-import { MyWebAuditWidget } from "@/components/MyWebAuditWidget";
+import { Container } from "@/components/ui";
+import { ShopAuditWidget } from "@/components/ShopAuditWidget";
 import { AuditHeader } from "@/components/AuditHeader";
 import { AuditFooter } from "@/components/AuditFooter";
 import { IconCheck, IconChart, IconShield } from "@/components/Icons";
@@ -10,12 +11,13 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Free Auto Glass Marketing Audit",
   description:
-    "Get a free marketing audit for your auto glass shop: Map Pack position, reviews, website, and AI visibility. See exactly where you're losing jobs.",
+    "Request a free Google Business Profile audit for your auto glass shop. See how your shop appears in local searches and where you could win more calls.",
   alternates: { canonical: "/audit" },
   openGraph: {
+    images: [brandImage],
     title: "Free Auto Glass Marketing Audit",
     description:
-      "See exactly where your auto glass shop is losing jobs: Map Pack, reviews, website, and AI visibility. Free, no obligation.",
+      "Find out how your auto glass shop appears in local searches with a free Google Business Profile audit.",
     url: `${site.url}/audit`,
     type: "website",
   },
@@ -25,7 +27,7 @@ const steps = [
   {
     n: "01",
     title: "Get your free marketing audit",
-    body: "We analyze your Google Business Profile, Map Pack position, reviews, website, and AI visibility, and show you where jobs are slipping away.",
+    body: "We check your Google Business Profile and local map rankings to see where nearby drivers can find your shop.",
   },
   {
     n: "02",
@@ -74,66 +76,56 @@ export default function AuditPage() {
       <AuditHeader />
 
       {/* Hero + tool */}
-      <section className="relative overflow-hidden pt-24 pb-16 sm:pt-28">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-50" />
-        <div className="bg-radial-glow pointer-events-none absolute inset-0" />
+      <section className="relative bg-[#fcfaf5] pb-12 pt-24 text-[#101f36] sm:pb-20 sm:pt-36">
         <Container className="relative">
-          <div className="grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-center">
+          <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16">
             <div>
-              <Eyebrow>Free marketing audit</Eyebrow>
-              <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
-                See exactly where your shop is{" "}
-                <span className="text-gradient">losing jobs</span>
-              </h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
-                In 60 seconds, get a free audit of your shop&apos;s online
-                presence: Map Pack position, reviews, website, and whether
-                ChatGPT and Google&apos;s AI even know you exist. Built only for
-                auto glass shops.
+              <p className="shop-label">
+                Free marketing audit
               </p>
-              <ul className="mt-7 space-y-3">
-                {[
-                  "No cost, no obligation, no contract",
-                  "Built for auto glass: we know insurance, steering & calibration",
-                  "A real person reviews it, not just a robot",
-                ].map((point) => (
-                  <li key={point} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal/15 text-signal">
-                      <IconCheck className="h-3.5 w-3.5" />
-                    </span>
-                    <span className="text-ink-100">{point}</span>
-                  </li>
-                ))}
-              </ul>
+              <h1 className="brand-title mt-4 max-w-xl">
+                Can local drivers{" "}
+                <span className="text-[#a44012]">find your shop?</span>
+              </h1>
+              <p className="mt-4 hidden max-w-md text-xl leading-relaxed text-[#435166] sm:block">See where your shop ranks when drivers search Google Maps for auto glass repair in your service area.</p>
             </div>
 
-            {/* MyWebAudit lead widget (key 925479) — the real audit tool. */}
-            <div>
-              <MyWebAuditWidget />
+            <div className="min-w-0">
+              <ShopAuditWidget />
+              <p className="mt-4 text-center text-sm text-[#435166]">
+                Can’t find your shop?{" "}
+                <a className="inline-block py-2 font-semibold text-[#a44012] underline underline-offset-4"
+                  href={`mailto:${site.email}?subject=Free%20shop%20audit%20request`}>
+                  Email Matt for a free audit
+                </a>
+              </p>
             </div>
           </div>
         </Container>
       </section>
 
       {/* How it works */}
-      <section className="py-16 sm:py-20">
+      <section className="border-y border-[#d6d9df] bg-white py-16 text-[#101f36] sm:py-20">
         <Container>
-          <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>What happens next</Eyebrow>
-            <h2 className="mt-3 font-display text-3xl font-bold text-white sm:text-4xl">
+          <div className="max-w-2xl">
+            <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.13em] text-[#101f36]">
+              <span aria-hidden="true" className="h-1 w-8 -skew-x-12 bg-[#ff783b]" />
+              What happens next
+            </p>
+            <h2 className="mt-4 font-display text-3xl font-bold leading-tight tracking-[-0.04em] text-[#101f36] sm:text-5xl">
               From audit to booked jobs
             </h2>
           </div>
-          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {steps.map((s) => (
-              <div key={s.n} className="glass-card rounded-2xl p-6">
-                <span className="font-display text-3xl font-extrabold text-white/10">
+              <div key={s.n} className="rounded-[7px] border border-[#d6d9df] bg-[#fcfaf5] p-6">
+                <span className="font-display text-sm font-bold tracking-[0.1em] text-[#a44012]">
                   {s.n}
                 </span>
-                <h3 className="mt-2 font-display text-lg font-bold text-white">
+                <h3 className="mt-4 font-display text-lg font-bold leading-tight text-[#101f36]">
                   {s.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-300">
+                <p className="mt-3 text-sm leading-relaxed text-[#435166]">
                   {s.body}
                 </p>
               </div>
@@ -143,9 +135,9 @@ export default function AuditPage() {
       </section>
 
       {/* Trust strip */}
-      <section className="pb-20">
+      <section className="bg-[#eaf1f4] py-14 text-[#101f36] sm:py-20">
         <Container>
-          <div className="glass-card grid gap-6 rounded-3xl p-8 sm:grid-cols-3 sm:p-10">
+          <div className="grid gap-8 sm:grid-cols-3 sm:gap-12">
             {[
               {
                 icon: IconShield,
@@ -164,13 +156,13 @@ export default function AuditPage() {
               },
             ].map((t) => (
               <div key={t.title}>
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-glass-500/15 text-glass-300">
+                <span className="flex h-11 w-11 items-center justify-center rounded-[7px] border border-[#cfd6de] bg-white text-[#a44012]">
                   <t.icon className="h-5 w-5" />
                 </span>
-                <h3 className="mt-4 font-display text-lg font-bold text-white">
+                <h3 className="mt-4 font-display text-lg font-bold text-[#101f36]">
                   {t.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-300">
+                <p className="mt-3 text-sm leading-relaxed text-[#435166]">
                   {t.body}
                 </p>
               </div>

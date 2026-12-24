@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
  * Site-wide MyWebAudit loader.
  *
  * Loads mywebaudit.com/w/js/lead-widget.js on navigation and mounts the
- * AI Visibility modal (key f20501) on every page. MWA's Display Rules control
+ * AI Visibility modal (key f20501) outside /audit. MWA's Display Rules control
  * the trigger — currently exit-intent only, so a whole-site mount is
  * low-friction. Re-injecting the same cacheable URL on pathname changes re-runs
  * MWA's widget scan for client-side navigation without forcing visitors to
@@ -24,6 +24,10 @@ export function MyWebAuditLoader() {
     j.src = "https://www.mywebaudit.com/w/js/lead-widget.js";
     document.body.appendChild(j);
   }, [pathname]);
+
+  // MWA submit events do not identify the widget. Keep the GBP flow isolated
+  // so exit intent cannot obscure the picker or be counted as a GBP request.
+  if (pathname === "/audit" || pathname === "/audit/") return null;
 
   // Bare mount point for the AI Visibility modal. MWA builds its own
   // fixed-position overlay from this, so its location in the DOM is cosmetic.

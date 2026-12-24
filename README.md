@@ -1,5 +1,7 @@
 # Auto Glass Marketing Pros
 
+Start with the [AGMP brand guide](docs/brand/README.md) for website, social, video, print and client materials. Run `node scripts/package-brand.mjs` to produce the offline graphics studio.
+
 A new, high-converting marketing website for **Auto Glass Marketing Pros** — the
 marketing agency built exclusively for auto glass repair & replacement shops.
 
@@ -9,7 +11,7 @@ Built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, and
 ## Features
 
 - ⚡️ Fast, static-first pages (SSG) with strong Core Web Vitals
-- 🎨 Custom dark, "glass"-inspired design system with reusable components
+- Navy, safety orange and shop photography with shared page and campaign templates
 - 📱 Fully responsive with an accessible mobile navigation
 - 🔍 SEO-ready: per-page metadata, Open Graph, JSON-LD, `sitemap.xml`, `robots.txt`
 - 🧭 Pages: Home, Services overview, 4 per-service landing pages, About, Reviews,
