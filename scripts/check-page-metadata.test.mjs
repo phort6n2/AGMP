@@ -14,6 +14,11 @@ const page = (route, extra = "") => `
   export default function Page() { return null; }
 `;
 
+const postRoutes = `
+  const articles = await getArticles();
+  const postRoutes = articles.map(post => ({ url: \`\${base}/blog/\${post.slug}\` }));
+`;
+
 function fixture() {
   return {
     "src/app/page.tsx": page("/"),
@@ -36,10 +41,13 @@ function fixture() {
       export default function Page() { return null; }
     `,
     "src/app/sitemap.ts": `
-      export default function sitemap() {
-        const staticRoutes = ["", "/about"].map(path => ({ url: path }));
+      import { site } from "@/lib/site";
+      import { getArticles } from "@/lib/blog-source";
+      export default async function sitemap() {
+        const base = site.url;
+        const staticRoutes = ["", "/about"].map(path => ({ url: \`\${base}\${path}\` }));
         const serviceRoutes = [];
-        const postRoutes = [];
+        ${postRoutes}
         return [...staticRoutes, ...serviceRoutes, ...postRoutes];
       }
     `,
@@ -159,7 +167,8 @@ test("the sitemap must return each route collection", () => {
   const path = "src/app/sitemap.ts";
   for (const name of ["staticRoutes", "serviceRoutes", "postRoutes"]) {
     const files = fixture();
-    files[path] = files[path].replace("..." + name, "/* ..." + name + " */");
+    const spread = name === "postRoutes" ? ", ...postRoutes" : `...${name}, `;
+    files[path] = files[path].replace(spread, "");
     assert.deepEqual(checkPageMetadata(files), ["sitemap must include ..." + name]);
   }
 });
@@ -184,11 +193,12 @@ function shopFixture() {
   files[sitemapPath] = `
     import { paths, engine } from "@/lib/shop-paths";
     import { site } from "@/lib/site";
-    export default function sitemap() {
+    import { getArticles } from "@/lib/blog-source";
+    export default async function sitemap() {
       const base = site.url;
-      const staticRoutes = ["", "/about", engine].map(path => ({ url: base + path }));
+      const staticRoutes = ["", "/about", engine].map(path => ({ url: \`\${base}\${path}\` }));
       const serviceRoutes = paths.map(({ slug }) => ({ url: \`\${base}/services/\${slug}\` }));
-      const postRoutes = [];
+      ${postRoutes}
       return [...staticRoutes, ...serviceRoutes, ...postRoutes];
     }
   `;
@@ -275,7 +285,44 @@ test("rejects service URL drift and stale dynamic service entries", () => {
   const files = shopFixture();
   files[sitemapPath] = files[sitemapPath].replace("/services/", "/other/");
   assert.ok(checkPageMetadata(files).includes("src/app/sitemap.ts: cannot resolve serviceRoutes URLs"));
+  files[sitemapPath] = shopFixture()[sitemapPath].replace("({ slug })", "({ ...slug })");
+  assert.ok(checkPageMetadata(files).includes("src/app/sitemap.ts: cannot resolve serviceRoutes URLs"));
   files[sitemapPath] = shopFixture()[sitemapPath];
   files["src/lib/services-content.ts"] = "export const servicesContent = {};";
   assert.ok(checkPageMetadata(files).includes("/services/google-ads: service sitemap entry has no page"));
+});
+
+test("rejects static and post maps that discard or replace their URL segment", () => {
+  for (const [from, to, expected] of [
+    ['${base}${path}', '${base}', "staticRoutes URLs"],
+    ['path => ({ url:', 'ignored => ({ url:', "staticRoutes URLs"],
+    ['${base}/blog/${post.slug}', '${base}/blog/', "postRoutes URLs"],
+    ['${base}/blog/${post.slug}', '${base}/blog/${other.slug}', "postRoutes URLs"],
+    ['url: \`${base}${path}\`', 'url: \`${base}${path}\`, ...overrides', "staticRoutes URLs"],
+    ['url: \`${base}${path}\`', 'url: \`${base}${path}\`, url: base', "staticRoutes URLs"],
+  ]) {
+    const files = shopFixture();
+    const original = files[sitemapPath];
+    files[sitemapPath] = original.replace(from, to);
+    assert.notEqual(files[sitemapPath], original);
+    assert.ok(checkPageMetadata(files).some(error => error.includes(expected)));
+  }
+});
+
+test("rejects extra literal, unknown and duplicate sitemap entries", () => {
+  for (const extra of ['{ url: base + "/rank" }', "...supplementalRoutes", "...staticRoutes"]) {
+    const files = shopFixture();
+    files[sitemapPath] = files[sitemapPath].replace("...postRoutes]", `...postRoutes, ${extra}]`);
+    assert.ok(checkPageMetadata(files).includes("sitemap must return only one spread of each known route collection"));
+  }
+});
+
+test("checks noindex on listed dynamic services and excludes concrete overrides", () => {
+  for (const robots of ['{ index: false }', '"noindex, follow"']) {
+    const files = shopFixture();
+    files[dynamicService] = files[dynamicService].replace('title: "Service",', `title: "Service", robots: ${robots},`);
+    assert.deepEqual(checkPageMetadata(files), ["/services/[slug]: noindex route must stay out of sitemap"]);
+    files["src/app/services/google-ads/page.tsx"] = page("/services/google-ads");
+    assert.deepEqual(checkPageMetadata(files), []);
+  }
 });

@@ -107,7 +107,69 @@ function metadataObjects(file) {
 
 function mappedArray(map) {
   if (map && ts.isCallExpression(map) && ts.isPropertyAccessExpression(map.expression) &&
-      map.expression.name.text === "map") return unwrap(map.expression.expression);
+      map.expression.name.text === "map" && !map.questionDotToken && !map.expression.questionDotToken) {
+    return unwrap(map.expression.expression);
+  }
+}
+
+function mapCallback(map) {
+  const callback = map.arguments[0];
+  if (map.arguments.length !== 1 || !ts.isArrowFunction(callback) || callback.modifiers?.length ||
+      callback.parameters.length !== 1 || callback.parameters[0].initializer ||
+      callback.parameters[0].dotDotDotToken) return;
+  return callback;
+}
+
+function mapEntryUrl(callback, allowLastModified) {
+  let entry = unwrap(callback.body);
+  if (ts.isBlock(entry)) {
+    const last = entry.statements.at(-1);
+    if (!last || !ts.isReturnStatement(last)) return;
+    const preceding = entry.statements.slice(0, -1);
+    if (!preceding.every(s => ts.isVariableStatement(s) &&
+        s.declarationList.flags & ts.NodeFlags.Const)) return;
+    entry = unwrap(last.expression);
+  }
+  if (!entry || !ts.isObjectLiteralExpression(entry)) return;
+  let url;
+  function safeLastModified(branch) {
+    const literal = unwrap(branch);
+    return ts.isObjectLiteralExpression(literal) && literal.properties.every(p =>
+      ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) &&
+      p.name.text === "lastModified");
+  }
+  for (const property of entry.properties) {
+    if (ts.isSpreadAssignment(property)) {
+      const spread = unwrap(property.expression);
+      if (!allowLastModified || !ts.isConditionalExpression(spread) ||
+          !safeLastModified(spread.whenTrue) || !safeLastModified(spread.whenFalse)) return;
+      continue;
+    }
+    if (!ts.isPropertyAssignment(property) ||
+        (!ts.isIdentifier(property.name) && !ts.isStringLiteral(property.name))) return;
+    if (property.name.text === "url") {
+      if (url) return;
+      url = unwrap(property.initializer);
+    }
+  }
+  return url;
+}
+
+function matchesMapUrl(map, callback, file, declarations, infix, segment, allowLastModified = false) {
+  const url = mapEntryUrl(callback, allowLastModified);
+  if (!url || !ts.isTemplateExpression(url) || url.head.text !== "" ||
+      url.templateSpans.length !== 2) return false;
+  const [base, path] = url.templateSpans;
+  const name = base.expression;
+  if (!ts.isIdentifier(name)) return false;
+  const declaration = declarations.find(d => d.name.text === name.text);
+  const callbackLocals = ts.isBlock(callback.body) ? constDeclarations(callback.body) : [];
+  return declaration && declaration.pos < map.pos && declaration.initializer?.getText(file) === "site.url" &&
+    imports(file, "@/lib/site", "site") && !declarations.some(d => d.name.text === "site") &&
+    !callbackLocals.some(d => !ts.isIdentifier(d.name) ||
+      d.name.text === name.text || d.name.text === segment.split(".")[0]) &&
+    name.text !== segment.split(".")[0] && base.literal.text === infix &&
+    path.literal.text === "" && path.expression.getText(file) === segment;
 }
 
 function serviceRecord(files) {
@@ -120,28 +182,22 @@ function serviceRecord(files) {
 function serviceEntries(map, file, paths, declarations, records) {
   const array = mappedArray(map);
   if (map && ts.isArrayLiteralExpression(map) && !map.elements.length) return [];
-  if (!array || !ts.isIdentifier(array)) throw new Error("cannot read serviceRoutes");
+  if (!array || !ts.isIdentifier(array) || declarations.some(d => d.name.text === array.text)) {
+    throw new Error("cannot read serviceRoutes");
+  }
   const fromPaths = imports(file, "@/lib/shop-paths", "paths", array.text);
   const fromServiceSlugs = imports(file, "@/lib/services-content", "serviceSlugs", array.text);
   if (!fromPaths && !fromServiceSlugs) {
     throw new Error("cannot read serviceRoutes");
   }
-  const callback = map.arguments[0];
-  const parameter = callback && ts.isArrowFunction(callback) && callback.parameters[0]?.name;
+  const callback = mapCallback(map);
+  const parameter = callback?.parameters[0].name;
   const binding = parameter && ts.isObjectBindingPattern(parameter) &&
-    parameter.elements.find(el => (el.propertyName ?? el.name).text === "slug");
-  const slugName = fromPaths && binding && !binding.initializer ? binding.name :
+    parameter.elements.length === 1 && parameter.elements.find(el => (el.propertyName ?? el.name).text === "slug");
+  const slugName = fromPaths && binding && !binding.initializer && !binding.dotDotDotToken ? binding.name :
     fromServiceSlugs ? parameter : undefined;
-  const url = callback && ts.isArrowFunction(callback) && field(unwrap(callback.body), "url");
   if (!slugName || !ts.isIdentifier(slugName) ||
-      !url || !ts.isTemplateExpression(url) || url.head.text !== "" || url.templateSpans.length !== 2) {
-    throw new Error("cannot resolve serviceRoutes URLs");
-  }
-  const [base, slug] = url.templateSpans;
-  const declaration = declarations.find(decl => decl.name.text === base.expression.getText(file));
-  if (!declaration || declaration.initializer?.getText(file) !== "site.url" ||
-      !imports(file, "@/lib/site", "site") || base.literal.text !== "/services/" ||
-      slug.literal.text !== "" || !ts.isIdentifier(slug.expression) || slug.expression.text !== slugName.text) {
+      !matchesMapUrl(map, callback, file, declarations, "/services/", slugName.text)) {
     throw new Error("cannot resolve serviceRoutes URLs");
   }
   if (fromServiceSlugs) {
@@ -171,25 +227,63 @@ function sitemapRoutes(file, paths, records, errors) {
   const fn = file.statements.find(s => ts.isFunctionDeclaration(s) &&
     s.modifiers?.some(m => m.kind === ts.SyntaxKind.DefaultKeyword));
   if (!fn?.body) throw new Error("missing default sitemap function");
-  const declarations = fn.body.statements.filter(ts.isVariableStatement)
-    .flatMap(s => [...s.declarationList.declarations]);
-  const outputs = returns(fn.body);
-  for (const name of ["staticRoutes", "serviceRoutes", "postRoutes"]) {
-    const spread = el => ts.isSpreadElement(el) && ts.isIdentifier(el.expression) && el.expression.text === name;
-    if (!declarations.some(d => d.name.text === name) || !outputs.length ||
-        !outputs.every(out => out && ts.isArrayLiteralExpression(out) && out.elements.some(spread))) {
+  const outputStatement = fn.body.statements.at(-1);
+  if (!outputStatement || !ts.isReturnStatement(outputStatement) ||
+      !fn.body.statements.slice(0, -1).every(s => ts.isVariableStatement(s) &&
+        s.declarationList.flags & ts.NodeFlags.Const)) throw new Error("sitemap must end with a single return after const declarations");
+  const declarations = constDeclarations(fn.body);
+  if (declarations.some(d => !ts.isIdentifier(d.name)) ||
+      new Set(declarations.map(d => d.name.text)).size !== declarations.length) {
+    throw new Error("sitemap declarations must have distinct identifier names");
+  }
+  const names = ["staticRoutes", "serviceRoutes", "postRoutes"];
+  const output = unwrap(outputStatement.expression);
+  if (!output || !ts.isArrayLiteralExpression(output)) throw new Error("sitemap must return an array literal");
+  const spreads = output.elements.map(el =>
+    ts.isSpreadElement(el) && ts.isIdentifier(el.expression) ? el.expression.text : undefined);
+  for (const name of names) {
+    if (!declarations.some(d => d.name.text === name) || !spreads.includes(name)) {
       errors.push(`sitemap must include ...${name}`);
     }
   }
-  const array = mappedArray(declarations.find(d => d.name.text === "staticRoutes")?.initializer);
+  if (spreads.some(name => !names.includes(name)) || new Set(spreads).size !== spreads.length) {
+    errors.push("sitemap must return only one spread of each known route collection");
+  }
+  const staticMap = declarations.find(d => d.name.text === "staticRoutes")?.initializer;
+  const array = mappedArray(staticMap);
   if (!array || !ts.isArrayLiteralExpression(array)) throw new Error("cannot read staticRoutes");
+  const staticCallback = mapCallback(staticMap);
+  const pathParameter = staticCallback?.parameters[0].name;
+  if (!pathParameter || !ts.isIdentifier(pathParameter) ||
+      !matchesMapUrl(staticMap, staticCallback, file, declarations, "", pathParameter.text)) {
+    throw new Error("cannot resolve staticRoutes URLs from the map path parameter");
+  }
   const staticRoutes = new Set(array.elements.map(el => {
-    const value = pathLiteral(unwrap(el), file, paths);
+    const expression = unwrap(el);
+    if (ts.isIdentifier(expression) && declarations.some(d => d.name.text === expression.text)) {
+      throw new Error("cannot resolve staticRoutes path");
+    }
+    const value = pathLiteral(expression, file, paths);
     if (value === undefined || (value && !value.startsWith("/"))) throw new Error("cannot resolve staticRoutes path");
     return value || "/";
   }));
   const serviceRoutes = new Set(serviceEntries(
     declarations.find(d => d.name.text === "serviceRoutes")?.initializer, file, paths, declarations, records));
+  const postMap = declarations.find(d => d.name.text === "postRoutes")?.initializer;
+  const articles = mappedArray(postMap);
+  const postCallback = articles && mapCallback(postMap);
+  const post = postCallback?.parameters[0].name;
+  const articleSource = articles && ts.isIdentifier(articles) &&
+    declarations.find(d => d.name.text === articles.text);
+  const loader = articleSource && articleSource.pos < postMap.pos && articleSource.initializer;
+  const call = loader && ts.isAwaitExpression(loader) && loader.expression;
+  if (!post || !ts.isIdentifier(post) || !call || !ts.isCallExpression(call) ||
+      !ts.isIdentifier(call.expression) || call.arguments.length ||
+      declarations.some(d => d.name.text === call.expression.text) ||
+      !imports(file, "@/lib/blog-source", "getArticles", call.expression.text) ||
+      !matchesMapUrl(postMap, postCallback, file, declarations, "/blog/", post.text + ".slug", true)) {
+    throw new Error("cannot resolve postRoutes URLs from the article slug");
+  }
   return { staticRoutes, serviceRoutes };
 }
 
@@ -336,19 +430,22 @@ export function checkPageMetadata(files) {
   } catch (error) {
     errors.push(`${sitemap}: ${error.message}`);
   }
-  const pages = new Set();
-  for (const path of Object.keys(files).sort()) {
-    if (!path.startsWith("src/app/") || !path.endsWith("/page.tsx")) continue;
+  const pagePaths = Object.keys(files).sort()
+    .filter(path => path.startsWith("src/app/") && path.endsWith("/page.tsx"));
+  const pages = new Set(pagePaths.map(routeFromPage));
+  const listedDynamicService = [...(routes?.serviceRoutes ?? [])]
+    .some(route => !pages.has(route) && hasDynamicService(records, route));
+  for (const path of pagePaths) {
     const route = routeFromPage(path);
-    pages.add(route);
     try {
       const file = parse(path, files[path]);
       const objects = metadataObjects(file);
       if (!objects.length) errors.push(`${route}: missing metadata export`);
       for (const object of objects) {
         if (object !== objects.at(-1) && missingRecordFallback(object, route, file)) continue;
-        const listed = route.includes("[") || !routes ? undefined :
-          routes.staticRoutes.has(route) || routes.serviceRoutes.has(route);
+        let listed;
+        if (route === "/services/[slug]" && listedDynamicService) listed = true;
+        else if (routes && !route.includes("[")) listed = routes.staticRoutes.has(route) || routes.serviceRoutes.has(route);
         if (checkVisibilityMetadata(object, file, files, paths, route, listed, errors)) continue;
         checkObject(object, route, listed, errors, value => route.includes("[") ? canonicalRoute(value) :
           pathLiteral(value, file, paths));
