@@ -43,6 +43,8 @@ assert.ok(contactMarkup.includes('<link rel="canonical" href="' + contactUrl + '
 assert.ok(contactMarkup.includes("<title>Contact | " + site.name + "</title>"));
 
 const contactLinks = links(main);
+assertLink(contactLinks, "Start Your Free Audit", "/audit");
+assertLink(contactLinks, "Auto Glass Marketing Framework", "/framework");
 assertLink(contactLinks, "Start your free audit", "/audit");
 assertLink(contactLinks, site.phone, site.smsHref);
 assertLink(contactLinks, "Email " + site.owner.split(" ")[0], "mailto:" + site.email);

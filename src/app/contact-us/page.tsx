@@ -84,7 +84,7 @@ export default function ContactPage() {
         }
         subtitle="Start with a free audit, text Matt directly or send an email."
       >
-        <Button href="/audit" size="lg" withArrow>
+        <Button href="/audit" size="lg" className="scroll-my-24" withArrow>
           Start Your Free Audit
         </Button>
       </PageHeader>
@@ -100,7 +100,7 @@ export default function ContactPage() {
                 </>
               );
               const linkClass =
-                "mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-rust underline-offset-4 hover:text-shop hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust";
+                "mt-6 inline-flex min-h-11 scroll-my-24 items-center gap-2 font-semibold text-rust underline-offset-4 hover:text-shop hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust";
               return (
                 <div
                   key={option.title}
@@ -157,7 +157,7 @@ export default function ContactPage() {
             </div>
             <p className="mt-8 border-t border-rule pt-6 text-sm text-copy">
               Prefer to look around first? Read how the{" "}
-              <Link href="/framework" className="font-semibold text-rust underline underline-offset-4 hover:text-shop focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust">
+              <Link href="/framework" className="scroll-my-24 font-semibold text-rust underline underline-offset-4 hover:text-shop focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust">
                 Auto Glass Marketing Framework
               </Link>{" "}
               works, then come back when you are ready.
