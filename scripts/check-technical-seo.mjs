@@ -39,6 +39,32 @@ function objectProperty(object, name) {
   return properties[0].initializer;
 }
 
+function functionBody(statements, name) {
+  const declaration = statements.find(
+    (statement) => ts.isFunctionDeclaration(statement) && statement.name?.text === name,
+  );
+  assert.ok(declaration?.body, `Expected the ${name} function`);
+  return declaration.body;
+}
+
+function returnedValue(body) {
+  if (!ts.isBlock(body)) {
+    return ts.isParenthesizedExpression(body) ? body.expression : body;
+  }
+  const returns = body.statements.filter(ts.isReturnStatement);
+  assert.equal(returns.length, 1, "Expected one return value");
+  return returns[0].expression;
+}
+
+function mappedObject(initializer, name) {
+  assert.ok(initializer && ts.isCallExpression(initializer) &&
+    ts.isPropertyAccessExpression(initializer.expression) &&
+    initializer.expression.name.text === "map", `${name} must map to sitemap entries`);
+  const callback = initializer.arguments[0];
+  assert.ok(callback && ts.isArrowFunction(callback), `${name} must have a map callback`);
+  return returnedValue(callback.body);
+}
+
 function isSiteUrl(node) {
   return node && ts.isPropertyAccessExpression(node) &&
     ts.isIdentifier(node.expression) && node.expression.text === "site" &&
@@ -53,18 +79,16 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   const robots = files["src/app/robots.ts"];
   const sitemap = files["src/app/sitemap.ts"];
 
-  const urlMatch = site.match(/\burl:\s*"([^"]+)"/);
-  const domainMatch = site.match(/\bdomain:\s*"([^"]+)"/);
-  assert.ok(urlMatch, "site.ts must define site.url");
-  assert.ok(domainMatch, "site.ts must define site.domain");
+  const config = variableInitializer(parseSource("site.ts", site).statements, "site");
+  const url = objectProperty(config, "url");
+  const domain = objectProperty(config, "domain");
+  assert.ok(url && ts.isStringLiteral(url), "site.url must be a string literal");
+  assert.ok(domain && ts.isStringLiteral(domain), "site.domain must be a string literal");
 
-  const canonical = new URL(urlMatch[1]);
+  const canonical = new URL(url.text);
   assert.equal(canonical.protocol, "https:", "site.url must use HTTPS");
-  assert.equal(canonical.hostname, domainMatch[1], "site.url host must match site.domain");
-  assert.equal(canonical.pathname, "/", "site.url must not include a path");
-  assert.equal(canonical.search, "", "site.url must not include a query");
-  assert.equal(canonical.hash, "", "site.url must not include a fragment");
-  assert.ok(!urlMatch[1].endsWith("/"), "site.url must not end in a slash");
+  assert.equal(canonical.hostname, domain.text, "site.url host must match site.domain");
+  assert.equal(url.text, canonical.origin, "site.url must be a bare canonical origin");
 
   for (const [path, source] of Object.entries({
     "src/lib/schema.ts": schema,
@@ -106,40 +130,38 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     assert.ok(isSiteUrl(objectProperty(nodes[0], "url")), `${kind} url must be site.url`);
   }
 
-  for (const id of ["ORG_ID", "WEBSITE_ID", "FOUNDER_ID"]) {
-    assert.match(
-      schema,
-      new RegExp(`export const ${id} = \\\`\\\${site\\.url}\\/#`),
-      `${id} must be derived from site.url`,
-    );
+  const schemaSource = parseSource("schema.ts", schema);
+  for (const [id, fragment] of Object.entries({
+    ORG_ID: "organization",
+    WEBSITE_ID: "website",
+    FOUNDER_ID: "founder",
+  })) {
+    assert.equal(variableInitializer(schemaSource.statements, id)?.getText(),
+      '`${site.url}/#' + fragment + '`', `${id} must be derived from site.url`);
   }
 
-  assert.match(robots, /rules:\s*{\s*userAgent:\s*"\*",\s*allow:\s*"\/"\s*}/);
-  assert.ok(!/disallow\s*:/i.test(robots), "public robots rules must not block crawling");
-  assert.ok(
-    robots.includes("sitemap: `${site.url}/sitemap.xml`"),
-    "robots sitemap must be derived from site.url",
-  );
+  const robotsSource = parseSource("robots.ts", robots);
+  const robotsOutput = returnedValue(functionBody(robotsSource.statements, "robots"));
+  const rules = objectProperty(robotsOutput, "rules");
+  assert.equal(objectProperty(rules, "userAgent")?.getText(), '"*"', "robots must cover all agents");
+  assert.equal(objectProperty(rules, "allow")?.getText(), '"/"', "robots must allow crawling");
+  assert.equal(objectProperty(rules, "disallow"), undefined, "public robots rules must not block crawling");
+  assert.equal(objectProperty(robotsOutput, "sitemap")?.getText(),
+    '`${site.url}/sitemap.xml`', "robots sitemap must be derived from site.url");
 
   const sitemapSource = parseSource("sitemap.ts", sitemap);
-  const sitemapFunction = sitemapSource.statements.find(
-    (statement) => ts.isFunctionDeclaration(statement) && statement.name?.text === "sitemap",
-  );
-  assert.ok(sitemapFunction?.body, "Expected the sitemap function");
-  assert.ok(isSiteUrl(variableInitializer(sitemapFunction.body.statements, "base")),
+  const sitemapBody = functionBody(sitemapSource.statements, "sitemap");
+  assert.ok(isSiteUrl(variableInitializer(sitemapBody.statements, "base")),
     "Sitemap base must be site.url");
-  assert.ok(
-    sitemap.includes('url: `${base}${path}`'),
-    "static sitemap entries must use the canonical base",
-  );
-  assert.ok(
-    sitemap.includes('url: `${base}/services/${slug}`'),
-    "service sitemap entries must use the canonical base",
-  );
-  assert.ok(
-    sitemap.includes('url: `${base}/blog/${post.slug}`'),
-    "article sitemap entries must use the canonical base",
-  );
+  for (const [name, expected] of Object.entries({
+    staticRoutes: '`${base}${path}`',
+    serviceRoutes: '`${base}/services/${slug}`',
+    postRoutes: '`${base}/blog/${post.slug}`',
+  })) {
+    const entries = mappedObject(variableInitializer(sitemapBody.statements, name), name);
+    assert.equal(objectProperty(entries, "url")?.getText(), expected,
+      `${name} sitemap entries must use the canonical base`);
+  }
 
   return { canonical: canonical.origin, files: requiredFiles.length };
 }

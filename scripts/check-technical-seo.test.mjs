@@ -120,4 +120,18 @@ const httpSitemap = real[sitemapPath].replace(
 );
 assert.throws(() => run({ [sitemapPath]: httpSitemap }), /Sitemap base/);
 
-console.log("Technical SEO guard passed 12 positive and negative cases.");
+const downgrade = '.replace("https://", "http://")';
+for (const [path, original, message] of [
+  ["src/lib/site.ts", 'url: "https://autoglassmarketingpros.com"', /site\.url must be a string literal/],
+  ["src/app/robots.ts", 'sitemap: `${site.url}/sitemap.xml`', /robots sitemap/],
+  ["src/lib/schema.ts", 'const ORG_ID = `${site.url}/#organization`', /ORG_ID/],
+  [sitemapPath, 'url: `${base}${path}`', /staticRoutes sitemap entries/],
+  [sitemapPath, 'url: `${base}/services/${slug}`', /serviceRoutes sitemap entries/],
+  [sitemapPath, 'url: `${base}/blog/${post.slug}`', /postRoutes sitemap entries/],
+]) {
+  const changed = real[path].replace(original, original + downgrade);
+  assert.notEqual(changed, real[path], `Test must change ${original}`);
+  assert.throws(() => run({ [path]: changed }), message);
+}
+
+console.log("Technical SEO guard passed 18 positive and negative cases.");
