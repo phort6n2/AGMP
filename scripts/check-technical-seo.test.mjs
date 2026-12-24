@@ -75,6 +75,18 @@ assert.throws(
   /robots sitemap/,
 );
 
+const robotsHostPath = "src/app/robots.ts";
+const withRobotsHost = (host) => {
+  const anchor = '    sitemap: ';
+  const changed = real[robotsHostPath].replace(anchor, `    host: ${host},\n${anchor}`);
+  assert.notEqual(changed, real[robotsHostPath], "Test must insert the robots host");
+  return changed;
+};
+assert.deepEqual(run({ [robotsHostPath]: withRobotsHost("site.url") }), run());
+for (const host of ['"https://preview.example.invalid"', 'site.domain']) {
+  assert.throws(() => run({ [robotsHostPath]: withRobotsHost(host) }), /robots host/);
+}
+
 assert.throws(
   () =>
     run({

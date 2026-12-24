@@ -360,6 +360,11 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   assert.equal(sitemapLocation?.getText(),
     '`${site.url}/sitemap.xml`', "robots sitemap must be derived from site.url");
   assertSharedSiteUrl(checker, sitemapLocation.templateSpans[0].expression, robotsSite);
+  if (robotsOutput.has("host")) {
+    const host = unwrap(robotsOutput.get("host"));
+    assert.ok(isSiteUrl(host), "robots host must be derived from site.url");
+    assertSharedSiteUrl(checker, host, robotsSite);
+  }
 
   const sitemapSource = program.getSourceFile("src/app/sitemap.ts");
   const [sitemapSite] = assertNamedImports(sitemapSource, "@/lib/site", ["site"]);
