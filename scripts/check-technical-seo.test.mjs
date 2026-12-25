@@ -178,6 +178,12 @@ for (const [name, id] of [["orgRef", "ORG_ID"], ["websiteRef", "WEBSITE_ID"]]) {
     (error) => error.message.startsWith(name + " must not override JSON serialization"));
 }
 
+assert.throws(() => run(withLayoutSource(
+  "export const metadata", 'class URL extends globalThis.URL {\n' +
+    '  constructor(_url: string) { super("https://preview.example.invalid"); }\n' +
+    '}\nexport const metadata',
+)), /metadataBase must use the global URL binding/);
+
 const withLayoutLink = (attributes) => {
   const anchor = '      <body className="min-h-screen antialiased">';
   const changed = real[layoutPath].replace(anchor, `      <head><link ${attributes} /></head>\n${anchor}`);
@@ -451,7 +457,7 @@ for (const [anchor, message] of [
   assert.deepEqual(run({
     [layoutPath]: withOtherMetadata('"example-verification": "synthetic"', anchor),
   }), run());
-  for (const name of ["robots", "googlebot", "GoogleBot-News"]) {
+  for (const name of ["robots", "googlebot", "GoogleBot-News", "BingBot"]) {
     assert.throws(() => run({
       [layoutPath]: withOtherMetadata(`"${name}": "noindex, nofollow"`, anchor),
     }), message);
@@ -475,6 +481,7 @@ for (const jsx of [
   '<meta name="robots" content="noindex, nofollow" />',
   '<meta content="noindex" name={"GoogleBot"} />',
   '<meta name={`googlebot-news`} content="noindex"></meta>',
+  '<meta name="bingbot" content="noindex" />',
 ]) {
   assert.throws(() => run({ [layoutPath]: withLayoutHead(jsx) }),
     /layout JSX must not declare a second crawler directive/);

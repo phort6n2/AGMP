@@ -12,7 +12,7 @@ const requiredFiles = [
   "src/app/sitemap.ts",
 ];
 
-const crawlerNames = new Set(["robots", "googlebot", "googlebot-news"]);
+const crawlerNames = new Set(["robots", "googlebot", "googlebot-news", "bingbot"]);
 
 function parseSource(path, text) {
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
@@ -369,6 +369,8 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     ts.isIdentifier(metadataBase.expression) && metadataBase.expression.text === "URL" &&
     metadataBase.arguments?.length === 1 && isSiteUrl(metadataBase.arguments[0]),
   "metadataBase must be new URL(site.url)");
+  assert.ok(!checker.getSymbolAtLocation(metadataBase.expression)?.declarations?.length,
+    "metadataBase must use the global URL binding");
   assertSharedSiteUrl(checker, metadataBase.arguments[0], layoutSite);
 
   const openGraph = objectProperties(metadata.get("openGraph"), "metadata.openGraph");
