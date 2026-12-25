@@ -123,7 +123,27 @@ function assertNoCrawlerMetadata(properties, context) {
   }
 }
 
-function assertNoCrawlerJsx(node) {
+function assertNoCanonicalJsxLink(node) {
+  if (!(ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) ||
+    !isIdentifier(node.tagName, "link")) return;
+
+  for (const attribute of node.attributes.properties) {
+    assert.ok(!ts.isJsxSpreadAttribute(attribute),
+      "layout JSX link must declare attributes explicitly (unsupported spread)");
+    if (!ts.isJsxAttribute(attribute) || !isIdentifier(attribute.name, "rel")) continue;
+    const initializer = attribute.initializer;
+    const rel = initializer && ts.isJsxExpression(initializer)
+      ? unwrap(initializer.expression)
+      : initializer;
+    assert.ok(rel && ts.isStringLiteralLike(rel),
+      "layout JSX link rel must use a string literal");
+    assert.ok(!rel.text.toLowerCase().split(/[\t\n\f\r ]+/).includes("canonical"),
+      "layout JSX link must leave canonical URLs to individual pages");
+  }
+}
+
+function assertNoCrawlerOrCanonicalJsx(node) {
+  assertNoCanonicalJsxLink(node);
   if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
     isIdentifier(node.tagName, "meta")) {
     for (const attribute of node.attributes.properties) {
@@ -141,7 +161,7 @@ function assertNoCrawlerJsx(node) {
         `layout JSX must not declare a second crawler directive (${name.text})`);
     }
   }
-  ts.forEachChild(node, assertNoCrawlerJsx);
+  ts.forEachChild(node, assertNoCrawlerOrCanonicalJsx);
 }
 
 function defaultRouteBody(source, name) {
@@ -277,7 +297,12 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     const verification = objectProperties(unwrap(metadata.get("verification")), "metadata.verification");
     assertNoCrawlerMetadata(verification, "metadata.verification.other");
   }
-  assertNoCrawlerJsx(layoutSource);
+  if (metadata.has("alternates")) {
+    const alternates = objectProperties(unwrap(metadata.get("alternates")), "metadata.alternates");
+    assert.ok(!alternates.has("canonical"),
+      "metadata.alternates must leave canonical URLs to individual pages");
+  }
+  assertNoCrawlerOrCanonicalJsx(layoutSource);
 
   const jsonLd = objectProperties(variableInitializer(layoutSource.statements, "jsonLd"), "jsonLd");
   const graph = jsonLd.get("@graph");

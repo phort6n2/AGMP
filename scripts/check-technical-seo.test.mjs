@@ -110,6 +110,33 @@ assert.throws(
 );
 
 const layoutPath = "src/app/layout.tsx";
+const withLayoutMetadata = (field) => {
+  const anchor = "  robots: { index: true, follow: true },";
+  const changed = real[layoutPath].replace(anchor, `${anchor}\n  ${field},`);
+  assert.notEqual(changed, real[layoutPath], "Test must change layout metadata");
+  return { [layoutPath]: changed };
+};
+assert.throws(() => run(withLayoutMetadata(
+  'alternates: { canonical: "https://preview.example.invalid/" }',
+)), /metadata\.alternates must leave canonical/);
+assert.deepEqual(run(withLayoutMetadata('alternates: { languages: { "en-US": "/" } }')), run());
+
+const withLayoutLink = (attributes) => {
+  const anchor = '      <body className="min-h-screen antialiased">';
+  const changed = real[layoutPath].replace(anchor, `      <head><link ${attributes} /></head>\n${anchor}`);
+  assert.notEqual(changed, real[layoutPath], "Test must insert the root link");
+  return { [layoutPath]: changed };
+};
+for (const rel of ['rel="canonical"', 'rel={"alternate CANONICAL"}']) {
+  assert.throws(
+    () => run(withLayoutLink(`${rel} href="https://preview.example.invalid/"`)),
+    /JSX link must leave canonical/,
+  );
+}
+assert.throws(() => run(withLayoutLink('rel={site.domain}')), /JSX link rel must use a string literal/);
+assert.throws(() => run(withLayoutLink('{...site}')), /JSX link.*unsupported spread/);
+assert.deepEqual(run(withLayoutLink('rel="preconnect" href="https://example.invalid/"')), run());
+
 const localMetadata = real[layoutPath].replace("export const metadata", "const metadata");
 assert.notEqual(localMetadata, real[layoutPath]);
 assert.throws(() => run({ [layoutPath]: localMetadata }), /declaration of metadata/);
