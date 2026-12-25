@@ -1,4 +1,5 @@
 import { brandImage } from "@/lib/brand";
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui";
@@ -63,10 +64,10 @@ export default async function BlogPage() {
           {featured && (
             <Link
               href={`/blog/${featured.slug}`}
-              className="glass-card group grid gap-6 rounded-xl p-7 sm:p-9 lg:grid-cols-2 lg:items-center"
+              className="glass-card group grid grid-cols-1 gap-6 rounded-xl p-7 [overflow-wrap:anywhere] sm:p-9 lg:grid-cols-2 lg:items-center"
             >
               <div className="order-2 lg:order-1">
-                <div className="flex items-center gap-3 text-xs">
+                <div className="flex flex-wrap items-center gap-3 text-xs">
                   <span className="rounded-full bg-[#ffebdc] px-3 py-1 font-semibold text-rust">
                     {featured.category}
                   </span>
@@ -95,11 +96,13 @@ export default async function BlogPage() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <>
-                    <span className="relative font-display text-6xl font-extrabold text-shop/15">
-                      AGMP
-                    </span>
-                  </>
+                  <Image
+                    src="/service-replacement.webp"
+                    alt=""
+                    fill
+                    sizes="(min-width: 1152px) 495px, (min-width: 1024px) calc(50vw - 81px), (min-width: 640px) calc(100vw - 138px), calc(100vw - 98px)"
+                    className="object-cover"
+                  />
                 )}
               </div>
             </Link>
@@ -111,7 +114,7 @@ export default async function BlogPage() {
               <Link
                 key={p.slug}
                 href={`/blog/${p.slug}`}
-                className="glass-card group flex flex-col rounded-xl p-6"
+                className="glass-card group flex flex-col rounded-xl p-6 [overflow-wrap:anywhere]"
               >
                 <div className="flex items-center gap-2 text-xs">
                   <span className="rounded-full bg-[#ffebdc] px-2.5 py-0.5 font-semibold text-rust">
@@ -124,7 +127,7 @@ export default async function BlogPage() {
                 <p className="mt-3 text-sm leading-relaxed text-copy line-clamp-3">
                   {p.excerpt}
                 </p>
-                <div className="mt-5 flex items-center justify-between text-xs text-copy">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-copy">
                   <span>{formatDate(p.date)}</span>
                   {p.readingTime && <span>{p.readingTime}</span>}
                 </div>
