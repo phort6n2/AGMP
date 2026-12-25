@@ -308,13 +308,20 @@ function assertRenderedJsonLd(checker, source, declaration) {
   };
 
   const root = returnedValue(defaultRouteBody(source, "RootLayout"), "RootLayout");
-  const bodies = root && ts.isJsxElement(root) && hasTag(root, "html")
-    ? root.children.filter((node) => ts.isJsxElement(node) && hasTag(node, "body")) : [];
-  const scripts = bodies.length === 1 ? bodies[0].children.filter((node) => {
+  assert.ok(root && ts.isJsxElement(root) && hasTag(root, "html"),
+    "RootLayout must return an html element directly");
+  const children = root.children.filter((node) =>
+    !(ts.isJsxText(node) && !node.text.trim()) && !(ts.isJsxExpression(node) && !node.expression));
+  const body = children.at(-1);
+  // React can hoist metadata produced by expressions alongside the body.
+  assert.ok(body && ts.isJsxElement(body) && hasTag(body, "body") &&
+    (children.length === 1 || (children.length === 2 && hasTag(children[0], "head"))),
+  "layout JSX html must contain an optional head followed by one body");
+  const scripts = body.children.filter((node) => {
     if (!hasTag(node, "script")) return false;
     const value = type(node);
     return value && ts.isStringLiteralLike(value) && value.text === "application/ld+json";
-  }) : [];
+  });
   assert.equal(scripts.length, 1, "layout must render one JSON-LD script in its returned body");
   const script = scripts[0];
   const names = new Set();

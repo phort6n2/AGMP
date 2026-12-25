@@ -472,6 +472,27 @@ const withLayoutHeadElement = (jsx) => {
 };
 const withLayoutHead = (jsx) => withLayoutHeadElement(`<head>${jsx}</head>`);
 
+const rootChildrenMessage = /layout JSX html must contain an optional head followed by one body/;
+assert.deepEqual(run({
+  [layoutPath]: withLayoutHeadElement('{/* Before head */} <head /> {/* Before body */}'),
+}), run());
+for (const jsx of [
+  '{createElement("meta", { name: "robots", content: "noindex" })}',
+  '{createElement("head", null, createElement("meta", { name: "robots", content: "noindex" }))}',
+  '<head /> <head />',
+  '<body />',
+  '<><meta charSet="utf-8" /></>',
+  '<HeadMarkup />',
+  '<meta charSet="utf-8" />',
+  'unexpected text',
+]) {
+  const changed = `import { createElement } from "react";\n${withLayoutHeadElement(jsx)}`;
+  assert.throws(() => run({ [layoutPath]: changed }), rootChildrenMessage);
+}
+assert.throws(() => run(withLayoutSource(
+  '</body>', '</body>\n      {headChildren}',
+)), rootChildrenMessage);
+
 assert.deepEqual(run({ [layoutPath]: withLayoutHeadElement('<head />') }), run());
 assert.deepEqual(run({
   [layoutPath]: withLayoutHead(`
