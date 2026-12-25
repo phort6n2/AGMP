@@ -37,6 +37,41 @@ function field(object, key) {
   if (prop && ts.isPropertyAssignment(prop)) return unwrap(prop.initializer);
 }
 
+const ambiguousMetadataField = Symbol("ambiguous metadata field");
+
+function metadataField(object, key) {
+  if (!object || !ts.isObjectLiteralExpression(object)) return;
+  // Later assignments replace earlier values, including values from spreads.
+  for (let i = object.properties.length - 1; i >= 0; i--) {
+    const property = object.properties[i];
+    if (ts.isSpreadAssignment(property)) {
+      const value = spreadMetadataField(unwrap(property.expression), key);
+      if (value !== undefined) return value;
+      continue;
+    }
+    const name = property.name;
+    const keyNode = ts.isComputedPropertyName(name) ? unwrap(name.expression) : name;
+    if (!(ts.isStringLiteralLike(keyNode) || ts.isNumericLiteral(keyNode) ||
+          (!ts.isComputedPropertyName(name) && ts.isIdentifier(keyNode)))) {
+      return ambiguousMetadataField;
+    }
+    if (keyNode.text !== key) continue;
+    if (ts.isShorthandPropertyAssignment(property)) return property.name;
+    if (ts.isPropertyAssignment(property)) return unwrap(property.initializer);
+    return ambiguousMetadataField;
+  }
+}
+
+function spreadMetadataField(spread, key) {
+  if (ts.isObjectLiteralExpression(spread)) return metadataField(spread, key);
+  if (ts.isConditionalExpression(spread)) {
+    const whenTrue = spreadMetadataField(unwrap(spread.whenTrue), key);
+    const whenFalse = spreadMetadataField(unwrap(spread.whenFalse), key);
+    if (whenTrue === whenFalse) return whenTrue;
+  }
+  return ambiguousMetadataField;
+}
+
 function constDeclarations(node) {
   return node.statements.filter(ts.isVariableStatement)
     .filter(s => s.declarationList.flags & ts.NodeFlags.Const)
@@ -284,7 +319,8 @@ function sitemapRoutes(file, paths, records, errors) {
       !matchesMapUrl(postMap, postCallback, file, declarations, "/blog/", post.text + ".slug", true)) {
     throw new Error("cannot resolve postRoutes URLs from the article slug");
   }
-  return { staticRoutes, serviceRoutes };
+  const postTemplate = spreads.includes("postRoutes") ? "/blog/[slug]" : undefined;
+  return { staticRoutes, serviceRoutes, postTemplate };
 }
 
 function canonicalRoute(value) {
@@ -327,26 +363,56 @@ function missingRecordFallback(object, route, file) {
     imports(file, "@/lib/blog-source", "getArticle");
 }
 
+function readMetadataField(object, key, label, route, errors) {
+  const value = metadataField(object, key);
+  if (value === ambiguousMetadataField) errors.push(`${route}: cannot resolve metadata ${label}`);
+  return value;
+}
+
+function isNoindex(directive, label, route, errors) {
+  if (!directive || directive === ambiguousMetadataField ||
+      directive.kind === ts.SyntaxKind.NullKeyword ||
+      (ts.isIdentifier(directive) && directive.text === "undefined")) return false;
+  if (ts.isStringLiteralLike(directive)) {
+    return /(?:^|[\s,])(?:noindex|none)(?:[\s,]|$)/i.test(directive.text);
+  }
+  if (ts.isObjectLiteralExpression(directive)) {
+    const index = readMetadataField(directive, "index", label + ".index", route, errors);
+    if (index === undefined || index === ambiguousMetadataField || index.kind === ts.SyntaxKind.TrueKeyword) {
+      return false;
+    }
+    if (index.kind === ts.SyntaxKind.FalseKeyword) return true;
+  }
+  errors.push(`${route}: cannot resolve metadata ${label}`);
+  return false;
+}
+
 function checkObject(object, route, listed, errors, resolveCanonical = canonicalRoute) {
   for (const key of ["title", "description"]) {
-    const value = field(object, key);
+    const value = readMetadataField(object, key, key, route, errors);
+    if (value === ambiguousMetadataField) continue;
     if (!value || value.kind === ts.SyntaxKind.NullKeyword ||
         (ts.isStringLiteralLike(value) && !value.text.trim()) ||
         (ts.isIdentifier(value) && value.text === "undefined")) {
       errors.push(`${route}: missing metadata ${key}`);
     }
   }
-  const canonical = field(field(object, "alternates"), "canonical");
-  if (!canonical) errors.push(`${route}: missing canonical metadata`);
-  else if (resolveCanonical(canonical) !== route ||
-           (route.includes("[") && !ts.isTemplateExpression(canonical))) {
-    errors.push(`${route}: canonical must equal ${route}`);
+  const alternates = readMetadataField(object, "alternates", "alternates", route, errors);
+  if (alternates !== ambiguousMetadataField) {
+    const canonical = readMetadataField(alternates, "canonical", "alternates.canonical", route, errors);
+    if (!canonical) errors.push(`${route}: missing canonical metadata`);
+    else if (canonical !== ambiguousMetadataField && (resolveCanonical(canonical) !== route ||
+             (route.includes("[") && !ts.isTemplateExpression(canonical)))) {
+      errors.push(`${route}: canonical must equal ${route}`);
+    }
   }
-  const robots = field(object, "robots");
-  const noindex = robots && ts.isStringLiteralLike(robots)
-    ? /(?:^|[\s,])(?:noindex|none)(?:[\s,]|$)/i.test(robots.text)
-    : field(robots, "index")?.kind === ts.SyntaxKind.FalseKeyword;
-  if (noindex && listed) errors.push(`${route}: noindex route must stay out of sitemap`);
+  const robots = readMetadataField(object, "robots", "robots", route, errors);
+  const noindex = isNoindex(robots, "robots", route, errors);
+  const googleBot = robots && robots !== ambiguousMetadataField
+    ? readMetadataField(robots, "googleBot", "robots.googleBot", route, errors)
+    : undefined;
+  const googleBotNoindex = isNoindex(googleBot, "robots.googleBot", route, errors);
+  if ((noindex || googleBotNoindex) && listed) errors.push(`${route}: noindex route must stay out of sitemap`);
   if (!noindex && listed === false) errors.push(`${route}: indexed route missing from sitemap`);
 }
 
@@ -386,8 +452,8 @@ function checkVisibilityMetadata(call, file, files, paths, route, listed, errors
   const binding = locals.find(d => ts.isObjectBindingPattern(d.name) &&
     d.initializer?.getText(helper).replace(/\s/g, "") === `channel(${param.text})`);
   function checkBoundText(result, key, sourceKey) {
-    const value = field(result, key);
-    if (!value || !ts.isIdentifier(value)) return;
+    const value = metadataField(result, key);
+    if (!value || value === ambiguousMetadataField || !ts.isIdentifier(value)) return;
     const suppliesValue = binding?.name.elements.some(el => el.name.text === value.text &&
       (el.propertyName ?? el.name).text === sourceKey);
     const text = field(entry, sourceKey);
@@ -444,7 +510,7 @@ export function checkPageMetadata(files) {
       for (const object of objects) {
         if (object !== objects.at(-1) && missingRecordFallback(object, route, file)) continue;
         let listed;
-        if (route === "/services/[slug]" && listedDynamicService) listed = true;
+        if (route === routes?.postTemplate || (route === "/services/[slug]" && listedDynamicService)) listed = true;
         else if (routes && !route.includes("[")) listed = routes.staticRoutes.has(route) || routes.serviceRoutes.has(route);
         if (checkVisibilityMetadata(object, file, files, paths, route, listed, errors)) continue;
         checkObject(object, route, listed, errors, value => route.includes("[") ? canonicalRoute(value) :
@@ -455,6 +521,9 @@ export function checkPageMetadata(files) {
     }
   }
   if (!pages.size) errors.push("No App Router pages found");
+  if (routes?.postTemplate && !pages.has(routes.postTemplate)) {
+    errors.push(`${routes.postTemplate}: post sitemap entries have no page`);
+  }
   for (const route of routes?.staticRoutes ?? []) {
     if (!pages.has(route)) errors.push(`${route}: sitemap entry has no page`);
   }

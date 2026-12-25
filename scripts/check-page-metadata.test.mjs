@@ -153,6 +153,62 @@ test("ignores commented robots and catches string noindex", () => {
   assert.deepEqual(checkPageMetadata(files), ["/about: noindex route must stay out of sitemap"]);
 });
 
+test("checks general and Googlebot robots independently for listed pages", () => {
+  for (const robots of [
+    '{ index: true, googleBot: { index: false } }',
+    '{ index: true, googleBot: "follow, NOINDEX" }',
+    '{ googleBot: "NoNe" }',
+    '{ index: false, googleBot: { index: true } }',
+  ]) {
+    const files = fixture();
+    files["src/app/about/page.tsx"] = page("/about", `robots: ${robots},`);
+    assert.deepEqual(checkPageMetadata(files), ["/about: noindex route must stay out of sitemap"]);
+  }
+});
+
+test("only general noindex exempts an unlisted static page", () => {
+  const files = fixture();
+  files["src/app/rank/page.tsx"] = page("/rank", 'robots: { googleBot: "noindex" },');
+  assert.deepEqual(checkPageMetadata(files), ["/rank: indexed route missing from sitemap"]);
+  files["src/app/rank/page.tsx"] = page("/rank", 'robots: { index: false, googleBot: { index: true } },');
+  assert.deepEqual(checkPageMetadata(files), []);
+});
+
+test("rejects unresolved overrides of metadata, canonical and indexing fields", () => {
+  for (const [extra, label] of [
+    ['...(preview ? { robots: { index: false } } : {}),', "robots"],
+    ['...overrides,', "robots"],
+    ['[metadataKey]: metadataValue,', "robots"],
+    ['alternates: { canonical: "/about", ...overrides },', "alternates.canonical"],
+    ['robots: { index: true, ...overrides },', "robots.index"],
+    ['robots: { index: true, googleBot: { index: true, ...overrides } },', "robots.googleBot.index"],
+  ]) {
+    const files = fixture();
+    files["src/app/about/page.tsx"] = page("/about", extra);
+    assert.ok(checkPageMetadata(files).includes(`/about: cannot resolve metadata ${label}`));
+  }
+});
+
+test("checks known spreads and respects the last assignment", () => {
+  const files = fixture();
+  files["src/app/about/page.tsx"] = page("/about", '...({ robots: { ...{ googleBot: { ...{ index: false } } } } }),');
+  assert.deepEqual(checkPageMetadata(files), ["/about: noindex route must stay out of sitemap"]);
+  files["src/app/about/page.tsx"] = page("/about", `
+    ...overrides,
+    title: "Page",
+    description,
+    alternates: { ...overrides, canonical: "/about" },
+    robots: { ...overrides, index: true, googleBot: { ...overrides, index: true } },
+    ...(preview ? { openGraph: { ...socialOverrides } } : {}),
+  `);
+  assert.deepEqual(checkPageMetadata(files), []);
+  files["src/app/about/page.tsx"] = page("/about", `
+    robots: { index: false, ["index"]: true, googleBot: "index, follow" },
+    openGraph: { ...overrides },
+  `);
+  assert.deepEqual(checkPageMetadata(files), []);
+});
+
 test("ignores commented sitemap paths and flags stale entries", () => {
   const files = fixture();
   const path = "src/app/sitemap.ts";
@@ -232,6 +288,20 @@ function shopFixture() {
 
 test("supports imported and local paths, mapped services and known metadata fallbacks", () => {
   assert.deepEqual(checkPageMetadata(shopFixture()), []);
+});
+
+test("requires the blog page template backing the sitemap post map", () => {
+  const files = shopFixture();
+  delete files[blogPage];
+  assert.deepEqual(checkPageMetadata(files), ["/blog/[slug]: post sitemap entries have no page"]);
+});
+
+test("requires indexable metadata for successful blog posts with a missing-record fallback", () => {
+  for (const robots of ['{ index: false }', '{ index: true, googleBot: "noindex" }']) {
+    const files = shopFixture();
+    files[blogPage] = files[blogPage].replace('title: "Post",', `title: "Post", robots: ${robots},`);
+    assert.deepEqual(checkPageMetadata(files), ["/blog/[slug]: noindex route must stay out of sitemap"]);
+  }
 });
 
 test("requires concrete services to appear in the sitemap", () => {
