@@ -464,12 +464,44 @@ for (const [anchor, message] of [
   }
 }
 
-const withLayoutHead = (jsx) => {
+const withLayoutHeadElement = (jsx) => {
   const body = '      <body className="min-h-screen antialiased">';
-  const changed = real[layoutPath].replace(body, `      <head>${jsx}</head>\n${body}`);
+  const changed = real[layoutPath].replace(body, `      ${jsx}\n${body}`);
   assert.notEqual(changed, real[layoutPath], "Test must insert JSX before the layout body");
   return changed;
 };
+const withLayoutHead = (jsx) => withLayoutHeadElement(`<head>${jsx}</head>`);
+
+assert.deepEqual(run({ [layoutPath]: withLayoutHeadElement('<head />') }), run());
+assert.deepEqual(run({
+  [layoutPath]: withLayoutHead(`
+    {/* Verification and a resource hint */}
+    <meta name="google-site-verification" content="synthetic" />
+    <link rel="dns-prefetch" href="//example.invalid" />
+  `),
+}), run());
+for (const jsx of [
+  `<head dangerouslySetInnerHTML={{ __html: '<meta name="robots" content="noindex" />' }} />`,
+  `<head dangerouslySetInnerHTML={{ __html: '<link rel="canonical" href="/other" />' }}></head>`,
+  '<head {...headProps} />',
+  '<head children={headChildren} />',
+  '<head><meta charSet="utf-8" children={headChildren} /></head>',
+  '<head><link rel="dns-prefetch" dangerouslySetInnerHTML={rawMarkup} /></head>',
+]) {
+  assert.throws(() => run({ [layoutPath]: withLayoutHeadElement(jsx) }), /layout JSX head.*attributes/);
+}
+for (const jsx of [
+  '{createElement("meta", { name: "robots", content: "noindex" })}',
+  '{createElement("link", { rel: "canonical", href: "/other" })}',
+  '{headChildren}',
+  '{flag && <meta charSet="utf-8" />}',
+  '<HeadMarkup />',
+  '<><meta charSet="utf-8" /></>',
+  '<meta charSet="utf-8">{headChildren}</meta>',
+]) {
+  const changed = `import { createElement } from "react";\n${withLayoutHead(jsx)}`;
+  assert.throws(() => run({ [layoutPath]: changed }), /layout JSX head.*children/);
+}
 
 assert.deepEqual(run({
   [layoutPath]: withLayoutHead('<meta name="google-site-verification" content="synthetic" />'),

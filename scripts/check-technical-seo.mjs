@@ -191,6 +191,7 @@ function assertNoCanonicalJsxLink(node) {
 
 function assertNoCrawlerOrCanonicalJsx(node) {
   assertNoCanonicalJsxLink(node);
+  assertStaticHeadJsx(node);
   if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
     isIdentifier(node.tagName, "meta")) {
     for (const attribute of node.attributes.properties) {
@@ -206,6 +207,30 @@ function assertNoCrawlerOrCanonicalJsx(node) {
     }
   }
   ts.forEachChild(node, assertNoCrawlerOrCanonicalJsx);
+}
+
+function assertStaticHeadJsx(node) {
+  if (!ts.isJsxElement(node) && !ts.isJsxSelfClosingElement(node)) return;
+  const opening = ts.isJsxElement(node) ? node.openingElement : node;
+  if (isIdentifier(opening.tagName, "head")) {
+    assert.equal(opening.attributes.properties.length, 0,
+      "layout JSX head must not set attributes");
+    for (const child of ts.isJsxElement(node) ? node.children : []) {
+      if ((ts.isJsxText(child) && !child.text.trim()) ||
+        (ts.isJsxExpression(child) && !child.expression)) continue;
+      const tag = ts.isJsxElement(child) ? child.openingElement : child;
+      assert.ok((ts.isJsxOpeningElement(tag) || ts.isJsxSelfClosingElement(tag)) &&
+        (isIdentifier(tag.tagName, "meta") || isIdentifier(tag.tagName, "link")) &&
+        (!ts.isJsxElement(child) || child.children.every((part) => ts.isJsxText(part) && !part.text.trim())),
+      "layout JSX head must use direct meta or link children with no nested content");
+      for (const attribute of tag.attributes.properties) {
+        if (!ts.isJsxAttribute(attribute)) continue; // The crawler and canonical checks reject spreads.
+        assert.ok(!isIdentifier(attribute.name, "children") &&
+          !isIdentifier(attribute.name, "dangerouslySetInnerHTML"),
+        "layout JSX head meta and link must not use children or raw HTML attributes");
+      }
+    }
+  }
 }
 
 function defaultRouteBody(source, name) {
