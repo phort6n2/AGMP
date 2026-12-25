@@ -164,6 +164,11 @@ function assertNoCanonicalIcons(icons) {
   checkDescriptors(expression);
 }
 
+function isHtmlJsxAttribute(attribute, name) {
+  return ts.isJsxAttribute(attribute) && ts.isIdentifier(attribute.name) &&
+    attribute.name.text.toLowerCase() === name;
+}
+
 function jsxAttributeValue(attribute, context) {
   const initializer = attribute.initializer;
   // JSX quoted attributes decode character references. JS string expressions do not.
@@ -183,7 +188,7 @@ function assertNoCanonicalJsxLink(node) {
   for (const attribute of node.attributes.properties) {
     assert.ok(!ts.isJsxSpreadAttribute(attribute),
       "layout JSX link must declare attributes explicitly (unsupported spread)");
-    if (!ts.isJsxAttribute(attribute) || !isIdentifier(attribute.name, "rel")) continue;
+    if (!isHtmlJsxAttribute(attribute, "rel")) continue;
     const rel = jsxAttributeValue(attribute, "layout JSX link rel");
     assertNonCanonicalRel(rel, "layout JSX link");
   }
@@ -198,7 +203,7 @@ function assertNoCrawlerOrCanonicalJsx(node) {
       // A spread can supply or override the crawler name at runtime.
       assert.ok(!ts.isJsxSpreadAttribute(attribute),
         "layout JSX meta must declare attributes explicitly (unsupported spread)");
-      if (!ts.isJsxAttribute(attribute) || !isIdentifier(attribute.name, "name")) continue;
+      if (!isHtmlJsxAttribute(attribute, "name")) continue;
       const name = jsxAttributeValue(attribute, "layout JSX meta name");
       assert.ok(name && ts.isStringLiteralLike(name),
         "layout JSX meta name must use a string literal");
@@ -222,7 +227,8 @@ function assertReactMetadataProps(tag, props) {
       (!ts.isComputedPropertyName(name) && ts.isIdentifier(key)),
     `${context} must use static property names`);
     assert.notEqual(key.text, "__proto__", `${context} must not override the props prototype`);
-    if (key.text !== checkedName) continue;
+    // HTML attribute names are case-insensitive even when React emits the original spelling.
+    if (key.text.toLowerCase() !== checkedName) continue;
 
     const value = ts.isPropertyAssignment(property) && unwrap(property.initializer);
     if (tag === "link") {

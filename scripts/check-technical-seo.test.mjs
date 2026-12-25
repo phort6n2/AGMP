@@ -190,7 +190,12 @@ const withLayoutLink = (attributes) => {
   assert.notEqual(changed, real[layoutPath], "Test must insert the root link");
   return { [layoutPath]: changed };
 };
-for (const rel of ['rel="canonical"', 'rel={"alternate CANONICAL"}']) {
+for (const rel of [
+  'rel="canonical"',
+  'rel={"alternate CANONICAL"}',
+  'REL="canonical"',
+  'ReL={"alternate CANONICAL"}',
+]) {
   assert.throws(
     () => run(withLayoutLink(`${rel} href="https://preview.example.invalid/"`)),
     /JSX link must leave canonical/,
@@ -202,6 +207,7 @@ assert.deepEqual(run(withLayoutLink('rel={"alternate&#x20;canonical"} href="/"')
 assert.throws(() => run(withLayoutLink('rel={site.domain}')), /JSX link rel must use a string literal/);
 assert.throws(() => run(withLayoutLink('{...site}')), /JSX link.*unsupported spread/);
 assert.deepEqual(run(withLayoutLink('rel="preconnect" href="https://example.invalid/"')), run());
+assert.deepEqual(run(withLayoutLink('ReL="preconnect" href="https://example.invalid/"')), run());
 
 const localMetadata = real[layoutPath].replace("export const metadata", "const metadata");
 assert.notEqual(localMetadata, real[layoutPath]);
@@ -528,10 +534,15 @@ assert.deepEqual(run({
   [layoutPath]: withLayoutHead('<meta name="google-site-verification" content="synthetic" />'),
 }), run());
 assert.deepEqual(run({
+  [layoutPath]: withLayoutHead('<meta NaMe="google-site-verification" content="synthetic" />'),
+}), run());
+assert.deepEqual(run({
   [layoutPath]: withLayoutHead('<meta charSet="utf-8" />'),
 }), run());
 for (const jsx of [
   '<meta name="robots" content="noindex, nofollow" />',
+  '<meta NAME="robots" content="noindex" />',
+  '<meta NaMe={"BingBot"} content="noindex" />',
   '<meta content="noindex" name={"GoogleBot"} />',
   '<meta name={`googlebot-news`} content="noindex"></meta>',
   '<meta name="bingbot" content="noindex" />',
@@ -568,6 +579,11 @@ for (const [expression, imports, message] of [
   ['createElement("meta", { name: "robots", content: "noindex" })', reactFactoryImport, reactCrawlerMessage],
   ['createElement("link", { rel: "canonical", href: "https://example.invalid/" })', reactFactoryImport,
     reactCanonicalMessage],
+  ['createElement("meta", { NAME: "robots", content: "noindex" })', reactFactoryImport, reactCrawlerMessage],
+  ['createElement("meta", { ["NaMe"]: "BingBot", content: "noindex" })', reactFactoryImport, reactCrawlerMessage],
+  ['createElement("link", { REL: "canonical", href: "/other" })', reactFactoryImport, reactCanonicalMessage],
+  ['createElement("link", { "ReL": "alternate CANONICAL", href: "/other" })', reactFactoryImport,
+    reactCanonicalMessage],
   ['(h)(("meta"), ({ ["name"]: "  GoOgLeBoT-News " } as const))',
     'import { createElement as h } from "react";', reactCrawlerMessage],
   ['React.createElement("link", { rel: "alternate\\tCANONICAL", href: "/other" })',
@@ -592,8 +608,10 @@ for (const [expression, imports, message] of [
 
 for (const [expression, imports] of [
   ['createElement("meta", { name: "google-site-verification", content })'],
+  ['createElement("meta", { NaMe: "google-site-verification", content })'],
   ['createElement("meta", { charSet: "utf-8" })'],
   ['createElement("link", { rel: "dns-prefetch", href: site.url })'],
+  ['createElement("link", { ReL: "preconnect", href: site.url })'],
   ['createElement("meta", null)'],
   ['createElement("link")'],
   ['createElement("div", { ...props })'],
