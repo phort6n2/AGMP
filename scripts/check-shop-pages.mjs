@@ -68,3 +68,30 @@ test("directory referrals retain the entry source and campaign", () => {
     }
   }
 });
+
+test("all six service details share the hero, highlights and cross-navigation", () => {
+  for (const path of pages.filter((p) => p.startsWith("/services/"))) {
+    const doc = html(path);
+    assert.match(doc, /class="[^"]*sg-service-hero/);
+    assert.match(doc, /class="sg-outcomes"/);
+    assert.match(doc, /class="shop-guide sg-related"/);
+    for (const related of pages.filter(p => p.startsWith("/services/") && p !== path))
+      assert.ok(links(doc).includes(related), related);
+  }
+});
+
+test("AI visibility has exactly one inline audit in its hero and no competing modal", () => {
+  const doc = html("/services/ai-search");
+  const hero = doc.match(/<section class="[^"]*sg-form-hero[^"]*">[\s\S]*?<\/section>/)?.[0];
+  assert.ok(hero, "AI service hero");
+  assert.ok(hero.includes('id="ai-audit"'));
+  assert.ok(hero.includes('id="mwa-key-9ac9e4"'));
+  assert.equal((doc.match(/id="mwa-key-9ac9e4"/g) ?? []).length, 1);
+  assert.ok(!doc.includes('id="mwa-key-f20501"'));
+  assert.ok(!doc.includes('id="mwa-key-925479"'));
+  assert.ok(links(doc).includes("#ai-audit"));
+  const seo = html("/services/local-seo");
+  assert.ok(seo.includes('id="ai-search"') && seo.includes('id="mwa-key-9ac9e4"'));
+  assert.ok(!seo.includes('id="mwa-key-f20501"'));
+  assert.ok(html("/audit").includes('id="mwa-key-925479"'));
+});

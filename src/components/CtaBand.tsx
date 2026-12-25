@@ -4,9 +4,13 @@ import { IconMessage } from "./Icons";
 
 export function CtaBand({
   title = "Get your free audit",
+  href = "/audit",
+  cta = "Get Your Free Audit",
   subtitle = "Start with a free audit to see where your shop stands. Or text us and we'll take it from there.",
 }: {
   title?: string;
+  href?: string;
+  cta?: string;
   subtitle?: string;
 }) {
   return (
@@ -21,8 +25,8 @@ export function CtaBand({
               {subtitle}
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Button href="/audit" size="lg" withArrow>
-                Get Your Free Audit
+              <Button href={href} size="lg" withArrow>
+                {cta}
               </Button>
               <a
                 href={site.smsHref}

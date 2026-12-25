@@ -1,5 +1,8 @@
 import Image from "next/image";
 import { MapExample } from "./MapExample";
+import { MyWebAuditWidget } from "./MyWebAuditWidget";
+import { IconCheck } from "./Icons";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { directoryLink, engine, paths } from "@/lib/shop-paths";
@@ -17,6 +20,9 @@ export function GuideHero({
   scene = "shop",
   primary = "/audit",
   cta = "Get my free audit",
+  panel,
+  outcomes,
+  service = false,
 }: {
   scene?: "shop" | "map" | "job" | "rankings" | "repair" | "mobile";
   label: string;
@@ -27,10 +33,14 @@ export function GuideHero({
   href: string;
   primary?: string;
   cta?: string;
+  panel?: ReactNode;
+  outcomes?: readonly string[];
+  service?: boolean;
 }) {
   return (
-    <section className={scene === "rankings" ? "shop-guide sg-hero sg-rankings" : "shop-guide sg-hero sg-photo"}>
-      <div className="sg-wrap sg-split">
+    <section className={`${scene === "rankings" ? "shop-guide sg-hero sg-rankings" : "shop-guide sg-hero sg-photo"}${service ? " sg-service-hero" : ""}${panel ? " sg-form-hero" : ""}`}>
+      <div className="sg-wrap">
+      <div className="sg-split">
         <div>
           <div className="sg-label">{label}</div>
           <h1>{title}</h1>
@@ -42,7 +52,7 @@ export function GuideHero({
             <Link href={href}>{secondary}</Link>
           </div>
         </div>
-        {scene === "rankings" ? (
+        {panel ?? (scene === "rankings" ? (
           <MapExample />
         ) : (
           <figure className="workPhoto">
@@ -61,13 +71,22 @@ export function GuideHero({
               {query}
             </figcaption>
           </figure>
-        )}
+        ))}
+      </div>
+      {outcomes && outcomes.length > 0 && (
+        <ul className="sg-outcomes" aria-label="Service highlights">
+          {outcomes.map((outcome) => (
+            <li key={outcome}><IconCheck className="h-4 w-4 shrink-0" />{outcome}</li>
+          ))}
+        </ul>
+      )}
       </div>
     </section>
   );
 }
 
-export function ChannelIntro({ item }: { item: Path }) {
+export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readonly string[] }) {
+  const ai = item.slug === "ai-search";
   return (
     <>
       <GuideHero
@@ -79,14 +98,23 @@ export function ChannelIntro({ item }: { item: Path }) {
           "ai-search": "job",
           "web-design": "repair",
         } as const)[item.slug]}
-        label={item.name}
+        service
+        label={ai ? "AI visibility · Included with Local SEO" : item.name}
         title={item.title}
-        copy={item.intro}
+        copy={ai ? "When drivers ask ChatGPT or Google’s AI answers which auto glass shop to call, does your name come up? Check your visibility for free, then see how we help you improve it." : item.intro}
+        primary={ai ? "#ai-audit" : "/audit"}
+        cta={ai ? "Check my AI visibility" : "Get my free audit"}
+        panel={ai ? (
+          <div id="ai-audit" className="sg-audit-panel" data-clarity-mask="true">
+            <MyWebAuditWidget widgetKey="9ac9e4" badge="Free check" loadingLabel="Loading your AI visibility check…" minHeight={300} compact />
+          </div>
+        ) : undefined}
+        outcomes={outcomes}
         query={item.search}
         secondary={item.action}
         href={item.tool}
       />
-      <section className="shop-guide sg-strip">
+      <section className="shop-guide sg-strip sg-service-strip">
         <div className="sg-wrap sg-split">
           <div>
             <div className="sg-label">Try this at your shop</div>
@@ -138,6 +166,27 @@ export function ServiceMenu() {
             </Link>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** All six detail pages use the same cross-navigation, with the current service omitted. */
+export function RelatedServices({ current }: { current: Path["slug"] }) {
+  return (
+    <section className="shop-guide sg-related">
+      <div className="sg-wrap">
+        <h2>Explore other services</h2>
+        <div className="sg-related-grid">
+          {paths.filter((item) => item.slug !== current).map((item) => (
+            <Link key={item.slug} href={"/services/" + item.slug}>
+              <strong>{item.name}</strong>
+              <span>{item.need}</span>
+              <b aria-hidden="true">→</b>
+            </Link>
+          ))}
+        </div>
+        <Link className="sg-all-services" href="/services">Compare all marketing services →</Link>
       </div>
     </section>
   );

@@ -27,7 +27,9 @@ export function MyWebAuditLoader() {
 
   // MWA submit events do not identify the widget. Keep the GBP flow isolated
   // so exit intent cannot obscure the picker or be counted as a GBP request.
-  if (pathname === "/audit" || pathname === "/audit/") return null;
+  // Each of these routes has an inline widget. Avoid competing modals and
+  // preserve the single widget key used by the shared conversion listener.
+  if (["/audit", "/services/local-seo", "/services/ai-search"].includes(pathname.replace(/\/$/, ""))) return null;
 
   // Bare mount point for the AI Visibility modal. MWA builds its own
   // fixed-position overlay from this, so its location in the DOM is cosmetic.

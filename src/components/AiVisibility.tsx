@@ -13,7 +13,7 @@ export type AiVisibilityCopy = {
   surfaces: { name: string; desc: string }[];
 };
 
-export function AiVisibility({ copy, anchor }: { copy: AiVisibilityCopy; anchor?: string }) {
+export function AiVisibility({ copy, anchor, showAudit = true }: { copy: AiVisibilityCopy; anchor?: string; showAudit?: boolean }) {
   return (
     <section id={anchor} className="scroll-mt-28 bg-white py-14 sm:py-20">
       <Container className="relative">
@@ -104,7 +104,7 @@ export function AiVisibility({ copy, anchor }: { copy: AiVisibilityCopy; anchor?
 
         {/* Inline AI Visibility check: appears once INLINE_AV_KEY is set.
             Reserved here so it drops in the moment the MWA key is available. */}
-        {INLINE_AV_KEY && (
+        {showAudit && INLINE_AV_KEY && (
           <>
             <div className="mx-auto mt-12 max-w-2xl text-center">
               <Eyebrow>Free AI visibility check</Eyebrow>
