@@ -97,7 +97,8 @@ export function MyWebAuditWidget({
       }
       const elapsed = Date.now() - start;
       if (elapsed >= 8000) setStatus("delayed");
-      if (elapsed < 32000) timer = setTimeout(check, elapsed < 8000 ? 150 : 1000);
+      // The vendor can attach its shadow root after the warning appears.
+      timer = setTimeout(check, elapsed < 8000 ? 150 : 1000);
     }
     check();
     return () => clearTimeout(timer);

@@ -74,9 +74,10 @@ test("all six service details share the hero, highlights and cross-navigation", 
     const doc = html(path);
     assert.match(doc, /class="[^"]*sg-service-hero/);
     assert.match(doc, /class="sg-outcomes"/);
-    assert.match(doc, /class="shop-guide sg-related"/);
-    for (const related of pages.filter(p => p.startsWith("/services/") && p !== path))
-      assert.ok(links(doc).includes(related), related);
+    const section = doc.match(/<section class="shop-guide sg-related">([\s\S]*?)<\/section>/);
+    assert.ok(section, path);
+    const peers = pages.filter(p => p.startsWith("/services/") && p !== path);
+    assert.deepEqual(links(section[1]).sort(), ["/services", ...peers].sort(), path);
   }
 });
 
