@@ -557,6 +557,56 @@ assert.throws(() => run({
   [layoutPath]: withLayoutHead('<meta name={directiveName} content="noindex" />'),
 }), /layout JSX meta name must use a string literal/);
 
+const reactFactoryImport = 'import { createElement } from "react";';
+const withLayoutBodyCall = (expression, imports = reactFactoryImport) => {
+  const body = withLayoutSource('</body>', `{${expression}}\n      </body>`);
+  return { [layoutPath]: `${imports}\n${body[layoutPath]}` };
+};
+const reactCrawlerMessage = /React createElement meta must not declare a second crawler directive/;
+const reactCanonicalMessage = /React createElement link must leave canonical/;
+for (const [expression, imports, message] of [
+  ['createElement("meta", { name: "robots", content: "noindex" })', reactFactoryImport, reactCrawlerMessage],
+  ['createElement("link", { rel: "canonical", href: "https://example.invalid/" })', reactFactoryImport,
+    reactCanonicalMessage],
+  ['(h)(("meta"), ({ ["name"]: "  GoOgLeBoT-News " } as const))',
+    'import { createElement as h } from "react";', reactCrawlerMessage],
+  ['React.createElement("link", { rel: "alternate\\tCANONICAL", href: "/other" })',
+    'import React from "react";', reactCanonicalMessage],
+  ['React["createElement"]("meta", { name: "BingBot" })',
+    'import * as React from "react";', reactCrawlerMessage],
+  ['React.createElement("meta", { name: "robots" })',
+    'import { default as React } from "react";', reactCrawlerMessage],
+  ['createElement("div", null, createElement("link", { rel: "canonical" }))',
+    reactFactoryImport, reactCanonicalMessage],
+  ['createElement("meta", { ...extra, name: "verification" })', reactFactoryImport, /unsupported spread/],
+  ['createElement("link", { ...extra, rel: "preconnect" })', reactFactoryImport, /unsupported spread/],
+  ['createElement("meta", { name })', reactFactoryImport, /meta name must use a string literal/],
+  ['createElement("link", { rel: site.domain })', reactFactoryImport, /link rel must use a string literal/],
+  ['createElement("meta", { [key]: "robots" })', reactFactoryImport, /must use static property names/],
+  ['createElement("meta", { ["__proto__"]: { name: "robots" } })',
+    reactFactoryImport, /must not override the props prototype/],
+  ['createElement("link", props)', reactFactoryImport, /props must be an object literal/],
+]) {
+  assert.throws(() => run(withLayoutBodyCall(expression, imports)), message);
+}
+
+for (const [expression, imports] of [
+  ['createElement("meta", { name: "google-site-verification", content })'],
+  ['createElement("meta", { charSet: "utf-8" })'],
+  ['createElement("link", { rel: "dns-prefetch", href: site.url })'],
+  ['createElement("meta", null)'],
+  ['createElement("link")'],
+  ['createElement("div", { ...props })'],
+  ['createElement("meta", { name: "robots" })', 'import { createElement } from "./other";'],
+  ['createElement("meta", { name: "robots" })', 'import { type createElement } from "react";'],
+  ['React.createElement("meta", { name: "robots" })', 'import type * as React from "react";'],
+  ['((createElement) => createElement("meta", { name: "robots" }))(otherFactory)'],
+  ['((React) => React.createElement("link", { rel: "canonical" }))(otherFactory)',
+    'import * as React from "react";'],
+]) {
+  assert.deepEqual(run(withLayoutBodyCall(expression, imports)), run());
+}
+
 for (const [name, id, swappedId, fragment, message] of [
   ["orgRef", "ORG_ID", "WEBSITE_ID", "organization", /orgRef @id must reference ORG_ID/],
   ["websiteRef", "WEBSITE_ID", "ORG_ID", "website", /websiteRef @id must reference WEBSITE_ID/],

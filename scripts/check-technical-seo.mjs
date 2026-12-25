@@ -209,6 +209,83 @@ function assertNoCrawlerOrCanonicalJsx(node) {
   ts.forEachChild(node, assertNoCrawlerOrCanonicalJsx);
 }
 
+function assertReactMetadataProps(tag, props) {
+  if (!props || props.kind === ts.SyntaxKind.NullKeyword) return;
+  const context = `layout React createElement ${tag}`;
+  const checkedName = tag === "meta" ? "name" : "rel";
+  assert.ok(ts.isObjectLiteralExpression(props), `${context} props must be an object literal`);
+  for (const property of props.properties) {
+    assert.ok(!ts.isSpreadAssignment(property), `${context} has an unsupported spread property`);
+    const name = property.name;
+    const key = ts.isComputedPropertyName(name) ? unwrap(name.expression) : name;
+    assert.ok(ts.isStringLiteralLike(key) || ts.isNumericLiteral(key) ||
+      (!ts.isComputedPropertyName(name) && ts.isIdentifier(key)),
+    `${context} must use static property names`);
+    assert.notEqual(key.text, "__proto__", `${context} must not override the props prototype`);
+    if (key.text !== checkedName) continue;
+
+    const value = ts.isPropertyAssignment(property) && unwrap(property.initializer);
+    if (tag === "link") {
+      assertNonCanonicalRel(value, context);
+    } else {
+      assert.ok(value && ts.isStringLiteralLike(value), `${context} name must use a string literal`);
+      assert.ok(!crawlerNames.has(value.text.trim().toLowerCase()),
+        `${context} must not declare a second crawler directive (${value.text})`);
+    }
+  }
+}
+
+function assertNoCrawlerOrCanonicalReactCalls(checker, source) {
+  const factories = new Set();
+  const modules = new Set();
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier) ||
+      statement.moduleSpecifier.text !== "react") continue;
+    const clause = statement.importClause;
+    if (!clause || clause.isTypeOnly) continue;
+    if (clause.name) modules.add(clause);
+    const bindings = clause.namedBindings;
+    if (bindings && ts.isNamespaceImport(bindings)) modules.add(bindings);
+    if (bindings && ts.isNamedImports(bindings)) {
+      for (const specifier of bindings.elements) {
+        if (specifier.isTypeOnly) continue;
+        const imported = (specifier.propertyName ?? specifier.name).text;
+        if (imported === "createElement") factories.add(specifier);
+        if (imported === "default") modules.add(specifier);
+      }
+    }
+  }
+  if (!factories.size && !modules.size) return;
+
+  // Match direct React imports without resolving React or following indirect aliases.
+  function hasBinding(reference, bindings) {
+    if (!ts.isIdentifier(reference)) return false;
+    const declarations = checker.getSymbolAtLocation(reference)?.declarations;
+    return declarations?.length === 1 && bindings.has(declarations[0]);
+  }
+  function isReactFactory(callee) {
+    if (ts.isPropertyAccessExpression(callee)) {
+      return callee.name.text === "createElement" && hasBinding(unwrap(callee.expression), modules);
+    }
+    if (ts.isElementAccessExpression(callee)) {
+      const key = unwrap(callee.argumentExpression);
+      return ts.isStringLiteralLike(key) && key.text === "createElement" &&
+        hasBinding(unwrap(callee.expression), modules);
+    }
+    return hasBinding(callee, factories);
+  }
+  function visit(node) {
+    if (ts.isCallExpression(node) && isReactFactory(unwrap(node.expression))) {
+      const tag = unwrap(node.arguments[0]);
+      if (tag && ts.isStringLiteralLike(tag) && (tag.text === "meta" || tag.text === "link")) {
+        assertReactMetadataProps(tag.text, unwrap(node.arguments[1]));
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+}
+
 function assertStaticHeadJsx(node) {
   if (!ts.isJsxElement(node) && !ts.isJsxSelfClosingElement(node)) return;
   const opening = ts.isJsxElement(node) ? node.openingElement : node;
@@ -433,6 +510,7 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   const jsonLd = jsonLdProperties(jsonLdInitializer, "jsonLd");
   assert.ok(jsonLdInitializer.parent.parent.flags & ts.NodeFlags.Const, "jsonLd must be a const");
   assertRenderedJsonLd(checker, layoutSource, jsonLdInitializer.parent);
+  assertNoCrawlerOrCanonicalReactCalls(checker, layoutSource);
   const graph = jsonLd.get("@graph");
   assert.ok(graph && ts.isArrayLiteralExpression(graph), "jsonLd must define an @graph array");
   const schemaIds = { Organization: "ORG_ID", WebSite: "WEBSITE_ID", Person: "FOUNDER_ID" };
