@@ -123,6 +123,39 @@ function assertNoCrawlerMetadata(properties, context) {
   }
 }
 
+function assertNonCanonicalRel(rel, context) {
+  assert.ok(rel && ts.isStringLiteralLike(rel), `${context} rel must use a string literal`);
+  assert.ok(!rel.text.toLowerCase().split(/[\t\n\f\r ]+/).includes("canonical"),
+    `${context} must leave canonical URLs to individual pages`);
+}
+
+function assertNoCanonicalIcons(icons) {
+  function checkDescriptors(value) {
+    const expression = unwrap(value);
+    const descriptors = ts.isArrayLiteralExpression(expression) ? expression.elements : [expression];
+    for (const item of descriptors) {
+      const descriptor = unwrap(item);
+      if (ts.isStringLiteralLike(descriptor)) continue;
+      const props = objectProperties(descriptor, "metadata.icons descriptor");
+      if (props.has("rel")) assertNonCanonicalRel(unwrap(props.get("rel")), "metadata.icons descriptor");
+    }
+  }
+
+  const expression = unwrap(icons);
+  if (ts.isObjectLiteralExpression(expression)) {
+    const props = objectProperties(expression, "metadata.icons");
+    if (!props.has("url") && !props.has("rel")) {
+      for (const [group, value] of props) {
+        assert.ok(["icon", "shortcut", "apple", "other"].includes(group),
+          `metadata.icons has an unsupported group (${group})`);
+        checkDescriptors(value);
+      }
+      return;
+    }
+  }
+  checkDescriptors(expression);
+}
+
 function assertNoCanonicalJsxLink(node) {
   if (!(ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) ||
     !isIdentifier(node.tagName, "link")) return;
@@ -135,10 +168,7 @@ function assertNoCanonicalJsxLink(node) {
     const rel = initializer && ts.isJsxExpression(initializer)
       ? unwrap(initializer.expression)
       : initializer;
-    assert.ok(rel && ts.isStringLiteralLike(rel),
-      "layout JSX link rel must use a string literal");
-    assert.ok(!rel.text.toLowerCase().split(/[\t\n\f\r ]+/).includes("canonical"),
-      "layout JSX link must leave canonical URLs to individual pages");
+    assertNonCanonicalRel(rel, "layout JSX link");
   }
 }
 
@@ -227,6 +257,52 @@ function assertSharedSiteUrl(checker, expression, siteImport) {
     "site.url must use the shared site import without shadowing");
 }
 
+function assertRenderedJsonLd(checker, source, declaration) {
+  const tag = (node) => ts.isJsxElement(node) ? node.openingElement : node;
+  const hasTag = (node, name) =>
+    (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) && isIdentifier(tag(node).tagName, name);
+  const attribute = (node, name) => tag(node).attributes.properties.find(
+    (prop) => ts.isJsxAttribute(prop) && isIdentifier(prop.name, name));
+  const type = (node) => {
+    const initializer = attribute(node, "type")?.initializer;
+    return initializer && ts.isJsxExpression(initializer) ? unwrap(initializer.expression) : initializer;
+  };
+
+  const root = returnedValue(defaultRouteBody(source, "RootLayout"), "RootLayout");
+  const bodies = root && ts.isJsxElement(root) && hasTag(root, "html")
+    ? root.children.filter((node) => ts.isJsxElement(node) && hasTag(node, "body")) : [];
+  const scripts = bodies.length === 1 ? bodies[0].children.filter((node) => {
+    if (!hasTag(node, "script")) return false;
+    const value = type(node);
+    return value && ts.isStringLiteralLike(value) && value.text === "application/ld+json";
+  }) : [];
+  assert.equal(scripts.length, 1, "layout must render one JSON-LD script in its returned body");
+  const script = scripts[0];
+  const names = new Set();
+  for (const prop of tag(script).attributes.properties) {
+    assert.ok(ts.isJsxAttribute(prop) && ts.isIdentifier(prop.name) &&
+      prop.name.text !== "src" && !names.has(prop.name.text),
+    "layout JSON-LD script must use unique inline attributes without spreads");
+    names.add(prop.name.text);
+  }
+  assert.ok(ts.isJsxSelfClosingElement(script) || script.children.every(
+    (child) => ts.isJsxText(child) && !child.text.trim()),
+  "layout JSON-LD script must use dangerouslySetInnerHTML without children");
+  const html = attribute(script, "dangerouslySetInnerHTML")?.initializer;
+  const props = objectProperties(
+    html && ts.isJsxExpression(html) && unwrap(html.expression), "layout JSON-LD script HTML");
+  const call = unwrap(props.get("__html"));
+  assert.ok(call && ts.isCallExpression(call) && !call.questionDotToken &&
+    ts.isPropertyAccessExpression(call.expression) && !call.expression.questionDotToken &&
+    isIdentifier(call.expression.expression, "JSON") && call.expression.name.text === "stringify" &&
+    call.arguments.length === 1 && isIdentifier(unwrap(call.arguments[0]), "jsonLd"),
+  "layout JSON-LD script must serialize jsonLd directly with JSON.stringify");
+  assert.ok(!checker.getSymbolAtLocation(call.expression.expression)?.declarations?.length,
+    "layout JSON-LD script must use the global JSON binding");
+  assertBinding(checker, unwrap(call.arguments[0]), declaration,
+    "layout JSON-LD script must use the checked jsonLd binding");
+}
+
 export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   const files = Object.fromEntries(requiredFiles.map((path) => [path, read(path)]));
   const schema = files["src/lib/schema.ts"];
@@ -302,9 +378,13 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     assert.ok(!alternates.has("canonical"),
       "metadata.alternates must leave canonical URLs to individual pages");
   }
+  if (metadata.has("icons")) assertNoCanonicalIcons(metadata.get("icons"));
   assertNoCrawlerOrCanonicalJsx(layoutSource);
 
-  const jsonLd = objectProperties(variableInitializer(layoutSource.statements, "jsonLd"), "jsonLd");
+  const jsonLdInitializer = variableInitializer(layoutSource.statements, "jsonLd");
+  const jsonLd = objectProperties(jsonLdInitializer, "jsonLd");
+  assert.ok(jsonLdInitializer.parent.parent.flags & ts.NodeFlags.Const, "jsonLd must be a const");
+  assertRenderedJsonLd(checker, layoutSource, jsonLdInitializer.parent);
   const graph = jsonLd.get("@graph");
   assert.ok(graph && ts.isArrayLiteralExpression(graph), "jsonLd must define an @graph array");
   const schemaIds = { Organization: "ORG_ID", WebSite: "WEBSITE_ID", Person: "FOUNDER_ID" };

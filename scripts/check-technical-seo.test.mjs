@@ -121,6 +121,45 @@ assert.throws(() => run(withLayoutMetadata(
 )), /metadata\.alternates must leave canonical/);
 assert.deepEqual(run(withLayoutMetadata('alternates: { languages: { "en-US": "/" } }')), run());
 
+for (const icons of [
+  '{ other: [{ rel: "canonical", url: "https://preview.example.invalid/" }] }',
+  '[{ rel: "alternate CANONICAL", url: "https://preview.example.invalid/" }]',
+  '{ icon: { rel: "canonical", url: "https://preview.example.invalid/" } }',
+  '{ rel: "canonical", url: "https://preview.example.invalid/" }',
+]) {
+  assert.throws(() => run(withLayoutMetadata(`icons: ${icons}`)), /metadata\.icons.*leave canonical/);
+}
+assert.throws(() => run(withLayoutMetadata(
+  'icons: { other: [{ rel: site.domain, url: "/mask.svg" }] }',
+)), /metadata\.icons.*rel must use a string literal/);
+assert.deepEqual(run(withLayoutMetadata(
+  'icons: { icon: "/icon.png", other: [{ rel: "mask-icon", url: "/mask.svg" }] }',
+)), run());
+
+function withLayoutSource(anchor, replacement) {
+  const changed = real[layoutPath].replace(anchor, replacement);
+  assert.notEqual(changed, real[layoutPath], "Test must change the layout source");
+  return { [layoutPath]: changed };
+}
+
+for (const argument of [
+  '{ ...jsonLd, "@graph": [{ "@type": "Organization", "@id": "https://preview.example.invalid/#organization" }] }',
+  'jsonLd, () => ({})',
+]) {
+  assert.throws(() => run(withLayoutSource("JSON.stringify(jsonLd)", `JSON.stringify(${argument})`)),
+    /layout JSON-LD script must serialize/);
+}
+assert.throws(() => run(withLayoutSource(
+  "  return (\n    <html", "  const jsonLd = {};\n  return (\n    <html",
+)), /layout JSON-LD script must use the checked jsonLd binding/);
+assert.throws(() => run(withLayoutSource(
+  "  return (\n    <html", "  const JSON = { stringify: () => '{}' };\n  return (\n    <html",
+)), /layout JSON-LD script must use the global JSON/);
+assert.throws(() => run(withLayoutSource(
+  'type="application/ld+json"', 'type="application/json"',
+)), /layout must render one JSON-LD script/);
+assert.deepEqual(run(withLayoutSource("JSON.stringify(jsonLd)", "JSON.stringify((jsonLd))")), run());
+
 const withLayoutLink = (attributes) => {
   const anchor = '      <body className="min-h-screen antialiased">';
   const changed = real[layoutPath].replace(anchor, `      <head><link ${attributes} /></head>\n${anchor}`);
