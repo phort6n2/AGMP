@@ -31,12 +31,15 @@ type Props = {
 // Scoped to the inline AI widget's open shadow root; do not touch vendor
 // step visibility, listing selection, validation, consent or submit handlers.
 const aiTheme = `
+  div.mwa-widget-container.embed-sidebar.mwa-key-9ac9e4 {
+    width:100% !important; max-width:none !important; margin-inline:0 !important;
+  }
   .mwa-accessbility-inline-vertical {
     width:100% !important; max-width:none !important;
     background:transparent !important; color:#101f36 !important;
     padding:0 !important; font-family:inherit !important;
   }
-  .mwa-vertical-heading { color:#101f36 !important; font-weight:750 !important; }
+  .mwa-vertical-heading { color:#101f36 !important; font-size:24px !important; line-height:1.25 !important; font-weight:750 !important; }
   .mwa-vertical-para { color:#415065 !important; font-size:15px !important; }
   .mwa-form, .mwa-widget-form { background:transparent !important; color:#101f36 !important; }
   .mwa-input {
@@ -51,11 +54,11 @@ const aiTheme = `
   .mwa-input:focus-visible, button:focus-visible, a:focus-visible {
     outline:2px solid #a44012 !important; outline-offset:2px;
   }
-  .mwa-popup-submit-button {
-    min-height:48px; background:#ff783b !important; color:#101f36 !important;
+  div.mwa-widget-container.embed-sidebar.mwa-key-9ac9e4 button.mwa-popup-submit-button {
+    min-height:48px; font-size:16px !important; background:#ff783b !important; color:#101f36 !important;
     font-weight:750 !important; border-radius:6px !important;
   }
-  .mwa-popup-submit-button:hover { background:#ff955d !important }
+  div.mwa-widget-container.embed-sidebar.mwa-key-9ac9e4 button.mwa-popup-submit-button:hover { background:#ff955d !important }
   .mwa-gdpr-div, .mwa-gdpr-div * { color:#415065 !important }
   .mwa-gdpr-div a { text-decoration:underline }
 `;
