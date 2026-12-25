@@ -114,6 +114,14 @@ function objectProperties(object, context, allowedSpreadKey) {
   return properties;
 }
 
+function jsonLdProperties(object, context, allowedSpreadKey) {
+  const properties = objectProperties(object, context, allowedSpreadKey);
+  // A literal prototype can supply an inherited toJSON method.
+  assert.ok(!properties.has("toJSON") && !properties.has("__proto__"),
+    context + " must not override JSON serialization");
+  return properties;
+}
+
 function assertNoCrawlerMetadata(properties, context) {
   if (!properties.has("other")) return;
   const other = objectProperties(unwrap(properties.get("other")), context);
@@ -156,6 +164,18 @@ function assertNoCanonicalIcons(icons) {
   checkDescriptors(expression);
 }
 
+function jsxAttributeValue(attribute, context) {
+  const initializer = attribute.initializer;
+  // JSX quoted attributes decode character references. JS string expressions do not.
+  if (initializer && ts.isStringLiteral(initializer)) {
+    assert.ok(!/&(?:#(?:\d+|[xX][0-9a-fA-F]+)|\w+);/.test(initializer.text),
+      context + " must use plain text without character references");
+  }
+  return initializer && ts.isJsxExpression(initializer)
+    ? unwrap(initializer.expression)
+    : initializer;
+}
+
 function assertNoCanonicalJsxLink(node) {
   if (!(ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) ||
     !isIdentifier(node.tagName, "link")) return;
@@ -164,10 +184,7 @@ function assertNoCanonicalJsxLink(node) {
     assert.ok(!ts.isJsxSpreadAttribute(attribute),
       "layout JSX link must declare attributes explicitly (unsupported spread)");
     if (!ts.isJsxAttribute(attribute) || !isIdentifier(attribute.name, "rel")) continue;
-    const initializer = attribute.initializer;
-    const rel = initializer && ts.isJsxExpression(initializer)
-      ? unwrap(initializer.expression)
-      : initializer;
+    const rel = jsxAttributeValue(attribute, "layout JSX link rel");
     assertNonCanonicalRel(rel, "layout JSX link");
   }
 }
@@ -181,10 +198,7 @@ function assertNoCrawlerOrCanonicalJsx(node) {
       assert.ok(!ts.isJsxSpreadAttribute(attribute),
         "layout JSX meta must declare attributes explicitly (unsupported spread)");
       if (!ts.isJsxAttribute(attribute) || !isIdentifier(attribute.name, "name")) continue;
-      const initializer = attribute.initializer;
-      const name = initializer && ts.isJsxExpression(initializer)
-        ? unwrap(initializer.expression)
-        : initializer;
+      const name = jsxAttributeValue(attribute, "layout JSX meta name");
       assert.ok(name && ts.isStringLiteralLike(name),
         "layout JSX meta name must use a string literal");
       assert.ok(!crawlerNames.has(name.text.trim().toLowerCase()),
@@ -382,7 +396,7 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   assertNoCrawlerOrCanonicalJsx(layoutSource);
 
   const jsonLdInitializer = variableInitializer(layoutSource.statements, "jsonLd");
-  const jsonLd = objectProperties(jsonLdInitializer, "jsonLd");
+  const jsonLd = jsonLdProperties(jsonLdInitializer, "jsonLd");
   assert.ok(jsonLdInitializer.parent.parent.flags & ts.NodeFlags.Const, "jsonLd must be a const");
   assertRenderedJsonLd(checker, layoutSource, jsonLdInitializer.parent);
   const graph = jsonLd.get("@graph");
@@ -396,7 +410,7 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     Person: ["worksFor", "ORG_ID"],
   };
   const graphNodes = graph.elements.map((element) =>
-    objectProperties(element, "jsonLd @graph node", "sameAs"));
+    jsonLdProperties(element, "jsonLd @graph node", "sameAs"));
   for (const [kind, id] of Object.entries(schemaIds)) {
     const nodes = graphNodes.filter((node) => {
       const type = node.get("@type");
@@ -409,7 +423,7 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
     assertBinding(checker, nodeId, schemaIdImports.get(id), `${kind} @id must use the schema import`);
 
     const [property, targetId] = schemaLinks[kind];
-    const link = objectProperties(unwrap(node.get(property)), `${kind}.${property}`);
+    const link = jsonLdProperties(unwrap(node.get(property)), `${kind}.${property}`);
     const reference = unwrap(link.get("@id"));
     assert.ok(isIdentifier(reference, targetId), `${kind}.${property} @id must reference ${targetId}`);
     assertBinding(checker, reference, schemaIdImports.get(targetId),
@@ -445,7 +459,7 @@ export function checkTechnicalSeo(read = (path) => readFileSync(path, "utf8")) {
   }
   for (const [name, id] of Object.entries({ orgRef: "ORG_ID", websiteRef: "WEBSITE_ID" })) {
     const initializer = exportedConstInitializer(checker, schemaSource, name);
-    const properties = objectProperties(unwrap(initializer), name);
+    const properties = jsonLdProperties(unwrap(initializer), name);
     const reference = unwrap(properties.get("@id"));
     assert.ok(isIdentifier(reference, id), `${name} @id must reference ${id}`);
     assertBinding(checker, reference, schemaIdDeclarations.get(id),

@@ -160,6 +160,24 @@ assert.throws(() => run(withLayoutSource(
 )), /layout must render one JSON-LD script/);
 assert.deepEqual(run(withLayoutSource("JSON.stringify(jsonLd)", "JSON.stringify((jsonLd))")), run());
 
+for (const [anchor, replacement, context] of [
+  ["const jsonLd = {", "const jsonLd = {\n  toJSON: () => ({}),", "jsonLd"],
+  ['"@type": "Organization",', '"toJSON": () => ({}),\n      "@type": "Organization",', "jsonLd @graph node"],
+  ['founder: { "@id":', 'founder: { __proto__: { toJSON: () => ({}) }, "@id":', "Organization.founder"],
+]) {
+  assert.throws(() => run(withLayoutSource(anchor, replacement)),
+    (error) => error.message.startsWith(context + " must not override JSON serialization"));
+}
+for (const [name, id] of [["orgRef", "ORG_ID"], ["websiteRef", "WEBSITE_ID"]]) {
+  const schemaPath = "src/lib/schema.ts";
+  const anchor = 'export const ' + name + ' = { "@id": ' + id + ' };';
+  const changed = real[schemaPath].replace(anchor,
+    'export const ' + name + ' = { "@id": ' + id + ', toJSON: () => ({}) };');
+  assert.notEqual(changed, real[schemaPath], "Test must change the exported JSON-LD reference");
+  assert.throws(() => run({ [schemaPath]: changed }),
+    (error) => error.message.startsWith(name + " must not override JSON serialization"));
+}
+
 const withLayoutLink = (attributes) => {
   const anchor = '      <body className="min-h-screen antialiased">';
   const changed = real[layoutPath].replace(anchor, `      <head><link ${attributes} /></head>\n${anchor}`);
@@ -172,6 +190,9 @@ for (const rel of ['rel="canonical"', 'rel={"alternate CANONICAL"}']) {
     /JSX link must leave canonical/,
   );
 }
+assert.throws(() => run(withLayoutLink('rel="alternate&#x20;canonical" href="/"')),
+  /layout JSX link rel must use plain text/);
+assert.deepEqual(run(withLayoutLink('rel={"alternate&#x20;canonical"} href="/"')), run());
 assert.throws(() => run(withLayoutLink('rel={site.domain}')), /JSX link rel must use a string literal/);
 assert.throws(() => run(withLayoutLink('{...site}')), /JSX link.*unsupported spread/);
 assert.deepEqual(run(withLayoutLink('rel="preconnect" href="https://example.invalid/"')), run());
@@ -458,6 +479,12 @@ for (const jsx of [
   assert.throws(() => run({ [layoutPath]: withLayoutHead(jsx) }),
     /layout JSX must not declare a second crawler directive/);
 }
+assert.throws(() => run({
+  [layoutPath]: withLayoutHead('<meta name="robo&#116;s" content="noindex" />'),
+}), /layout JSX meta name must use plain text/);
+assert.deepEqual(run({
+  [layoutPath]: withLayoutHead('<meta name={"robo&#116;s"} content="synthetic" />'),
+}), run());
 for (const jsx of [
   '<meta {...{ name: "robots" }} content="noindex" />',
   '<meta name="example" {...extra} content="noindex" />',
