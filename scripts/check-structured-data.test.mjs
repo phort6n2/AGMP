@@ -135,6 +135,130 @@ const commentedOnly = withChange(
 );
 expectError(commentedOnly, "faqSchema must render");
 
+const pages = [
+  ["src/app/layout.tsx", "jsonLd", "Layout"],
+  ["src/app/page.tsx", "faqSchema", "Home"],
+  ["src/app/services/[slug]/page.tsx", "schema", "ServicePage"],
+  ["src/app/blog/[slug]/page.tsx", "schema", "BlogPage"],
+];
+
+for (const [path, variable, component] of pages) {
+  const stringify = `JSON.stringify(${variable})`;
+  const type = 'type="application/ld+json"';
+  const content = `dangerouslySetInnerHTML={{ __html: ${stringify} }}`;
+  const script = `<script ${type} ${content} />`;
+  const wrongContent = 'dangerouslySetInnerHTML={{ __html: JSON.stringify({}) }}';
+  const error = `${variable} must render`;
+
+  for (const replacement of [
+    `<script ${type} data-debug={${stringify}} />`,
+    `<script ${type} data-debug={${stringify}} ${wrongContent} />`,
+    `<script ${type} ${content} ${wrongContent} />`,
+    `<script ${type} ${content} type="text/plain" />`,
+    `<script ${type} ${content} {...attributes} />`,
+    `<script ${type} dangerouslySetInnerHTML={{ __html: ${stringify}, ...attributes }} />`,
+    `<script ${type} dangerouslySetInnerHTML={{ __html: ${stringify}, __html: "" }} />`,
+    `<script ${type} dangerouslySetInnerHTML={{ ["__html"]: ${stringify} }} />`,
+    `<script ${type} dangerouslySetInnerHTML={{ __html: JSON?.stringify(${variable}) }} />`,
+    `<script ${type} dangerouslySetInnerHTML={{ __html: JSON.stringify?.(${variable}) }} />`,
+    `<script ${type} dangerouslySetInnerHTML={{ __html: JSON.stringify(${variable}, () => null) }} />`,
+    `<script ${type} dangerouslySetInnerHTML={{ __html: !${stringify} }} />`,
+    `<template>${script}</template>`,
+    `<noscript>${script}</noscript>`,
+    `<textarea>${script}</textarea>`,
+    `<div dangerouslySetInnerHTML={{ __html: "" }}>${script}</div>`,
+    `<Wrapper>{${script}}</Wrapper>`,
+    `<Wrapper content={${script}} />`,
+    `<Wrapper>${script}</Wrapper>`,
+    `<div>{() => ${script}}</div>`,
+  ]) {
+    expectError(withChange(path, script, replacement), error);
+  }
+
+  expectError(
+    withChange(path, `return ${script};`, `function Unused() { return ${script}; } return null;`),
+    error,
+  );
+  expectError(
+    withChange(path, `return ${script};`, `const unused = ${script}; return <script ${type} ${wrongContent} />;`),
+    error,
+  );
+  expectError(
+    withChange(path, `return ${script};`, `if (enabled) return null; return ${script};`),
+    error,
+  );
+  expectError(
+    withChange(path, `function ${component}()`, `function ${component}({ ${variable} })`),
+    error,
+  );
+  expectError(
+    withChange(path, `return ${script};`, `const { value: ${variable} } = data; return ${script};`),
+    error,
+  );
+  expectError(
+    withChange(path, `return ${script};`, `if (enabled) { var ${variable} = {}; } return ${script};`),
+    error,
+  );
+  expectError(
+    withChange(path, `return ${script};`, `const JSON = custom; return ${script};`),
+    error,
+  );
+
+  const nested = withChange(
+    path,
+    script,
+    `(<><main><section>${script}</section></main></> satisfies React.ReactNode)`,
+  );
+  assert.deepEqual(checkStructuredData(nested), []);
+
+  const declarationStart = files[path].indexOf(`const ${variable} =`);
+  const componentStart = files[path].indexOf("export default function");
+  const declaration = files[path].slice(declarationStart, componentStart);
+  const local = files[path]
+    .replace(declaration, "")
+    .replace(
+      `export default function ${component}() {`,
+      `export default async function ${component}() {
+if (!entry) notFound();
+${declaration}`,
+    )
+    .replace(script, `<><div>${script}</div>{items.map(() => { return null; })}</>`);
+  assert.deepEqual(checkStructuredData({ ...files, [path]: local }), []);
+}
+
+const templates = [
+  ...[
+    ["organization", "ORG_ID"],
+    ["website", "WEBSITE_ID"],
+    ["founder", "FOUNDER_ID"],
+  ].map(([fragment, name]) => [
+    "src/lib/schema.ts", `/#${fragment}`, `${name} must use`, false,
+  ]),
+  ["src/app/services/[slug]/page.tsx", "/services/", "Service URL must use", true],
+  ["src/app/blog/[slug]/page.tsx", "/blog/", "BlogPosting mainEntityOfPage must use", true],
+  ["src/app/blog/[slug]/page.tsx", "/blog/", "BlogPosting url must use", true, "url"],
+];
+
+for (const [path, suffix, error, slug, field] of templates) {
+  const prefix = field ? `${field}: ` : "";
+  const ending = slug ? "${slug}" : "";
+  const original = prefix + "`${site.url}" + suffix + ending + "`";
+  for (const replacement of [
+    "` ${site.url}" + suffix + ending + "`",
+    "`${site.url}" + suffix + " " + ending + "`",
+    "`${site.url}" + suffix + ending + "\n`",
+    "`${site?.url}" + suffix + ending + "`",
+    "`${site['url']}" + suffix + ending + "`",
+    "`${other.url}" + suffix + ending + "`",
+    ...(slug ? ["`${site.url}" + suffix + "${entry.slug}`"] : []),
+  ]) {
+    expectError(withChange(path, original, prefix + replacement), error);
+  }
+  const formatted = prefix + "`${ site /* origin */ .\nurl }" + suffix +
+    (slug ? "${ /* current route */ (slug) }" : "") + "`";
+  assert.deepEqual(checkStructuredData(withChange(path, original, formatted)), []);
+}
+
 const missing = { ...files };
 delete missing["src/app/page.tsx"];
 expectError(missing, "missing src/app/page.tsx");

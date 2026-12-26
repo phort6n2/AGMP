@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
+// The guard follows only the HTML containers used to render these scripts.
+const SCRIPT_CONTAINERS = new Set(["html", "head", "body", "main", "div", "section", "article"]);
 const REQUIRED_FILES = [
   "src/lib/schema.ts",
   "src/app/layout.tsx",
@@ -43,18 +45,74 @@ function stringValue(node) {
   return node && ts.isStringLiteralLike(node) ? node.text : undefined;
 }
 
-function findVariable(file, name) {
-  let result;
-  function visit(node) {
-    if (result) return;
-    if (ts.isVariableDeclaration(node) && node.name.text === name) {
-      result = unwrap(node.initializer);
-      return;
+function bindsName(binding, name) {
+  if (!binding) return false;
+  if (ts.isIdentifier(binding)) return binding.text === name;
+  return binding.elements.some((element) =>
+    ts.isBindingElement(element) && bindsName(element.name, name)
+  );
+}
+
+function scopeBindings(scope, name) {
+  const bindings = [];
+  if (ts.isBlock(scope)) {
+    for (const parameter of scope.parent.parameters) {
+      if (bindsName(parameter.name, name)) bindings.push(parameter);
     }
-    ts.forEachChild(node, visit);
+    if (scope.parent.name?.text === name) bindings.push(scope.parent);
   }
-  visit(file);
-  return result;
+
+  for (const statement of scope.statements) {
+    if (ts.isVariableStatement(statement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        if (bindsName(declaration.name, name)) bindings.push(declaration);
+      }
+    } else if (ts.isImportDeclaration(statement)) {
+      const clause = statement.importClause;
+      const named = clause?.namedBindings;
+      if (clause?.name?.text === name ||
+          (named && (ts.isNamespaceImport(named)
+            ? named.name.text === name
+            : named.elements.some((element) => element.name.text === name)))) {
+        bindings.push(statement);
+      }
+    } else if (statement.name?.text === name) {
+      bindings.push(statement);
+    }
+  }
+
+  function nestedVar(node) {
+    if (ts.isFunctionLike(node) || ts.isClassLike(node) || ts.isModuleDeclaration(node)) return;
+    if (ts.isVariableDeclarationList(node) && !(node.flags & ts.NodeFlags.BlockScoped)) {
+      for (const declaration of node.declarations) {
+        if (bindsName(declaration.name, name)) bindings.push(declaration);
+      }
+    }
+    ts.forEachChild(node, nestedVar);
+  }
+  for (const statement of scope.statements) {
+    if (!ts.isVariableStatement(statement)) nestedVar(statement);
+  }
+  return bindings;
+}
+
+function constInitializer(scope, bindings, before) {
+  if (bindings.length !== 1) return;
+  const [declaration] = bindings;
+  if (
+    ts.isVariableDeclaration(declaration) &&
+    ts.isIdentifier(declaration.name) &&
+    (declaration.parent.flags & ts.NodeFlags.Const) &&
+    ts.isVariableStatement(declaration.parent.parent) &&
+    declaration.parent.parent.parent === scope &&
+    (!before || declaration.end < before.getStart())
+  ) {
+    return unwrap(declaration.initializer);
+  }
+}
+
+function findModuleConst(file, name) {
+  return constInitializer(file, scopeBindings(file, name));
 }
 
 function graphNode(root, type) {
@@ -74,47 +132,143 @@ function expectsIdReference(node, expected) {
   return expectsIdentifier(field(node, "@id"), expected);
 }
 
-function expectsTemplate(node, expected) {
+function expectsProperty(node, object, property) {
   node = unwrap(node);
   return Boolean(
     node &&
-      ts.isTemplateExpression(node) &&
-      node.getText().replace(/\s/g, "") === expected,
+    ts.isPropertyAccessExpression(node) &&
+    !(node.flags & ts.NodeFlags.OptionalChain) &&
+    expectsIdentifier(node.expression, object) &&
+    node.name.text === property,
   );
 }
 
-function hasJsonLdScript(file, variable) {
-  let found = false;
-  function visit(node) {
-    if (found) return;
-    if (ts.isJsxSelfClosingElement(node) && node.tagName.getText() === "script") {
-      const type = node.attributes.properties.find(
-        (property) => ts.isJsxAttribute(property) && property.name.text === "type",
-      );
-      const jsonLd =
-        type &&
-        ts.isStringLiteral(type.initializer) &&
-        type.initializer.text === "application/ld+json";
-      let rendersVariable = false;
-      function inspect(candidate) {
-        if (
-          ts.isCallExpression(candidate) &&
-          ts.isPropertyAccessExpression(candidate.expression) &&
-          candidate.expression.expression.getText() === "JSON" &&
-          candidate.expression.name.text === "stringify" &&
-          expectsIdentifier(candidate.arguments[0], variable)
-        ) {
-          rendersVariable = true;
-        }
-        ts.forEachChild(candidate, inspect);
-      }
-      if (jsonLd) inspect(node);
-      if (jsonLd && rendersVariable) found = true;
-    }
-    ts.forEachChild(node, visit);
+function expectsTemplate(node, path, slug = false) {
+  node = unwrap(node);
+  if (
+    !node ||
+    !ts.isTemplateExpression(node) ||
+    node.head.text !== "" ||
+    node.templateSpans.length !== (slug ? 2 : 1)
+  ) return false;
+
+  const [base, segment] = node.templateSpans;
+  return expectsProperty(base.expression, "site", "url") &&
+    base.literal.text === path &&
+    (!slug || (expectsIdentifier(segment.expression, "slug") && segment.literal.text === ""));
+}
+
+function defaultComponentReturn(file) {
+  const defaults = file.statements.filter((statement) =>
+    ts.canHaveModifiers(statement) &&
+    ts.getModifiers(statement)?.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword)
+  );
+  const [component] = defaults;
+  if (
+    defaults.length !== 1 ||
+    !ts.isFunctionDeclaration(component) ||
+    !component.body ||
+    component.asteriskToken
+  ) return;
+
+  const final = component.body.statements.at(-1);
+  if (!final || !ts.isReturnStatement(final)) return;
+
+  function hasOtherReturn(node) {
+    if (ts.isFunctionLike(node)) return false;
+    if (ts.isReturnStatement(node)) return node !== final;
+    return ts.forEachChild(node, hasOtherReturn);
   }
-  visit(file);
-  return found;
+
+  if (!hasOtherReturn(component.body)) return final;
+}
+
+function matchesJsonLdScript(node, variable) {
+  let type;
+  let html;
+  for (const attribute of node.attributes.properties) {
+    if (!ts.isJsxAttribute(attribute)) return false;
+    if (attribute.name.text === "type") {
+      if (type) return false;
+      type = attribute;
+    }
+    if (attribute.name.text === "dangerouslySetInnerHTML") {
+      if (html) return false;
+      html = attribute;
+    }
+    if (attribute.name.text === "children") return false;
+  }
+  if (
+    !type?.initializer ||
+    !ts.isStringLiteral(type.initializer) ||
+    type.initializer.text !== "application/ld+json" ||
+    !html?.initializer ||
+    !ts.isJsxExpression(html.initializer)
+  ) return false;
+
+  const payload = unwrap(html.initializer.expression);
+  if (!payload || !ts.isObjectLiteralExpression(payload) || payload.properties.length !== 1) {
+    return false;
+  }
+
+  const [field] = payload.properties;
+  if (
+    !ts.isPropertyAssignment(field) ||
+    !(ts.isIdentifier(field.name) || ts.isStringLiteral(field.name)) ||
+    field.name.text !== "__html"
+  ) return false;
+
+  const call = unwrap(field.initializer);
+  return Boolean(
+    call &&
+    ts.isCallExpression(call) &&
+    !(call.flags & ts.NodeFlags.OptionalChain) &&
+    expectsProperty(call.expression, "JSON", "stringify") &&
+    call.arguments.length === 1 &&
+    expectsIdentifier(call.arguments[0], variable),
+  );
+}
+
+function hasJsonLdScript(node, variable) {
+  node = unwrap(node);
+  if (!node) return false;
+  if (ts.isJsxSelfClosingElement(node)) {
+    return expectsIdentifier(node.tagName, "script") && matchesJsonLdScript(node, variable);
+  }
+  if (ts.isJsxFragment(node)) {
+    return node.children.some((child) => hasJsonLdScript(child, variable));
+  }
+  if (ts.isJsxElement(node)) {
+    const tag = node.openingElement.tagName;
+    if (
+      ts.isIdentifier(tag) &&
+      SCRIPT_CONTAINERS.has(tag.text) &&
+      node.openingElement.attributes.properties.every((attribute) =>
+        ts.isJsxAttribute(attribute) && attribute.name.text !== "dangerouslySetInnerHTML"
+      )
+    ) {
+      return node.children.some((child) => hasJsonLdScript(child, variable));
+    }
+  }
+  return false;
+}
+
+function renderedSchema(file, variable, label, errors) {
+  const returned = defaultComponentReturn(file);
+  if (returned) {
+    const scope = returned.parent;
+    const local = scopeBindings(scope, variable);
+    const schema = local.length
+      ? constInitializer(scope, local, returned)
+      : findModuleConst(file, variable);
+    if (
+      schema &&
+      !scopeBindings(scope, "JSON").length &&
+      !scopeBindings(file, "JSON").length &&
+      hasJsonLdScript(returned.expression, variable)
+    ) return schema;
+  }
+  errors.push(`${label}: ${variable} must render in an application/ld+json script`);
 }
 
 function checkStableIds(file, errors) {
@@ -124,23 +278,21 @@ function checkStableIds(file, errors) {
     FOUNDER_ID: "/#founder",
   };
   for (const [name, suffix] of Object.entries(suffixes)) {
-    const value = findVariable(file, name);
-    const text = value?.getText().replace(/\s/g, "");
-    const expected = "`" + "${site.url}" + suffix + "`";
-    if (!value || !ts.isTemplateExpression(value) || text !== expected) {
+    if (!expectsTemplate(findModuleConst(file, name), suffix)) {
       errors.push(`schema.ts: ${name} must use site.url${suffix}`);
     }
   }
   const refs = { orgRef: "ORG_ID", websiteRef: "WEBSITE_ID" };
   for (const [name, id] of Object.entries(refs)) {
-    if (!expectsIdReference(findVariable(file, name), id)) {
+    if (!expectsIdReference(findModuleConst(file, name), id)) {
       errors.push(`schema.ts: ${name} must reference ${id}`);
     }
   }
 }
 
 function checkLayout(file, errors) {
-  const root = findVariable(file, "jsonLd");
+  const root = renderedSchema(file, "jsonLd", "layout", errors);
+  if (!root) return;
   const organization = graphNode(root, "Organization");
   const website = graphNode(root, "WebSite");
   const founder = graphNode(root, "Person");
@@ -165,9 +317,6 @@ function checkLayout(file, errors) {
   if (founder && !expectsIdReference(field(founder, "worksFor"), "ORG_ID")) {
     errors.push("layout: Person worksFor must reference ORG_ID");
   }
-  if (!hasJsonLdScript(file, "jsonLd")) {
-    errors.push("layout: jsonLd must render in an application/ld+json script");
-  }
 }
 
 function requireGraphTypes(root, path, types, errors) {
@@ -177,7 +326,8 @@ function requireGraphTypes(root, path, types, errors) {
 }
 
 function checkService(file, errors) {
-  const root = findVariable(file, "schema");
+  const root = renderedSchema(file, "schema", "service page", errors);
+  if (!root) return;
   requireGraphTypes(root, "service page", ["Service", "FAQPage", "BreadcrumbList"], errors);
   const service = graphNode(root, "Service");
   if (service && !expectsIdentifier(field(service, "provider"), "orgRef")) {
@@ -185,17 +335,15 @@ function checkService(file, errors) {
   }
   if (
     service &&
-    !expectsTemplate(field(service, "url"), "`${site.url}/services/${slug}`")
+    !expectsTemplate(field(service, "url"), "/services/", true)
   ) {
     errors.push("service page: Service URL must use the current slug");
-  }
-  if (!hasJsonLdScript(file, "schema")) {
-    errors.push("service page: schema must render in an application/ld+json script");
   }
 }
 
 function checkArticle(file, errors) {
-  const root = findVariable(file, "schema");
+  const root = renderedSchema(file, "schema", "article page", errors);
+  if (!root) return;
   requireGraphTypes(root, "article page", ["BlogPosting", "BreadcrumbList"], errors);
   const article = graphNode(root, "BlogPosting");
   const refs = {
@@ -211,26 +359,21 @@ function checkArticle(file, errors) {
   for (const key of ["mainEntityOfPage", "url"]) {
     if (
       article &&
-      !expectsTemplate(field(article, key), "`${site.url}/blog/${slug}`")
+      !expectsTemplate(field(article, key), "/blog/", true)
     ) {
       errors.push(`article page: BlogPosting ${key} must use the current slug`);
     }
   }
-  if (!hasJsonLdScript(file, "schema")) {
-    errors.push("article page: schema must render in an application/ld+json script");
-  }
 }
 
 function checkHome(file, errors) {
-  const faq = findVariable(file, "faqSchema");
+  const faq = renderedSchema(file, "faqSchema", "home page", errors);
+  if (!faq) return;
   if (stringValue(field(faq, "@type")) !== "FAQPage") {
     errors.push("home page: faqSchema must be an FAQPage");
   }
   if (!field(faq, "mainEntity")) {
     errors.push("home page: FAQPage must include mainEntity");
-  }
-  if (!hasJsonLdScript(file, "faqSchema")) {
-    errors.push("home page: faqSchema must render in an application/ld+json script");
   }
 }
 
