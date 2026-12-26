@@ -38,6 +38,33 @@ function hasTags(a: Attribution) {
   return clicks.some(k => a[k]) || tags.some(k => a[k]);
 }
 
+const campaignTags = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
+
+function completeDirectoryTouch(prior: Attribution, incoming: Attribution): Attribution {
+  if (
+    !["/rank", "/rank/"].includes(prior.landing) ||
+    !["/audit", "/audit/"].includes(incoming.landing) ||
+    clicks.some(key => prior[key] || incoming[key]) ||
+    campaignTags.some(key => prior[key] !== undefined) ||
+    incoming.utm_source !== "windshieldrepairhq" ||
+    incoming.utm_medium !== "referral" ||
+    incoming.utm_campaign !== "rank-reveal"
+  ) return prior;
+
+  // Match the rank page's positive integer and 60-character city normalization.
+  const rankNumber = Number.parseInt(prior.rank ?? "", 10);
+  const rank = rankNumber > 0 && rankNumber < 1000 ? String(rankNumber) : undefined;
+  const city = prior.city?.slice(0, 60).trim();
+  if ((!rank && !city) || incoming.rank !== rank || incoming.utm_term !== rank ||
+    incoming.city !== city || incoming.utm_content !== city) return prior;
+
+  const enriched = { ...prior };
+  for (const key of campaignTags) {
+    if (incoming[key]) enriched[key] = incoming[key];
+  }
+  return enriched;
+}
+
 export function firstTouch(url: URL, referrer: string, saved: string | null, intakeReady = LEAD_INTAKE_READY) {
   const incoming = fields(k => url.searchParams.get(k), url.pathname, url.origin, referrer);
   // Revalidate old sessions too. Never spread arbitrary storage into a POST.
@@ -52,7 +79,7 @@ export function firstTouch(url: URL, referrer: string, saved: string | null, int
           (!prior.referrer && hasTags(incoming)) ||
           (intakeReady && clicks.some(k => incoming[k]))
         );
-        const touch = replaceTouch ? incoming : prior;
+        const touch = replaceTouch ? incoming : intakeReady ? completeDirectoryTouch(prior, incoming) : prior;
         // Job preference is the latest explicit choice, independent of the
         // marketing touch. Keep it when the visitor returns without a query
         // or an initial untagged/referral touch yields to a paid arrival.
