@@ -17,11 +17,29 @@ function routeFromPage(path) {
   return segments.length ? `/${segments.join("/")}` : "/";
 }
 
-// Inspect syntax only. Never load page modules or run sitemap data fetches.
+// Inspect source only. Never load page modules or run sitemap data fetches.
 function parse(path, source) {
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
   if (file.parseDiagnostics.length) throw new Error("invalid TypeScript syntax");
   return file;
+}
+
+// Bind names within this source file without resolving imports or reading other files.
+function localBindings(file) {
+  const host = {
+    getSourceFile: name => name === file.fileName ? file : undefined,
+    getDefaultLibFileName: () => "",
+    getCurrentDirectory: () => "",
+    getCanonicalFileName: name => name,
+    useCaseSensitiveFileNames: () => true,
+    getNewLine: () => "\n",
+    fileExists: name => name === file.fileName,
+    readFile: name => name === file.fileName ? file.text : undefined,
+  };
+  const checker = ts.createProgram([file.fileName], { noLib: true, noResolve: true }, host).getTypeChecker();
+  return node => ts.isShorthandPropertyAssignment(node.parent)
+    ? checker.getShorthandAssignmentValueSymbol(node.parent)
+    : checker.getSymbolAtLocation(node);
 }
 
 function unwrap(node) {
@@ -122,22 +140,22 @@ function returns(body) {
   return results;
 }
 
-function metadataObjects(file) {
+function metadataExport(file) {
   for (const statement of file.statements) {
     if (!statement.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
     if (ts.isFunctionDeclaration(statement) && statement.name?.text === "generateMetadata") {
-      return returns(statement.body);
+      return { generator: statement, objects: returns(statement.body) };
     }
     if (!ts.isVariableStatement(statement)) continue;
     for (const decl of statement.declarationList.declarations) {
       const value = unwrap(decl.initializer);
-      if (decl.name.text === "metadata") return [value];
+      if (decl.name.text === "metadata") return { objects: [value] };
       if (decl.name.text === "generateMetadata" && value && ts.isFunctionLike(value)) {
-        return returns(value.body);
+        return { generator: value, objects: returns(value.body) };
       }
     }
   }
-  return [];
+  return { objects: [] };
 }
 
 function mappedArray(map) {
@@ -324,42 +342,94 @@ function sitemapRoutes(file, paths, records, errors) {
 }
 
 function canonicalRoute(value) {
-  if (!value) return;
-  if (ts.isStringLiteralLike(value)) return value.text;
-  if (!ts.isTemplateExpression(value)) return;
-  let route = value.head.text;
-  for (const span of value.templateSpans) {
-    if (!ts.isIdentifier(span.expression)) return;
-    route += "[" + span.expression.text + "]" + span.literal.text;
+  if (value && ts.isStringLiteralLike(value)) return value.text;
+}
+
+function singleBinding(pattern, name) {
+  if (!pattern || !ts.isObjectBindingPattern(pattern) || pattern.elements.length !== 1) return;
+  const [binding] = pattern.elements;
+  if (!binding.initializer && !binding.dotDotDotToken && !binding.propertyName &&
+      ts.isIdentifier(binding.name) && binding.name.text === name) return binding;
+}
+
+function requestSlug(generator, symbolAt) {
+  if (!generator?.body || !ts.isBlock(generator.body) || generator.asteriskToken ||
+      !generator.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword) ||
+      generator.parameters.length !== 1) return;
+  const [parameter] = generator.parameters;
+  const params = singleBinding(parameter.name, "params");
+  if (!params || parameter.initializer || parameter.dotDotDotToken) return;
+
+  const first = generator.body.statements.find(statement => !ts.isEmptyStatement(statement));
+  if (!first || !ts.isVariableStatement(first) || (first.declarationList.flags & ts.NodeFlags.BlockScoped) !== ts.NodeFlags.Const ||
+      first.declarationList.declarations.length !== 1) return;
+  const [declaration] = first.declarationList.declarations;
+  const slug = singleBinding(declaration.name, "slug");
+  const initializer = unwrap(declaration.initializer);
+  if (!slug || !initializer || !ts.isAwaitExpression(initializer)) return;
+  const input = unwrap(initializer.expression);
+  const paramsSymbol = symbolAt(params.name);
+  const slugSymbol = symbolAt(slug.name);
+  if (!slugSymbol || !paramsSymbol || !ts.isIdentifier(input) || symbolAt(input) !== paramsSymbol) return;
+
+  function hasConflictingUse(node) {
+    if (ts.isIdentifier(node) && (node.text === "slug" || node.text === "params")) {
+      const parent = node.parent;
+      const conflictingBinding = parent.name === node && parent !== slug &&
+        (ts.isBindingElement(parent) || ts.isVariableDeclaration(parent) || ts.isParameter(parent) ||
+         ts.isFunctionDeclaration(parent) || ts.isFunctionExpression(parent) ||
+         ts.isClassDeclaration(parent) || ts.isClassExpression(parent) ||
+         ts.isEnumDeclaration(parent) || ts.isModuleDeclaration(parent));
+      if (conflictingBinding || ts.isAssignmentTarget(node)) return true;
+    }
+    return ts.forEachChild(node, hasConflictingUse);
   }
-  return route;
+  if (hasConflictingUse(generator.body)) return;
+  return node => Boolean(node && ts.isIdentifier(node) && symbolAt(node) === slugSymbol);
+}
+
+function dynamicCanonical(value, isRequestSlug) {
+  if (!isRequestSlug || !ts.isTemplateExpression(value) || value.templateSpans.length !== 1) return;
+  const [span] = value.templateSpans;
+  if (isRequestSlug(unwrap(span.expression))) return value.head.text + "[slug]" + span.literal.text;
+}
+
+function referencedConst(node, symbolAt) {
+  if (!ts.isIdentifier(node)) return;
+  const declarations = symbolAt(node)?.declarations;
+  if (declarations?.length !== 1) return;
+  const [declaration] = declarations;
+  if (!ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name) ||
+      !ts.isVariableStatement(declaration.parent.parent) ||
+      (declaration.parent.flags & ts.NodeFlags.BlockScoped) !== ts.NodeFlags.Const ||
+      declaration.end > node.getStart()) return;
+  // The binder may choose one declaration's symbol even for a duplicate name.
+  const start = declaration.name.getStart();
+  if (node.getSourceFile().bindDiagnostics.some(diagnostic =>
+    diagnostic.start === start && (diagnostic.code === 2300 || diagnostic.code === 2451))) return;
+  return declaration;
 }
 
 // Both slug pages use an early "if (!record) return {}" for unknown slugs.
-function missingRecordFallback(object, route, file) {
-  if (!object || !ts.isObjectLiteralExpression(object) || object.properties.length) return false;
+function missingRecordFallback(object, route, file, isRequestSlug, symbolAt) {
+  if (!isRequestSlug || !object || !ts.isObjectLiteralExpression(object) || object.properties.length) return false;
   const branch = object.parent.parent;
   if (!ts.isIfStatement(branch) || branch.thenStatement !== object.parent ||
       !ts.isPrefixUnaryExpression(branch.expression) ||
       branch.expression.operator !== ts.SyntaxKind.ExclamationToken) return false;
   const guard = branch.expression.operand;
+  const record = unwrap(referencedConst(guard, symbolAt)?.initializer);
   if (route === "/services/[slug]") {
     if (!imports(file, "@/lib/services-content", "servicesContent")) return false;
-    if (ts.isIdentifier(guard) && ts.isBlock(branch.parent)) {
-      const record = constDeclarations(branch.parent).find(decl => decl.name.text === guard.text);
-      return record && record.pos < branch.pos &&
-        record.initializer?.getText(file).replace(/\s/g, "") === "servicesContent[slug]";
-    }
+    if (record && ts.isElementAccessExpression(record) &&
+        record.expression.getText(file) === "servicesContent" && isRequestSlug(unwrap(record.argumentExpression))) return true;
     return ts.isCallExpression(guard) && guard.expression.getText(file) === "Object.hasOwn" &&
       guard.arguments.length === 2 && guard.arguments[0].getText(file) === "servicesContent" &&
-      guard.arguments[1].getText(file) === "slug";
+      isRequestSlug(unwrap(guard.arguments[1]));
   }
-  if (route !== "/blog/[slug]" || !ts.isIdentifier(guard) || !ts.isBlock(branch.parent)) return false;
-  const record = constDeclarations(branch.parent).find(decl => decl.name.text === guard.text);
-  const call = record?.initializer;
-  return call && record.pos < branch.pos && ts.isAwaitExpression(call) &&
-    ts.isCallExpression(call.expression) && call.expression.expression.getText(file) === "getArticle" &&
-    call.expression.arguments.length === 1 && call.expression.arguments[0].getText(file) === "slug" &&
+  return route === "/blog/[slug]" && record && ts.isAwaitExpression(record) &&
+    ts.isCallExpression(record.expression) && record.expression.expression.getText(file) === "getArticle" &&
+    record.expression.arguments.length === 1 && isRequestSlug(unwrap(record.expression.arguments[0])) &&
     imports(file, "@/lib/blog-source", "getArticle");
 }
 
@@ -387,15 +457,32 @@ function isNoindex(directive, label, route, errors) {
   return false;
 }
 
-function checkObject(object, route, listed, errors, resolveCanonical = canonicalRoute) {
+function checkText(value, label, route, errors, symbolAt, allowBoundText, seen = new Set()) {
+  if (value === ambiguousMetadataField) return;
+  if (value && ts.isIdentifier(value) && value.text !== "undefined") {
+    if (allowBoundText?.(value, label)) return;
+    const declaration = referencedConst(value, symbolAt);
+    if (declaration && !seen.has(declaration)) {
+      seen.add(declaration);
+      checkText(unwrap(declaration.initializer), label, route, errors, symbolAt, allowBoundText, seen);
+      return;
+    }
+  } else if (value && label === "title" && ts.isObjectLiteralExpression(value)) {
+    const absolute = readMetadataField(value, "absolute", "title.absolute", route, errors);
+    checkText(absolute, "title.absolute", route, errors, symbolAt, allowBoundText, seen);
+    return;
+  } else if (value && (ts.isStringLiteralLike(value) ? value.text.trim() :
+      ts.isTemplateExpression(value) || ts.isPropertyAccessExpression(value) ||
+      (ts.isBinaryExpression(value) && value.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken))) {
+    return;
+  }
+  errors.push(`${route}: missing metadata ${label}`);
+}
+
+function checkObject(object, route, listed, errors, { resolveCanonical, symbolAt, allowBoundText }) {
   for (const key of ["title", "description"]) {
     const value = readMetadataField(object, key, key, route, errors);
-    if (value === ambiguousMetadataField) continue;
-    if (!value || value.kind === ts.SyntaxKind.NullKeyword ||
-        (ts.isStringLiteralLike(value) && !value.text.trim()) ||
-        (ts.isIdentifier(value) && value.text === "undefined")) {
-      errors.push(`${route}: missing metadata ${key}`);
-    }
+    checkText(value, key, route, errors, symbolAt, allowBoundText);
   }
   const alternates = readMetadataField(object, "alternates", "alternates", route, errors);
   if (alternates !== ambiguousMetadataField) {
@@ -451,15 +538,18 @@ function checkVisibilityMetadata(call, file, files, paths, route, listed, errors
     returns(channel.body).length === 1 && returns(channel.body)[0]?.getText(helper) === "item";
   const binding = locals.find(d => ts.isObjectBindingPattern(d.name) &&
     d.initializer?.getText(helper).replace(/\s/g, "") === `channel(${param.text})`);
-  function checkBoundText(result, key, sourceKey) {
-    const value = metadataField(result, key);
-    if (!value || value === ambiguousMetadataField || !ts.isIdentifier(value)) return;
-    const suppliesValue = binding?.name.elements.some(el => el.name.text === value.text &&
+  const symbolAt = localBindings(helper);
+  function allowBoundText(value, key) {
+    const sourceKey = { title: "title", description: "intro" }[key];
+    if (!sourceKey) return false;
+    const valueSymbol = symbolAt(value);
+    const suppliesValue = valueSymbol && binding?.name.elements.some(el => symbolAt(el.name) === valueSymbol &&
       (el.propertyName ?? el.name).text === sourceKey);
     const text = field(entry, sourceKey);
     if (!hasChannel || !suppliesValue || !text || !ts.isStringLiteralLike(text) || !text.text.trim()) {
       errors.push(`${route}: cannot resolve visibilityMetadata ${key}`);
     }
+    return true;
   }
   function resolveCanonical(value) {
     if (ts.isIdentifier(value)) value = unwrap(locals.find(d => d.name.text === value.text)?.initializer);
@@ -470,9 +560,7 @@ function checkVisibilityMetadata(call, file, files, paths, route, listed, errors
     return canonicalRoute(value);
   }
   for (const result of outputs) {
-    checkObject(result, route, listed, errors, resolveCanonical);
-    checkBoundText(result, "title", "title");
-    checkBoundText(result, "description", "intro");
+    checkObject(result, route, listed, errors, { resolveCanonical, symbolAt, allowBoundText });
   }
   return true;
 }
@@ -505,16 +593,19 @@ export function checkPageMetadata(files) {
     const route = routeFromPage(path);
     try {
       const file = parse(path, files[path]);
-      const objects = metadataObjects(file);
+      const { generator, objects } = metadataExport(file);
+      const symbolAt = localBindings(file);
+      const dynamic = route.includes("[");
+      const isRequestSlug = dynamic ? requestSlug(generator, symbolAt) : undefined;
+      const resolveCanonical = value => dynamic ? dynamicCanonical(value, isRequestSlug) : pathLiteral(value, file, paths);
       if (!objects.length) errors.push(`${route}: missing metadata export`);
       for (const object of objects) {
-        if (object !== objects.at(-1) && missingRecordFallback(object, route, file)) continue;
+        if (object !== objects.at(-1) && missingRecordFallback(object, route, file, isRequestSlug, symbolAt)) continue;
         let listed;
         if (route === routes?.postTemplate || (route === "/services/[slug]" && listedDynamicService)) listed = true;
         else if (routes && !route.includes("[")) listed = routes.staticRoutes.has(route) || routes.serviceRoutes.has(route);
         if (checkVisibilityMetadata(object, file, files, paths, route, listed, errors)) continue;
-        checkObject(object, route, listed, errors, value => route.includes("[") ? canonicalRoute(value) :
-          pathLiteral(value, file, paths));
+        checkObject(object, route, listed, errors, { resolveCanonical, symbolAt });
       }
     } catch (error) {
       errors.push(`${route}: ${error.message}`);

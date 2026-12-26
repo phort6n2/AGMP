@@ -123,10 +123,11 @@ test("JSX, openGraph, comments and unrelated objects cannot supply page fields",
 test("each generated result is checked separately, excluding nested functions", () => {
   const files = fixture();
   const path = "src/app/blog/[slug]/page.tsx";
-  files[path] = files[path].replace("const { slug }", `
+  files[path] = files[path].replace("const { slug } = await params;", `
+    const { slug } = await params;
     const nested = () => { return { title: "Unrelated" }; };
     if (preview) return { description: "Preview", alternates: { canonical: \`/blog/\${slug}\` } };
-    const { slug }`);
+  `);
   assert.deepEqual(checkPageMetadata(files), ["/blog/[slug]: missing metadata title"]);
 });
 
@@ -395,4 +396,123 @@ test("checks noindex on listed dynamic services and excludes concrete overrides"
     files["src/app/services/google-ads/page.tsx"] = page("/services/google-ads");
     assert.deepEqual(checkPageMetadata(files), []);
   }
+});
+
+test("both slug canonicals require the slug from their request params", () => {
+  const declaration = "const { slug } = await params;";
+  for (const [path, route] of [[blogPage, "/blog/[slug]"], [dynamicService, "/services/[slug]"]]) {
+    const cases = [
+      [declaration, 'const slug = "fixed";'],
+      [declaration, 'const { slug } = await Promise.resolve({ slug: "fixed" });'],
+      [declaration, 'const { slug = "fixed" } = await params;'],
+      [declaration, 'const { ...slug } = await params;'],
+      [declaration, 'const { ["slug"]: slug } = await params;'],
+      ["{ params }", '{ params = Promise.resolve({ slug: "fixed" }) }'],
+      ["{ params }", '{ params: request }, params = Promise.resolve({ slug: "fixed" })'],
+      ["async function", "function"],
+      [declaration, declaration + ' { const slug = "fixed";', true],
+      [declaration, declaration + ' try { throw "fixed"; } catch (slug) {', true],
+      [declaration, declaration + ' for (const { slug } of previews) {', true],
+      [declaration, declaration + ' (() => { slug = "fixed"; })();'],
+      [declaration, declaration + ' ({ slug } = preview);'],
+      [declaration, declaration + ' for (slug of previews) {}'],
+      [declaration, declaration + ' params = Promise.resolve(preview);'],
+    ];
+    for (const [from, to, nestedBlock] of cases) {
+      const files = fixture();
+      const source = files[path].replace(from, to);
+      files[path] = nestedBlock ? source.replace("\n      }", "\n        }\n      }") : source;
+      assert.notEqual(files[path], fixture()[path], to);
+      assert.deepEqual(checkPageMetadata(files), [`${route}: canonical must equal ${route}`], to);
+    }
+  }
+});
+
+test("a return before request slug initialization cannot pass", () => {
+  for (const [path, route] of [[blogPage, "/blog/[slug]"], [dynamicService, "/services/[slug]"]]) {
+    const files = fixture();
+    const declaration = "const { slug } = await params;";
+    const canonical = '`' + route.replace("[slug]", "${slug}") + '`';
+    files[path] = files[path].replace(declaration, `
+      if (preview) return { title: "Preview", description: "Preview", alternates: { canonical: ${canonical} } };
+      ${declaration}
+    `);
+    const error = `${route}: canonical must equal ${route}`;
+    assert.deepEqual(checkPageMetadata(files), [error, error]);
+  }
+});
+
+test("fixed slugs cannot qualify an empty result as an unknown-record fallback", () => {
+  for (const [path, route] of [[blogPage, "/blog/[slug]"], [dynamicService, "/services/[slug]"]]) {
+    const files = shopFixture();
+    files[path] = files[path].replace("const { slug } = await params;", 'const slug = "fixed";');
+    assert.ok(checkPageMetadata(files).includes(`${route}: missing canonical metadata`));
+  }
+});
+
+test("validates blank local metadata aliases and shorthand in static pages and generators", () => {
+  const files = fixture();
+  files["src/app/about/page.tsx"] = page("/about")
+    .replace('const description = "Useful page";', 'const description = ` \t`; const blank = " "; const title = blank;')
+    .replace('title: "Page",', "title,");
+  files[blogPage] = files[blogPage].replace('return { title: "Post", description: "Post",',
+    'const title = " "; const description = ``; return { title: title, description,');
+  assert.deepEqual(checkPageMetadata(files), [
+    "/about: missing metadata title",
+    "/about: missing metadata description",
+    "/blog/[slug]: missing metadata title",
+    "/blog/[slug]: missing metadata description",
+  ]);
+});
+
+test("validates title.absolute and respects nested property overrides", () => {
+  for (const [title, label, failure] of [
+    ['{}', "title.absolute", "missing"],
+    ['{ default: "Fallback" }', "title.absolute", "missing"],
+    ['{ absolute: null }', "title.absolute", "missing"],
+    ['{ absolute: undefined }', "title.absolute", "missing"],
+    ['{ absolute: false }', "title.absolute", "missing"],
+    ['{ absolute: { absolute: "Nested" } }', "title.absolute", "missing"],
+    ['{ absolute: "Valid", ...overrides }', "title.absolute", "cannot resolve"],
+    ['{ absolute: "Valid", ...{ absolute: blank } }', "title.absolute", "missing"],
+    ['absoluteTitle', "title.absolute", "missing"],
+    ['false', "title", "missing"],
+  ]) {
+    const files = fixture();
+    files["src/app/about/page.tsx"] = 'const blank = " "; const absolute = blank; const absoluteTitle = { absolute };\n' +
+      page("/about").replace('title: "Page",', `title: ${title},`);
+    assert.deepEqual(checkPageMetadata(files), [`/about: ${failure} metadata ${label}`], title);
+  }
+  const files = fixture();
+  files["src/app/about/page.tsx"] = 'const absolute = "Present";\n' +
+    page("/about").replace('title: "Page",', "title: { ...overrides, absolute },");
+  assert.deepEqual(checkPageMetadata(files), []);
+});
+
+test("checks the actual text binding and rejects forward or mutable definitions", () => {
+  const files = fixture();
+  files[blogPage] = files[blogPage].replace('return { title: "Post", description: "Post",',
+    'const title = "Present"; { const title = " "; return { title, description,')
+    .replace('\n      }', '\n        const description = "Too late";\n      }\n      }');
+  assert.deepEqual(checkPageMetadata(files), [
+    "/blog/[slug]: missing metadata title",
+    "/blog/[slug]: missing metadata description",
+  ]);
+  files[blogPage] = fixture()[blogPage];
+  for (const source of [
+    page("/about").replace("const description", "let description"),
+    page("/about").replace("export const metadata", 'const description = " "; export const metadata'),
+  ]) {
+    files["src/app/about/page.tsx"] = source;
+    assert.deepEqual(checkPageMetadata(files), ["/about: missing metadata description"]);
+  }
+});
+
+test("the slug check is scoped to generateMetadata", () => {
+  const files = fixture();
+  for (const path of [blogPage, dynamicService]) {
+    files[path] = files[path].replace("function Page() { return null; }",
+      "async function Page({ params }) { const { slug } = await params; return slug; }");
+  }
+  assert.deepEqual(checkPageMetadata(files), []);
 });
