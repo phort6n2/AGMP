@@ -8,6 +8,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { IconArrow } from "@/components/Icons";
 import { getArticle, getArticles, staticArticleSlugs } from "@/lib/blog-source";
 import { formatDate } from "@/lib/posts";
+import { getRelatedArticles } from "@/lib/related-articles";
 import { site } from "@/lib/site";
 
 // Pre-render static posts; BabyLoveGrowth articles render on-demand + cache.
@@ -17,6 +18,17 @@ export function generateStaticParams() {
 export const dynamicParams = true;
 export const revalidate = 600;
 
+function ArticleTiming({ date, readingTime }: { date: string; readingTime: string }) {
+  if (!date && !readingTime) return null;
+  return (
+    <span className="text-xs text-copy">
+      {date && <time dateTime={date}>{formatDate(date)}</time>}
+      {date && readingTime && " · "}
+      {readingTime}
+    </span>
+  );
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -25,18 +37,27 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getArticle(slug);
   if (!post) return {};
+  const image = post.image ? { url: post.image, alt: post.title } : brandImage;
   return {
     title: post.title,
     description: post.excerpt,
+    authors: [{ name: site.name, url: site.url }],
+    category: post.category,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {
-      images: post.image ? [post.image] : [brandImage],
       title: post.title,
       description: post.excerpt,
       type: "article",
       url: `${site.url}/blog/${slug}`,
-      publishedTime: post.date,
+      publishedTime: post.date || undefined,
       authors: [site.name],
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+      images: [image],
     },
   };
 }
@@ -50,9 +71,7 @@ export default async function PostPage({
   const post = await getArticle(slug);
   if (!post) notFound();
 
-  const related = (await getArticles())
-    .filter((p) => p.slug !== slug)
-    .slice(0, 3);
+  const related = getRelatedArticles(post, await getArticles());
 
   const schema = {
     "@context": "https://schema.org",
@@ -61,8 +80,8 @@ export default async function PostPage({
         "@type": "BlogPosting",
         headline: post.title,
         description: post.excerpt,
-        datePublished: post.date,
-        dateModified: post.date,
+        datePublished: post.date || undefined,
+        dateModified: post.date || undefined,
         articleSection: post.category,
         image: post.image,
         author: orgRef,
@@ -117,21 +136,32 @@ export default async function PostPage({
         <section className="relative overflow-hidden pt-32 pb-10 sm:pt-40">
           <Container className="relative">
             <div className="mx-auto max-w-3xl">
-              <Link
-                href="/blog"
-                className="inline-flex items-center gap-1.5 text-sm text-copy transition-colors hover:text-rust"
-              >
-                <IconArrow className="h-4 w-4 rotate-180" />
-                All resources
-              </Link>
+              <nav aria-label="Breadcrumb">
+                <ol className="flex flex-wrap items-center gap-2 text-sm text-copy">
+                  <li>
+                    <Link
+                      href="/"
+                      className="inline-flex min-h-6 items-center text-rust underline underline-offset-2 transition-colors hover:text-shop focus-visible:text-shop"
+                    >
+                      Home
+                    </Link>
+                  </li>
+                  <li aria-hidden="true">/</li>
+                  <li>
+                    <Link
+                      href="/blog"
+                      className="inline-flex min-h-6 items-center text-rust underline underline-offset-2 transition-colors hover:text-shop focus-visible:text-shop"
+                    >
+                      Resources
+                    </Link>
+                  </li>
+                </ol>
+              </nav>
               <div className="mt-6 flex flex-wrap items-center gap-3 text-xs">
                 <span className="shop-label">
                   {post.category}
                 </span>
-                <span className="text-copy">
-                  {formatDate(post.date)}
-                  {post.readingTime ? ` · ${post.readingTime}` : ""}
-                </span>
+                <ArticleTiming date={post.date} readingTime={post.readingTime} />
               </div>
               <h1 className="brand-title mt-4">
                 {post.title}
@@ -139,6 +169,15 @@ export default async function PostPage({
               <p className="mt-4 text-lg leading-relaxed text-copy">
                 {post.excerpt}
               </p>
+              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-rule pt-5 text-sm text-copy">
+                <span>Published by {site.name} for independent auto glass shops.</span>
+                <Link
+                  href="/about"
+                  className="inline-flex min-h-6 items-center font-semibold text-rust underline underline-offset-2 transition-colors hover:text-shop focus-visible:text-shop"
+                >
+                  About AGMP
+                </Link>
+              </div>
             </div>
           </Container>
         </section>
@@ -240,8 +279,8 @@ export default async function PostPage({
                   Want this handled for your shop?
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-copy">
-                  We do this every day for auto glass shops. Start with a free
-                  marketing audit and we&apos;ll build the plan for you.
+                  Get a free audit of your Google Business Profile and see
+                  where your shop ranks on Google Maps.
                 </p>
                 <div className="mt-5">
                   <Button href="/audit" size="lg" withArrow>
@@ -259,7 +298,7 @@ export default async function PostPage({
         <section className="py-12">
           <Container>
             <h2 className="font-display text-2xl font-bold text-shop">
-              Keep reading
+              Related resources
             </h2>
             <div className="mt-6 grid gap-5 md:grid-cols-3">
               {related.map((p) => (
@@ -274,6 +313,11 @@ export default async function PostPage({
                   <h3 className="mt-4 flex-1 font-display text-lg font-bold leading-snug text-shop">
                     {p.title}
                   </h3>
+                  {(p.date || p.readingTime) && (
+                    <div className="mt-3">
+                      <ArticleTiming date={p.date} readingTime={p.readingTime} />
+                    </div>
+                  )}
                   <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-rust">
                     Read
                     <IconArrow className="h-4 w-4 transition-transform group-hover:translate-x-1" />
