@@ -32,17 +32,59 @@ function unwrap(node) {
   return node;
 }
 
-function field(object, key) {
-  object = unwrap(object);
-  if (!object || !ts.isObjectLiteralExpression(object)) return;
-  const property = object.properties.find((candidate) => candidate.name?.text === key);
-  if (property && ts.isPropertyAssignment(property)) return unwrap(property.initializer);
-  if (property && ts.isShorthandPropertyAssignment(property)) return property.name;
-}
-
 function stringValue(node) {
   node = unwrap(node);
   return node && ts.isStringLiteralLike(node) ? node.text : undefined;
+}
+
+const ABSENT = Symbol("absent field");
+const UNCERTAIN = Symbol("uncertain field");
+
+function spreadField(expression, key) {
+  expression = unwrap(expression);
+  if (ts.isObjectLiteralExpression(expression)) return objectField(expression, key);
+  if (ts.isConditionalExpression(expression)) {
+    const whenTrue = spreadField(expression.whenTrue, key);
+    const whenFalse = spreadField(expression.whenFalse, key);
+    return whenTrue === ABSENT && whenFalse === ABSENT ? ABSENT : UNCERTAIN;
+  }
+  if (ts.isBinaryExpression(expression) &&
+      expression.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
+    // A falsy left operand contributes no named fields.
+    return spreadField(expression.right, key) === ABSENT ? ABSENT : UNCERTAIN;
+  }
+  return UNCERTAIN;
+}
+
+function objectField(object, key) {
+  for (let index = object.properties.length - 1; index >= 0; index--) {
+    const property = object.properties[index];
+    if (ts.isSpreadAssignment(property)) {
+      const result = spreadField(property.expression, key);
+      if (result !== ABSENT) return result;
+      continue;
+    }
+    const name = property.name;
+    if (!name) return UNCERTAIN;
+    const propertyKey = ts.isComputedPropertyName(name)
+      ? stringValue(name.expression)
+      : name.text;
+    if (propertyKey === undefined) return UNCERTAIN;
+    if (propertyKey !== key) continue;
+    if (ts.isPropertyAssignment(property)) return unwrap(property.initializer);
+    if (ts.isShorthandPropertyAssignment(property) && !property.objectAssignmentInitializer) {
+      return property.name;
+    }
+    return UNCERTAIN;
+  }
+  return ABSENT;
+}
+
+function field(object, key) {
+  object = unwrap(object);
+  if (!object || !ts.isObjectLiteralExpression(object)) return;
+  const result = objectField(object, key);
+  if (result !== ABSENT && result !== UNCERTAIN) return result;
 }
 
 function bindsName(binding, name) {
@@ -70,11 +112,11 @@ function scopeBindings(scope, name) {
     } else if (ts.isImportDeclaration(statement)) {
       const clause = statement.importClause;
       const named = clause?.namedBindings;
-      if (clause?.name?.text === name ||
-          (named && (ts.isNamespaceImport(named)
-            ? named.name.text === name
-            : named.elements.some((element) => element.name.text === name)))) {
-        bindings.push(statement);
+      if (clause?.name?.text === name) bindings.push(clause);
+      if (named && ts.isNamespaceImport(named) && named.name.text === name) {
+        bindings.push(named);
+      } else if (named && ts.isNamedImports(named)) {
+        bindings.push(...named.elements.filter((element) => element.name.text === name));
       }
     } else if (statement.name?.text === name) {
       bindings.push(statement);
@@ -115,6 +157,14 @@ function findModuleConst(file, name) {
   return constInitializer(file, scopeBindings(file, name));
 }
 
+function findExportedModuleConst(file, name) {
+  const bindings = scopeBindings(file, name);
+  const initializer = constInitializer(file, bindings);
+  if (initializer && ts.getModifiers(bindings[0].parent.parent)?.some(
+    (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword
+  )) return initializer;
+}
+
 function graphNode(root, type) {
   const graph = field(root, "@graph");
   if (!graph || !ts.isArrayLiteralExpression(graph)) return;
@@ -128,8 +178,18 @@ function expectsIdentifier(node, expected) {
   return Boolean(node && ts.isIdentifier(node) && node.text === expected);
 }
 
-function expectsIdReference(node, expected) {
-  return expectsIdentifier(field(node, "@id"), expected);
+function usesSchemaImport(node, expected, scope) {
+  if (!expectsIdentifier(node, expected)) return false;
+  const file = scope.getSourceFile();
+  if (scope !== file && scopeBindings(scope, expected).length) return false;
+  const bindings = scopeBindings(file, expected);
+  const [binding] = bindings;
+  if (bindings.length !== 1 || !ts.isImportSpecifier(binding)) return false;
+  const clause = binding.parent.parent;
+  return !binding.isTypeOnly &&
+    !clause.isTypeOnly &&
+    (binding.propertyName ?? binding.name).text === expected &&
+    stringValue(clause.parent.moduleSpecifier) === "@/lib/schema";
 }
 
 function expectsProperty(node, object, property) {
@@ -266,7 +326,7 @@ function renderedSchema(file, variable, label, errors) {
       !scopeBindings(scope, "JSON").length &&
       !scopeBindings(file, "JSON").length &&
       hasJsonLdScript(returned.expression, variable)
-    ) return schema;
+    ) return { root: schema, scope: local.length ? scope : file };
   }
   errors.push(`${label}: ${variable} must render in an application/ld+json script`);
 }
@@ -278,43 +338,44 @@ function checkStableIds(file, errors) {
     FOUNDER_ID: "/#founder",
   };
   for (const [name, suffix] of Object.entries(suffixes)) {
-    if (!expectsTemplate(findModuleConst(file, name), suffix)) {
+    if (!expectsTemplate(findExportedModuleConst(file, name), suffix)) {
       errors.push(`schema.ts: ${name} must use site.url${suffix}`);
     }
   }
   const refs = { orgRef: "ORG_ID", websiteRef: "WEBSITE_ID" };
   for (const [name, id] of Object.entries(refs)) {
-    if (!expectsIdReference(findModuleConst(file, name), id)) {
+    if (!expectsIdentifier(field(findExportedModuleConst(file, name), "@id"), id)) {
       errors.push(`schema.ts: ${name} must reference ${id}`);
     }
   }
 }
 
 function checkLayout(file, errors) {
-  const root = renderedSchema(file, "jsonLd", "layout", errors);
-  if (!root) return;
+  const rendered = renderedSchema(file, "jsonLd", "layout", errors);
+  if (!rendered) return;
+  const { root, scope } = rendered;
   const organization = graphNode(root, "Organization");
   const website = graphNode(root, "WebSite");
   const founder = graphNode(root, "Person");
   if (!organization) errors.push("layout: missing Organization node");
   if (!website) errors.push("layout: missing WebSite node");
   if (!founder) errors.push("layout: missing Person node");
-  if (organization && !expectsIdentifier(field(organization, "@id"), "ORG_ID")) {
+  if (organization && !usesSchemaImport(field(organization, "@id"), "ORG_ID", scope)) {
     errors.push("layout: Organization must use ORG_ID");
   }
-  if (organization && !expectsIdReference(field(organization, "founder"), "FOUNDER_ID")) {
+  if (organization && !usesSchemaImport(field(field(organization, "founder"), "@id"), "FOUNDER_ID", scope)) {
     errors.push("layout: Organization founder must reference FOUNDER_ID");
   }
-  if (website && !expectsIdentifier(field(website, "@id"), "WEBSITE_ID")) {
+  if (website && !usesSchemaImport(field(website, "@id"), "WEBSITE_ID", scope)) {
     errors.push("layout: WebSite must use WEBSITE_ID");
   }
-  if (website && !expectsIdReference(field(website, "publisher"), "ORG_ID")) {
+  if (website && !usesSchemaImport(field(field(website, "publisher"), "@id"), "ORG_ID", scope)) {
     errors.push("layout: WebSite publisher must reference ORG_ID");
   }
-  if (founder && !expectsIdentifier(field(founder, "@id"), "FOUNDER_ID")) {
+  if (founder && !usesSchemaImport(field(founder, "@id"), "FOUNDER_ID", scope)) {
     errors.push("layout: Person must use FOUNDER_ID");
   }
-  if (founder && !expectsIdReference(field(founder, "worksFor"), "ORG_ID")) {
+  if (founder && !usesSchemaImport(field(field(founder, "worksFor"), "@id"), "ORG_ID", scope)) {
     errors.push("layout: Person worksFor must reference ORG_ID");
   }
 }
@@ -326,11 +387,12 @@ function requireGraphTypes(root, path, types, errors) {
 }
 
 function checkService(file, errors) {
-  const root = renderedSchema(file, "schema", "service page", errors);
-  if (!root) return;
+  const rendered = renderedSchema(file, "schema", "service page", errors);
+  if (!rendered) return;
+  const { root, scope } = rendered;
   requireGraphTypes(root, "service page", ["Service", "FAQPage", "BreadcrumbList"], errors);
   const service = graphNode(root, "Service");
-  if (service && !expectsIdentifier(field(service, "provider"), "orgRef")) {
+  if (service && !usesSchemaImport(field(service, "provider"), "orgRef", scope)) {
     errors.push("service page: Service provider must use orgRef");
   }
   if (
@@ -342,8 +404,9 @@ function checkService(file, errors) {
 }
 
 function checkArticle(file, errors) {
-  const root = renderedSchema(file, "schema", "article page", errors);
-  if (!root) return;
+  const rendered = renderedSchema(file, "schema", "article page", errors);
+  if (!rendered) return;
+  const { root, scope } = rendered;
   requireGraphTypes(root, "article page", ["BlogPosting", "BreadcrumbList"], errors);
   const article = graphNode(root, "BlogPosting");
   const refs = {
@@ -352,7 +415,7 @@ function checkArticle(file, errors) {
     isPartOf: "websiteRef",
   };
   for (const [key, expected] of Object.entries(refs)) {
-    if (article && !expectsIdentifier(field(article, key), expected)) {
+    if (article && !usesSchemaImport(field(article, key), expected, scope)) {
       errors.push(`article page: BlogPosting ${key} must use ${expected}`);
     }
   }
@@ -367,8 +430,9 @@ function checkArticle(file, errors) {
 }
 
 function checkHome(file, errors) {
-  const faq = renderedSchema(file, "faqSchema", "home page", errors);
-  if (!faq) return;
+  const rendered = renderedSchema(file, "faqSchema", "home page", errors);
+  if (!rendered) return;
+  const { root: faq } = rendered;
   if (stringValue(field(faq, "@type")) !== "FAQPage") {
     errors.push("home page: faqSchema must be an FAQPage");
   }

@@ -11,6 +11,7 @@ const files = {
     export const websiteRef = { "@id": WEBSITE_ID };
   `,
   "src/app/layout.tsx": `
+    import { ORG_ID, WEBSITE_ID, FOUNDER_ID } from "@/lib/schema";
     const jsonLd = { "@graph": [
       { "@type": "Organization", "@id": ORG_ID, founder: { "@id": FOUNDER_ID } },
       { "@type": "WebSite", "@id": WEBSITE_ID, publisher: { "@id": ORG_ID } },
@@ -27,6 +28,7 @@ const files = {
     }
   `,
   "src/app/services/[slug]/page.tsx": `
+    import { orgRef } from "@/lib/schema";
     const schema = { "@graph": [
       { "@type": "Service", provider: orgRef, url: \`\${site.url}/services/\${slug}\` },
       { "@type": "FAQPage", mainEntity: [] },
@@ -37,6 +39,7 @@ const files = {
     }
   `,
   "src/app/blog/[slug]/page.tsx": `
+    import { orgRef, websiteRef } from "@/lib/schema";
     const schema = { "@graph": [
       {
         "@type": "BlogPosting",
@@ -266,5 +269,112 @@ expectError(
   { ...files, "src/app/layout.tsx": "const broken = {" },
   "invalid TypeScript syntax",
 );
+
+const articlePath = "src/app/blog/[slug]/page.tsx";
+const servicePath = "src/app/services/[slug]/page.tsx";
+const layoutPath = "src/app/layout.tsx";
+const schemaPath = "src/lib/schema.ts";
+const publisher = "publisher: orgRef,";
+for (const laterWrite of [
+  "publisher: websiteRef,",
+  '["publisher"]: websiteRef,',
+  "get publisher() { return websiteRef; },",
+  "publisher() { return websiteRef; },",
+  "[dynamicKey]: websiteRef,",
+  "...attributes,",
+  "...(post ? { publisher: websiteRef } : {}),",
+  "...(post ? {} : { publisher: websiteRef }),",
+  '...{ ...{ ["publisher"]: websiteRef } },',
+  "...(post && { publisher: websiteRef }),",
+]) {
+  expectError(
+    withChange(
+      articlePath,
+      '"@type": "BlogPosting",\n        author: orgRef,\n        ' + publisher,
+      publisher + laterWrite + '"@type": "BlogPosting", author: orgRef,',
+    ),
+    "BlogPosting publisher must use orgRef",
+  );
+}
+for (const replacement of [
+  publisher + "...(post ? { label: post.title } : { description: '' }),",
+  publisher + "...{ ...{ label: post.title } },",
+  "...{ publisher: orgRef },",
+]) {
+  assert.deepEqual(checkStructuredData(withChange(articlePath, publisher, replacement)), []);
+}
+for (const earlyWrite of ["...attributes,", "[dynamicKey]: websiteRef,"]) {
+  assert.deepEqual(checkStructuredData(withChange(
+    articlePath, '"@type": "BlogPosting",', earlyWrite + '"@type": "BlogPosting",',
+  )), []);
+}
+expectError(
+  withChange(articlePath, '] };', '], ...{ ["@graph"]: [] } };'),
+  "missing BlogPosting node",
+);
+expectError(
+  withChange(servicePath, '"@type": "Service",', '"@type": "Service", ...{ ["@type"]: "Thing" },'),
+  "missing Service node",
+);
+expectError(
+  withChange(layoutPath, 'founder: { "@id": FOUNDER_ID }', 'founder: { "@id": FOUNDER_ID, ...{ ["@id"]: ORG_ID } }'),
+  "Organization founder must reference FOUNDER_ID",
+);
+expectError(
+  withChange(servicePath, '/services/${slug}`', '/services/${slug}`, ...{ ["url"]: "wrong" }'),
+  "Service URL must use the current slug",
+);
+assert.deepEqual(checkStructuredData(withChange(
+  layoutPath,
+  '"@id": ORG_ID, founder:',
+  '"@id": ORG_ID, ...(socialProfiles.length > 0 && { sameAs: socialProfiles }), founder:',
+)), []);
+
+for (const replacement of [
+  'import { websiteRef as orgRef } from "@/lib/schema";',
+  'import type { orgRef } from "@/lib/schema";',
+  'import { type orgRef } from "@/lib/schema";',
+  'import orgRef from "@/lib/schema";',
+  'import * as orgRef from "@/lib/schema";',
+  'import { orgRef } from "@/lib/other";',
+  'import { orgRef, websiteRef as orgRef } from "@/lib/schema";',
+  'import { orgRef } from "@/lib/schema"; const orgRef = websiteRef;',
+  'const orgRef = websiteRef;',
+]) {
+  expectError(
+    withChange(servicePath, 'import { orgRef } from "@/lib/schema";', replacement),
+    "Service provider must use orgRef",
+  );
+}
+
+const articleBodyStart = "export default function BlogPage() {";
+const articleSchema = files[articlePath].slice(
+  files[articlePath].indexOf("const schema ="),
+  files[articlePath].indexOf(articleBodyStart),
+);
+for (const [component, shadow] of [
+  [articleBodyStart, "const orgRef = websiteRef;"],
+  ["export default function BlogPage({ origin: orgRef }) {", ""],
+  [articleBodyStart, "if (post) { var orgRef = websiteRef; }"],
+]) {
+  const localArticle = files[articlePath]
+    .replace(articleSchema, "")
+    .replace(articleBodyStart, `${component}\n${articleSchema}\n${shadow}`);
+  expectError({ ...files, [articlePath]: localArticle }, "BlogPosting publisher must use orgRef");
+}
+assert.deepEqual(checkStructuredData(withChange(
+  articlePath, articleBodyStart, articleBodyStart + "\nconst orgRef = websiteRef;",
+)), []);
+
+for (const [name, error] of [
+  ["ORG_ID", "ORG_ID must use"],
+  ["WEBSITE_ID", "WEBSITE_ID must use"],
+  ["FOUNDER_ID", "FOUNDER_ID must use"],
+  ["orgRef", "orgRef must reference"],
+  ["websiteRef", "websiteRef must reference"],
+]) {
+  expectError(withChange(schemaPath, `export const ${name}`, `const ${name}`), error);
+  expectError(withChange(schemaPath, `export const ${name}`, `const ${name} = {}; export const ${name}`), error);
+}
 
 console.log("structured-data guard tests passed");
