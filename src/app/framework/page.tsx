@@ -101,10 +101,10 @@ export default function FrameworkPage() {
             <span className="text-gradient">Marketing Framework</span>™
           </>
         }
-        subtitle="Use four stages to organize what you inspect, choose the clearest constraint, and label the evidence behind the next decision. A shop can resemble more than one stage, so the audit confirms the fit."
+        subtitle="Use four stages to decide what to check next. A shop can resemble more than one stage. The free audit checks your Google Business Profile and local map rankings and can point to where to start."
       >
         <Button href="/audit" size="lg" withArrow>
-          Find out which stage you&apos;re in
+          Get a free audit
         </Button>
       </PageHeader>
 
@@ -193,7 +193,7 @@ export default function FrameworkPage() {
                 <span className="text-gradient-amber">can leak</span>
               </>
             }
-            subtitle="These are six points to inspect when visibility, response, or job mix is unclear. The audit verifies which ones apply to a specific shop."
+            subtitle="These are six points to inspect when visibility, response, or job mix is unclear. The audit can point to visibility issues. To confirm where inquiries are lost, review the shop's calls, texts, form submissions, and recorded job outcomes."
           />
           <div className="mt-14">
             <LeakMap />
@@ -404,7 +404,7 @@ export default function FrameworkPage() {
 
       <CtaBand
         title="Not sure which stage you're in?"
-        subtitle="The free audit checks your Maps visibility, reviews, website path, and AI visibility, then shows which stage appears to fit and what should be verified next."
+        subtitle="Start with a free check of your Google Business Profile and local map rankings. Use what you learn to decide where to look next."
       />
     </>
   );

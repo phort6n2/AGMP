@@ -290,7 +290,7 @@ export const frameworkFaqs = [
   },
   {
     q: "How do I know which stage my shop is in?",
-    a: "The free audit checks Maps visibility, review evidence, the website inquiry path, and AI visibility. Those observations suggest a stage, then call, form, and shop-recorded outcome data help confirm which constraint deserves attention.",
+    a: "The free audit checks your Google Business Profile and local map rankings and can suggest where to look first. To confirm which stage fits and what to fix first, review the shop's calls, texts, form submissions, and recorded job outcomes alongside the visibility findings.",
   },
   {
     q: "How long does it take to move up a stage?",
