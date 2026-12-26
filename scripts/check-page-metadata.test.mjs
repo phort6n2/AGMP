@@ -527,6 +527,77 @@ function visibilityFixture() {
 
 const visibilityRoutes = ["/services/ai-search", "/services/google-maps"];
 
+test("rejects an unresolved shop slug before a later channel match", () => {
+  const files = visibilityFixture();
+  files[shopPathsPath] = files[shopPathsPath].replace(
+    'intro: "AI search visibility"',
+    'intro: "AI search visibility", ...(true ? { slug: "google-maps" as const } : {})',
+  );
+  assert.deepEqual(checkPageMetadata(files), [
+    `${sitemapPath}: cannot read shop path slug`,
+    ...visibilityRoutes.flatMap(route => [
+      `${route}: cannot resolve visibilityMetadata title`,
+      `${route}: cannot resolve visibilityMetadata description`,
+    ]),
+  ]);
+});
+
+test("uses effective shop slugs in sitemap routes and selects the first matching channel", () => {
+  const files = visibilityFixture();
+  files[shopPathsPath] = files[shopPathsPath]
+    .replace('slug: "ai-search",', 'slug: "missing-page", ...{ ["slug"]: "ai-search" },')
+    .replace('slug: "google-maps",', '"slug": "missing-page", ["slug"]: "google-maps",')
+    .replace('] as const;', '{ slug: "google-maps", title: "", intro: "" },\n    ] as const;');
+  assert.deepEqual(checkPageMetadata(files), []);
+  delete files["src/app/services/ai-search/page.tsx"];
+  assert.deepEqual(checkPageMetadata(files), ["/services/ai-search: service sitemap entry has no page"]);
+});
+
+test("rejects ambiguous or nonliteral effective shop slugs", () => {
+  for (const override of ['[key]: "google-maps"', "slug", 'slug: chooseSlug()', '...{ ...extra }']) {
+    const files = visibilityFixture();
+    files[shopPathsPath] = files[shopPathsPath].replace(
+      'intro: "AI search visibility"', `intro: "AI search visibility", ${override}`,
+    );
+    assert.deepEqual(checkPageMetadata(files), [
+      `${sitemapPath}: cannot read shop path slug`,
+      ...visibilityRoutes.flatMap(route => [
+        `${route}: cannot resolve visibilityMetadata title`,
+        `${route}: cannot resolve visibilityMetadata description`,
+      ]),
+    ], override);
+  }
+});
+
+test("rejects effective shop text overrides for both visibility routes", () => {
+  for (const [override, keys] of [
+    ['...(true ? { title: "", intro: " " } : {})', ["title", "description"]],
+    ['title: ""', ["title"]],
+    ['"intro": " "', ["description"]],
+    ['...{ ...{ ["title"]: "" } }', ["title"]],
+    ['["intro"]: ""', ["description"]],
+    ['[key]: "value"', ["title", "description"]],
+    ['title, intro', ["title", "description"]],
+  ]) {
+    const files = visibilityFixture();
+    files[shopPathsPath] = files[shopPathsPath].replace(
+      /slug: "(ai-search|google-maps)", (title: "[^"]+", intro: "[^"]+")/g,
+      `$2, ${override}, slug: "$1"`,
+    );
+    assert.deepEqual(checkPageMetadata(files),
+      visibilityRoutes.flatMap(route => keys.map(key => `${route}: cannot resolve visibilityMetadata ${key}`)),
+      override);
+  }
+});
+
+test("accepts later definite shop fields and spreads of unrelated properties", () => {
+  const files = visibilityFixture();
+  files[shopPathsPath] = files[shopPathsPath]
+    .replaceAll('{ slug:', '({ ...overrides, slug:')
+    .replace(/(intro: "[^"]+") },/g, '$1, ...{ other: "literal" }, ...(flag ? { other: "conditional" } : {}) }),');
+  assert.deepEqual(checkPageMetadata(files), []);
+});
+
 test("accepts renamed visibility parameters and an unrelated page slug binding", () => {
   const files = visibilityFixture();
   assert.deepEqual(checkPageMetadata(files), []);

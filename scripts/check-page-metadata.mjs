@@ -273,11 +273,11 @@ function serviceEntries(map, file, paths, declarations, records) {
   const list = unwrap(paths.find(decl => decl.name.text === "paths")?.initializer);
   if (!list || !ts.isArrayLiteralExpression(list)) throw new Error("cannot read exported shop paths");
   return list.elements.map(entry => {
-    const slug = field(unwrap(entry), "slug");
-    if (!slug || !ts.isStringLiteralLike(slug) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.text)) {
+    const slug = shopPathSlug(entry);
+    if (slug === undefined || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
       throw new Error("cannot read shop path slug");
     }
-    return "/services/" + slug.text;
+    return "/services/" + slug;
   });
 }
 
@@ -553,6 +553,21 @@ function verifiedChannel(channel, symbolAt) {
       [local.name, item]);
 }
 
+function shopPathSlug(entry) {
+  const slug = metadataField(unwrap(entry), "slug");
+  if (slug && slug !== ambiguousMetadataField && ts.isStringLiteralLike(slug)) return slug.text;
+}
+
+function visibilityEntry(source, requestedSlug) {
+  if (!source || !ts.isArrayLiteralExpression(source)) return;
+  for (const entry of source.elements) {
+    const slug = shopPathSlug(entry);
+    // An unresolved earlier slug could match before a later known entry.
+    if (slug === undefined) return;
+    if (slug === requestedSlug) return unwrap(entry);
+  }
+}
+
 function checkVisibilityMetadata(call, file, files, paths, route, listed, errors) {
   if (!call || !ts.isCallExpression(call) || !ts.isIdentifier(call.expression) ||
       !imports(file, "@/components/VisibilityGuide", "visibilityMetadata", call.expression.text)) return false;
@@ -576,8 +591,7 @@ function checkVisibilityMetadata(call, file, files, paths, route, listed, errors
   const locals = constDeclarations(fn.body);
   const channel = helper.statements.find(s => ts.isFunctionDeclaration(s) && s.name?.text === "channel");
   const source = unwrap(paths.find(decl => decl.name.text === "paths")?.initializer);
-  const entry = source && ts.isArrayLiteralExpression(source) &&
-    source.elements.find(el => field(el, "slug")?.text === slug.text);
+  const entry = visibilityEntry(source, slug.text);
   const paramSymbol = symbolAt(param);
   const paramIsStable = paramSymbol?.declarations?.length === 1 && !hasConflictingUse(fn.body, [param.text]);
   const channelSymbol = channel && symbolAt(channel.name);
@@ -601,8 +615,9 @@ function checkVisibilityMetadata(call, file, files, paths, route, listed, errors
         ts.isIdentifier(el.name) && !el.initializer && !el.dotDotDotToken && symbolAt(el.name) === valueSymbol &&
         (el.propertyName ?? el.name).text === sourceKey &&
         !hasConflictingUse(fn.body, [el.name.text], [el.name]));
-    const text = field(entry, sourceKey);
-    if (!hasChannel || !suppliesValue || !text || !ts.isStringLiteralLike(text) || !text.text.trim()) {
+    const text = metadataField(entry, sourceKey);
+    if (!hasChannel || !suppliesValue || !text || text === ambiguousMetadataField ||
+        !ts.isStringLiteralLike(text) || !text.text.trim()) {
       errors.push(`${route}: cannot resolve visibilityMetadata ${key}`);
     }
     return true;
