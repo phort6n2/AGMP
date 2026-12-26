@@ -17,6 +17,8 @@ for (const phrase of required) {
 
 const overclaims = [
   "An alert for every new lead",
+  "You get an alert",
+  "Your configured alert channels notify the right people",
   "Every new client gets a tracking number",
   "each lead goes into your CRM",
   "The link works for 24 hours",
@@ -27,6 +29,12 @@ const overclaims = [
 for (const phrase of overclaims) {
   assert.ok(!content.includes(phrase), `unqualified platform promise remains: ${phrase}`);
 }
+
+const alertStep = platformContent.steps[1];
+assert.match(alertStep.title, /eligible leads can trigger an alert/i, "alert step title must qualify alert eligibility");
+assert.match(alertStep.body, /leads from connected sources can trigger alerts through the channels configured for your account/i, "alert step must qualify sources and configured channels");
+assert.match(alertStep.body, /for answered tracking calls, email is the only alert channel and call email alerts must be enabled/i, "alert step must explain the email-only rule for answered calls and its setting");
+assert.match(alertStep.body, /repeat calls on the same day may skip alerts/i, "alert step must explain the same-day repeat exception");
 
 const outcomes = platformContent.topFeatures.find(({ title }) => title === "Record what happened");
 const reportFaq = platformContent.faqs.find(({ q }) => q === "What if a lead isn't auto glass?");

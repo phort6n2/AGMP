@@ -34,7 +34,7 @@ export const platformContent: {
   "topFeatures": [
     {
       "title": "Alerts that fit your setup",
-      "what": "Connected leads can trigger email alerts with quick follow-up actions. Browser notifications can also be enabled on supported devices when they are configured for your account.",
+      "what": "Eligible leads from connected sources can trigger email alerts with quick follow-up actions when email alerts are configured. Browser notifications can also be enabled on supported devices when they are configured for your account.",
       "why": "Your team can see a new opportunity and respond without waiting to sit down at a desktop."
     },
     {
@@ -56,7 +56,7 @@ export const platformContent: {
   "rhythm": {
     "intro": "What the portal can show as connected leads arrive and your team records their outcomes.",
     "daily": [
-      "Configured alerts surface new connected leads.",
+      "Configured alerts can surface eligible leads from connected sources.",
       "Leads opens on Today with the sources connected to your account.",
       "\"Ring these back\" keeps recent missed tracking calls in view."
     ],
@@ -115,8 +115,8 @@ export const platformContent: {
       "body": "A customer uses a connected quote form or an enabled tracking number. The details available from that source are attached to the lead."
     },
     {
-      "title": "You get an alert",
-      "body": "Your configured alert channels notify the right people. Available quick actions make it easier to call back, text or record a booked job."
+      "title": "Eligible leads can trigger an alert",
+      "body": "Leads from connected sources can trigger alerts through the channels configured for your account. For answered tracking calls, email is the only alert channel and call email alerts must be enabled. Repeat calls on the same day may skip alerts. Available quick actions make it easier to call back, text or record a booked job."
     },
     {
       "title": "You call or text back",
