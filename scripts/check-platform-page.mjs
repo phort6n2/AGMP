@@ -7,7 +7,6 @@ const page = readFileSync(new URL("../src/app/platform/page.tsx", import.meta.ur
 
 const required = [
   "connected lead sources",
-  "when tracking is enabled",
   "CRM forwarding when configured",
   "depend on the tracking and account connections",
 ];
@@ -42,6 +41,22 @@ for (const [label, copy] of [["lead outcome feature", outcomes.why], ["lead repo
 assert.match(reportFaq.a, /out of area does not remove it from booking figures/i, "out-of-area reporting must explain the effect on booking figures");
 assert.match(reportFaq.a, /reporting a sold lead does not remove the recorded sale/i, "reporting a sold lead must preserve the recorded sale");
 assert.match(reportFaq.a, /a report does not guarantee a change to your ads/i, "a report must not promise ad changes");
+
+const callFeature = platformContent.topFeatures.find(({ title }) => title === "Call recordings and optional coaching");
+const callFaq = platformContent.faqs.find(({ q }) => q === "Do you listen to my calls?");
+assert.ok(callFeature, "call recordings feature missing");
+assert.ok(callFaq, "call recordings FAQ missing");
+
+for (const [label, copy] of [["call recordings feature", callFeature.what], ["call recordings FAQ", callFaq.a]]) {
+  assert.doesNotMatch(copy, /only eligible calls to an enabled tracking number|shops using an enabled tracking number/i, `${label} must not restrict recordings and analysis to tracked calls`);
+  assert.match(copy, /recordings can come from connected tracking numbers or other connected call-recording sources/i, `${label} must include both connected source types`);
+  assert.match(copy, /play a recording when it is available on the lead/i, `${label} must qualify playback by lead recording availability`);
+  assert.match(copy, /if call coaching is enabled, eligible (?:sales )?calls (?:can|may) also/i, `${label} must qualify new analysis separately from playback`);
+}
+
+assert.match(callFaq.a, /previous analysis may still be available if coaching is turned off/i, "the call recordings FAQ must account for existing analysis");
+assert.match(callFaq.a, /account setup and applicable recording and consent requirements/i, "the call recordings FAQ must qualify recording availability");
+assert.match(callFaq.a, /calls on unconnected shop lines are outside the portal/i, "the call recordings FAQ must limit coverage to connected lines");
 
 const weeklyReporting = platformContent.rhythm.weekly.find((item) => /rankings|traffic/i.test(item));
 const reportsTab = platformContent.included.find(({ title }) => title === "Reports tab");

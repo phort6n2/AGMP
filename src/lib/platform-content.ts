@@ -48,9 +48,9 @@ export const platformContent: {
       "why": "The portal can compare the outcomes your team records with the lead and advertising data connected to your account. Some eligible reports pass automated checks, while others need further review."
     },
     {
-      "title": "Call insight when tracking is enabled",
-      "what": "Shops using an enabled tracking number can review eligible recorded calls in the portal. When call analysis is enabled, an eligible sales call can also receive a score and a focused coaching note.",
-      "why": "You can hear how tracked calls were handled and give the team specific, practical feedback."
+      "title": "Call recordings and optional coaching",
+      "what": "Recordings can come from connected tracking numbers or other connected call-recording sources. You can play a recording when it is available on the lead. If call coaching is enabled, eligible sales calls can also receive a score and a coaching note.",
+      "why": "You can hear how calls were handled and give the team specific, practical feedback."
     }
   ],
   "rhythm": {
@@ -62,7 +62,7 @@ export const platformContent: {
     ],
     "weekly": [
       "Home tiles summarize leads and the outcomes your team records.",
-      "Eligible tracked calls can show coaching notes and a call-quality trend.",
+      "Available call coaching results can include coaching notes and a call-quality trend.",
       "With the required Google profiles and properties connected, you can see your shop’s traffic figures when data is available and its rankings after the first scan."
     ],
     "monthly": [
@@ -146,7 +146,7 @@ export const platformContent: {
     },
     {
       "q": "Do you listen to my calls?",
-      "a": "Only eligible calls to an enabled tracking number can appear as recordings or receive analysis. Availability depends on your account setup and applicable recording and consent requirements. Calls to unrelated shop lines are not part of the portal."
+      "a": "Recordings can come from connected tracking numbers or other connected call-recording sources. You can play a recording when it is available on the lead in your portal. If call coaching is enabled, eligible calls may also be analyzed. Previous analysis may still be available if coaching is turned off. Availability depends on your account setup and applicable recording and consent requirements. Calls on unconnected shop lines are outside the portal."
     },
     {
       "q": "Can it send leads into my CRM?",
