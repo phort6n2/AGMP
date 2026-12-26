@@ -17,17 +17,33 @@ test("about page keeps its owner paths and structured identity", () => {
   }
 });
 
+test("about page lets the root layout add the brand to its title", () => {
+  assert.match(source, /export const metadata: Metadata = \{\s*title: "About",/);
+});
+
+test("about page renders both closing actions without the shared CTA", () => {
+  assert.doesNotMatch(source, /\bCtaBand\b/);
+
+  const closingSection = source.match(
+    /<section aria-labelledby="about-audit-heading"[\s\S]*?<\/section>/,
+  )?.[0];
+  assert.ok(closingSection, "missing closing audit section");
+  assert.match(closingSection, /<h2 id="about-audit-heading"/);
+  assert.match(closingSection, /<Button href="\/audit"[^>]*>\s*Get Your Free Audit/);
+  assert.match(closingSection, /<a\s+href=\{site\.smsHref\}[^>]*>[\s\S]*?Text \{site\.owner\.split/);
+});
+
 test("about page avoids unsupported absolutes and contract promises", () => {
   for (const unsupported of [
-    "100%",
-    "Month-to-month",
-    "No hostages",
-    "No pitch",
-    "no contract",
-    "answer the insurance claim line",
-    "steer your customer",
+    /100%/,
+    /\bmonth[\s\p{Pd}]+to[\s\p{Pd}]+month\b/iu,
+    /\b(?:no|without)[\s\p{Pd}]+(?:long[\s\p{Pd}]+term[\s\p{Pd}]+)?contracts?\b/iu,
+    /no hostages/i,
+    /no pitch/i,
+    /answer the insurance claim line/i,
+    /steer your customer/i,
   ]) {
-    assert.equal(source.includes(unsupported), false, `found ${unsupported}`);
+    assert.doesNotMatch(source, unsupported);
   }
 });
 

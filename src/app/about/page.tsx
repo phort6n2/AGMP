@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { Container, SectionHeading, Button, Eyebrow } from "@/components/ui";
 import { PageHeader } from "@/components/PageHeader";
-import { CtaBand } from "@/components/CtaBand";
 import {
   IconCheck,
   IconShield,
@@ -17,7 +16,7 @@ import {
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "About Auto Glass Marketing Pros",
+  title: "About",
   description:
     "Meet the founder-led marketing agency focused on helping independent auto glass shops get found, earn inquiries and understand what produced them.",
   alternates: { canonical: "/about" },
@@ -288,7 +287,33 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      <CtaBand />
+      <section aria-labelledby="about-audit-heading" className="relative overflow-hidden py-20">
+        <Container>
+          <div className="relative overflow-hidden rounded-3xl border border-glass-300/20 bg-gradient-to-br from-ink-800 to-ink-900 px-6 py-14 text-center sm:px-14">
+            <div className="bg-radial-glow pointer-events-none absolute inset-0" />
+            <div className="relative">
+              <h2 id="about-audit-heading" className="mx-auto max-w-2xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+                Get your free audit
+              </h2>
+              <p className="mx-auto mt-4 max-w-xl text-lg text-ink-300">
+                Start with a free audit to see where your shop stands.
+              </p>
+              <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+                <Button href="/audit" size="lg" withArrow>
+                  Get Your Free Audit
+                </Button>
+                <a
+                  href={site.smsHref}
+                  className="inline-flex items-center gap-2 text-base font-medium text-ink-100 hover:text-white"
+                >
+                  <IconMessage className="h-5 w-5 text-glass-300" />
+                  Text {site.owner.split(" ")[0]}
+                </a>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
     </>
   );
 }
