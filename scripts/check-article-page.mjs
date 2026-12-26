@@ -1,30 +1,63 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { summaryToArticle } from "../src/lib/article-summary.ts";
+import { formatDate } from "../src/lib/posts.ts";
 import { getRelatedArticles, newestFirst } from "../src/lib/related-articles.ts";
 
 const source = readFileSync(
   new URL("../src/app/blog/[slug]/page.tsx", import.meta.url),
   "utf8",
 );
+const indexSource = readFileSync(
+  new URL("../src/app/blog/page.tsx", import.meta.url),
+  "utf8",
+);
+const indexMeta = indexSource.match(/function ArticleMeta[^\n]+\n([\s\S]*?)\n\}/)?.[1];
+assert.ok(indexMeta, "resource index must retain its article metadata component");
+assert.match(indexMeta, /new Date\(article\.date\)/);
+assert.match(indexMeta, /year:\s*"numeric",\s*month:\s*"short",\s*day:\s*"numeric",\s*timeZone:\s*"UTC"/);
+assert.match(indexMeta, /\{dateLabel && <time dateTime=\{article\.date\}>\{dateLabel\}<\/time>\}/);
 
 for (const required of [
   'authors: [{ name: site.name, url: site.url }]',
   'category: post.category',
   'twitter: {',
-  'url: post.image, alt: post.title',
-  '/opengraph-image`, alt: site.name',
+  'import { brandImage } from "@/lib/brand"',
+  'const image = post.image ? { url: post.image, alt: post.title } : brandImage;',
   'publishedTime: post.date || undefined',
   'datePublished: post.date || undefined',
   'dateModified: post.date || undefined',
   'aria-label="Breadcrumb"',
   '{date && <time dateTime={date}>{formatDate(date)}</time>}',
-  'Map Pack position, reviews, website',
+  '<ArticleTiming date={post.date} readingTime={post.readingTime} />',
+  '<ArticleTiming date={p.date} readingTime={p.readingTime} />',
+  'href="/audit"',
   'Published by {site.name} for independent auto glass shops.',
   'href="/about"',
   'Related resources',
 ]) {
   assert.ok(source.includes(required), `article route is missing: ${required}`);
+}
+
+for (const network of ["openGraph", "twitter"]) {
+  const metadata = source.match(new RegExp(`    ${network}: \\{([\\s\\S]*?)\\n    \\},`))?.[1];
+  assert.ok(metadata, `article route is missing ${network} metadata`);
+  assert.deepEqual(metadata.match(/^\s*images:.*$/gm)?.map((line) => line.trim()), ["images: [image],"]);
+}
+
+assert.match(
+  source,
+  /Get a free audit of your Google Business Profile and see\s+where your shop ranks on Google Maps\./,
+);
+assert.match(source, /<span className="text-xs text-copy">/);
+assert.match(source, /border-t border-rule pt-5 text-sm text-copy/);
+for (const href of ["/", "/blog", "/about"]) {
+  const link = source.match(new RegExp(`href="${href}"\\s+className="([^"]+)"`))?.[1];
+  assert.ok(link, `article route is missing the navigation link ${href}`);
+  const classes = link.split(" ");
+  for (const token of ["text-rust", "underline", "hover:text-shop", "focus-visible:text-shop"]) {
+    assert.ok(classes.includes(token), `article navigation link ${href} is missing ${token}`);
+  }
 }
 
 assert.ok(
@@ -35,7 +68,7 @@ assert.ok(
   !source.includes("We do this every day for auto glass shops"),
   "article route must not make an unsupported frequency claim",
 );
-assert.doesNotMatch(source, /lead path|text-ink-400/);
+assert.doesNotMatch(source, /lead path|text-ink-\d+|text-glass-200|hover:text-white/);
 
 const current = {
   slug: "current",
@@ -98,7 +131,13 @@ assert.equal(impossible.date, "", "impossible dates must be omitted from article
 assert.equal(feed("bad-leap-day", [], "2026-02-29T00:30:00+01:00").date, "");
 assert.equal(feed("valid-leap-day", [], " \t2024-02-29 ").date, "2024-02-29");
 const offsetTimestamp = "2024-02-29T00:30:00.123456+01:00";
-assert.equal(feed("valid-offset", [], offsetTimestamp).date, offsetTimestamp);
+const offsetArticle = feed("valid-offset", [], offsetTimestamp);
+assert.equal(offsetArticle.date, offsetTimestamp);
+assert.equal(formatDate(offsetArticle.date), "Feb 28, 2024");
+assert.equal(formatDate("2026-01-01T05:30:00Z"), "Jan 1, 2026");
+assert.equal(formatDate("2024-02-29"), "Feb 29, 2024");
+assert.equal(formatDate(undated.date), "");
+assert.equal(formatDate(impossible.date), "");
 assert.equal(feed("local-time", [], "2026-01-01T12:30:00").date, "");
 assert.equal(feed("bad", [], "invalid").date, "");
 assert.deepEqual(
