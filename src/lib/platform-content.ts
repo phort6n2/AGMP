@@ -44,8 +44,8 @@ export const platformContent: {
     },
     {
       "title": "Record what happened",
-      "what": "Move a lead through its status, record a sold job and its value, or report an irrelevant or out-of-area enquiry for review.",
-      "why": "The portal can compare the outcomes your team records with the lead and advertising data connected to your account. Reported leads are reviewed before any advertising action."
+      "what": "Move a lead through its status, record a sold job and its value, or report an irrelevant or out-of-area enquiry.",
+      "why": "The portal can compare the outcomes your team records with the lead and advertising data connected to your account. Some eligible reports pass automated checks, while others need further review."
     },
     {
       "title": "Call insight when tracking is enabled",
@@ -63,7 +63,7 @@ export const platformContent: {
     "weekly": [
       "Home tiles summarize leads and the outcomes your team records.",
       "Eligible tracked calls can show coaching notes and a call-quality trend.",
-      "Rankings and traffic appear when the required Google profiles and properties are connected."
+      "With the required Google profiles and properties connected, you can see your shop’s traffic figures when data is available and its rankings after the first scan."
     ],
     "monthly": [
       "Available lead, sales and marketing data is summarized for the prior month.",
@@ -102,7 +102,7 @@ export const platformContent: {
     },
     {
       "title": "Reports tab",
-      "body": "Summary, Calls, Traffic, Rankings and Work done. Each view appears when its required tracking, profile or Google property is connected and has data."
+      "body": "Summary, Calls, Traffic, Rankings and Work done. Traffic may show setup instructions or sample data, and the Rankings view may be visible before your first scan. Your shop’s results depend on the required tracking, connected Google profiles or properties, and available data."
     },
     {
       "title": "CRM forwarding when configured",
@@ -142,7 +142,7 @@ export const platformContent: {
     },
     {
       "q": "What if a lead isn't auto glass?",
-      "a": "Open the lead and choose the appropriate report reason. Irrelevant and out-of-area reports are kept separate from booked outcomes and reviewed before any advertising action. A report never gives the shop direct control of an ad account."
+      "a": "Open the lead and choose the appropriate report reason. Some eligible reports pass automated checks, while others need further review. Reporting a lead as out of area does not remove it from booking figures, and reporting a sold lead does not remove the recorded sale. A report does not guarantee a change to your ads or give the shop direct control of an ad account."
     },
     {
       "q": "Do you listen to my calls?",
