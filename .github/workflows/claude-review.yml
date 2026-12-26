@@ -128,11 +128,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Test review decisions
+        id: decisions
+        run: bash .github/claude-review/test-decide.sh
       - name: Install, lint, typecheck, build
+        if: ${{ !cancelled() }}
         run: |
           set -uo pipefail
           out=$RUNNER_TEMP/results.md
           echo "## Checks run by the workflow at $HEAD" > "$out"
+          echo "- Review decision tests: ${{ steps.decisions.outcome }}" >> "$out"
           step() { # label, then the command
             local label=$1; shift
             if "$@" > "$RUNNER_TEMP/log.txt" 2>&1; then
