@@ -92,16 +92,23 @@ const advice = feed("advice", ["auto glass google ads tips"], "2026-10-01");
 const mistakes = feed("mistakes", ["PPC", "Google Ads mistakes"], "2026-09-01");
 const general = feed("general", ["Auto glass shops"], "2026-12-02");
 const undated = feed("undated", ["auto glass Google Ads"]);
+const impossible = feed("impossible", ["auto glass Google Ads"], "2026-02-30");
 assert.equal(undated.date, "");
+assert.equal(impossible.date, "", "impossible dates must be omitted from article metadata and display");
+assert.equal(feed("bad-leap-day", [], "2026-02-29T00:30:00+01:00").date, "");
+assert.equal(feed("valid-leap-day", [], " \t2024-02-29 ").date, "2024-02-29");
+const offsetTimestamp = "2024-02-29T00:30:00.123456+01:00";
+assert.equal(feed("valid-offset", [], offsetTimestamp).date, offsetTimestamp);
+assert.equal(feed("local-time", [], "2026-01-01T12:30:00").date, "");
 assert.equal(feed("bad", [], "invalid").date, "");
 assert.deepEqual(
-  getRelatedArticles(ads, [general, map, undated, mistakes, ads, advice], 5)
+  getRelatedArticles(ads, [general, map, undated, mistakes, ads, advice, impossible], 6)
     .map((post) => post.slug),
-  ["advice", "mistakes", "map", "general", "undated"],
+  ["advice", "mistakes", "map", "general", "impossible", "undated"],
 );
 assert.deepEqual(
-  [undated, ads, map].sort(newestFirst).map((post) => post.slug),
-  ["map", "ads", "undated"],
+  [undated, ads, impossible, map].sort(newestFirst).map((post) => post.slug),
+  ["map", "ads", "undated", "impossible"],
 );
 const seed = summaryToArticle({ id: 2, title: "Seed", slug: "seed", seedKeyword: "Google Ads" });
 assert.equal(getRelatedArticles(seed, [map, advice], 1)[0].slug, "advice");
