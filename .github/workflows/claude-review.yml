@@ -15,7 +15,12 @@
 #           and write the review file (no shell, no GitHub write)
 #   publish writes the review comment; runs no PR code
 # The decision rules live in .github/claude-review/decide.sh and are taken
-# from the BASE commit in the privileged jobs, never from the PR head.
+# from the DEFAULT BRANCH's tip in the privileged jobs, never from the PR head.
+# Not the PR's base.sha: that is the commit the PR was opened against, and a
+# PR opened before these rules existed (AGMP #1, base 74c1ae5) checked out a
+# tree with no decide.sh, so the gate exited 127 on every push. The default
+# branch is as trusted as base.sha and always has the current rules. This is
+# what phort6n2/claude's handoff workflow already does.
 # Synthetic cases: bash .github/claude-review/test-decide.sh
 name: Claude review
 
@@ -59,7 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: .github/claude-review
           persist-credentials: false
       - id: s
@@ -89,7 +94,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: .github/claude-review
           persist-credentials: false
       - id: c
@@ -227,7 +232,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: .github/claude-review
           persist-credentials: false
       - uses: actions/download-artifact@v4
