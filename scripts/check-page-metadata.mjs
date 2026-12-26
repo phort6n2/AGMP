@@ -96,14 +96,19 @@ function constDeclarations(node) {
     .flatMap(s => [...s.declarationList.declarations]);
 }
 
+function isValueImport(specifier, from, name) {
+  if (!ts.isImportSpecifier(specifier) || specifier.isTypeOnly) return false;
+  const clause = specifier.parent.parent;
+  return !clause.isTypeOnly && clause.parent.moduleSpecifier.text === from &&
+    (specifier.propertyName ?? specifier.name).text === name;
+}
+
 function imports(file, from, name, local = name) {
   return file.statements.some(statement => {
-    if (!ts.isImportDeclaration(statement) || statement.moduleSpecifier.text !== from) return false;
-    const clause = statement.importClause;
-    const bindings = clause?.namedBindings;
-    return clause && !clause.isTypeOnly && bindings && ts.isNamedImports(bindings) &&
-      bindings.elements.some(el => !el.isTypeOnly && el.name.text === local &&
-        (el.propertyName ?? el.name).text === name);
+    if (!ts.isImportDeclaration(statement)) return false;
+    const bindings = statement.importClause?.namedBindings;
+    return bindings && ts.isNamedImports(bindings) &&
+      bindings.elements.some(el => el.name.text === local && isValueImport(el, from, name));
   });
 }
 
@@ -372,20 +377,36 @@ function requestSlug(generator, symbolAt) {
   const slugSymbol = symbolAt(slug.name);
   if (!slugSymbol || !paramsSymbol || !ts.isIdentifier(input) || symbolAt(input) !== paramsSymbol) return;
 
-  function hasConflictingUse(node) {
-    if (ts.isIdentifier(node) && (node.text === "slug" || node.text === "params")) {
+  if (hasConflictingUse(generator.body, ["slug", "params"], [slug.name, params.name])) return;
+  return node => Boolean(node && ts.isIdentifier(node) && symbolAt(node) === slugSymbol);
+}
+
+function hasConflictingUse(body, names, allowedBindings = []) {
+  function visit(node) {
+    if (ts.isIdentifier(node) && names.includes(node.text)) {
       const parent = node.parent;
-      const conflictingBinding = parent.name === node && parent !== slug &&
+      const bindsName = parent.name === node &&
         (ts.isBindingElement(parent) || ts.isVariableDeclaration(parent) || ts.isParameter(parent) ||
          ts.isFunctionDeclaration(parent) || ts.isFunctionExpression(parent) ||
          ts.isClassDeclaration(parent) || ts.isClassExpression(parent) ||
          ts.isEnumDeclaration(parent) || ts.isModuleDeclaration(parent));
-      if (conflictingBinding || ts.isAssignmentTarget(node)) return true;
+      if ((bindsName && !allowedBindings.includes(node)) || ts.isAssignmentTarget(node)) return true;
     }
-    return ts.forEachChild(node, hasConflictingUse);
+    return ts.forEachChild(node, visit);
   }
-  if (hasConflictingUse(generator.body)) return;
-  return node => Boolean(node && ts.isIdentifier(node) && symbolAt(node) === slugSymbol);
+  return visit(body);
+}
+
+function singleIdentifierParameter(fn) {
+  if (fn?.parameters.length !== 1 || fn.asteriskToken ||
+      fn.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)) return;
+  const [parameter] = fn.parameters;
+  if (ts.isIdentifier(parameter.name) && !parameter.initializer && !parameter.dotDotDotToken &&
+      !parameter.questionToken && parameter.name.text !== "this") return parameter.name;
+}
+
+function references(node, symbol, symbolAt) {
+  return Boolean(node && symbol && ts.isIdentifier(node) && symbolAt(node) === symbol);
 }
 
 function dynamicCanonical(value, isRequestSlug) {
@@ -503,6 +524,35 @@ function checkObject(object, route, listed, errors, { resolveCanonical, symbolAt
   if (!noindex && listed === false) errors.push(`${route}: indexed route missing from sitemap`);
 }
 
+function verifiedChannel(channel, symbolAt) {
+  const param = singleIdentifierParameter(channel);
+  if (!param || !channel.body) return false;
+  const results = returns(channel.body);
+  const local = results.length === 1 && results[0] && referencedConst(results[0], symbolAt);
+  if (!local || !constDeclarations(channel.body).includes(local)) return false;
+  const lookup = unwrap(local.initializer);
+  if (!lookup || !ts.isCallExpression(lookup) || lookup.questionDotToken ||
+      lookup.arguments.length !== 1 || !ts.isPropertyAccessExpression(lookup.expression) ||
+      lookup.expression.questionDotToken || lookup.expression.name.text !== "find") return false;
+
+  const receiver = unwrap(lookup.expression.expression);
+  if (!ts.isIdentifier(receiver)) return false;
+  const declarations = symbolAt(receiver)?.declarations;
+  if (declarations?.length !== 1 || !isValueImport(declarations[0], "@/lib/shop-paths", "paths")) return false;
+
+  const [callback] = lookup.arguments;
+  const item = ts.isArrowFunction(callback) && singleIdentifierParameter(callback);
+  const comparison = item && unwrap(callback.body);
+  if (!comparison || !ts.isBinaryExpression(comparison) ||
+      comparison.operatorToken.kind !== ts.SyntaxKind.EqualsEqualsEqualsToken) return false;
+  const property = unwrap(comparison.left);
+  return ts.isPropertyAccessExpression(property) && !property.questionDotToken && property.name.text === "slug" &&
+    references(unwrap(property.expression), symbolAt(item), symbolAt) &&
+    references(unwrap(comparison.right), symbolAt(param), symbolAt) &&
+    !hasConflictingUse(channel.body, [param.text, receiver.text, local.name.text, channel.name.text],
+      [local.name, item]);
+}
+
 function checkVisibilityMetadata(call, file, files, paths, route, listed, errors) {
   if (!call || !ts.isCallExpression(call) || !ts.isIdentifier(call.expression) ||
       !imports(file, "@/components/VisibilityGuide", "visibilityMetadata", call.expression.text)) return false;
@@ -516,9 +566,10 @@ function checkVisibilityMetadata(call, file, files, paths, route, listed, errors
   const helper = parse(path, files[path]);
   const fn = helper.statements.find(s => ts.isFunctionDeclaration(s) && s.name?.text === "visibilityMetadata" &&
     s.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword));
-  const param = fn?.parameters[0]?.name;
+  const symbolAt = localBindings(helper);
+  const param = singleIdentifierParameter(fn);
   const outputs = returns(fn?.body);
-  if (!param || !ts.isIdentifier(param) || !outputs.length) {
+  if (!param || !outputs.length || symbolAt(fn.name)?.declarations?.length !== 1) {
     errors.push(`${route}: cannot read visibilityMetadata results`);
     return true;
   }
@@ -527,24 +578,29 @@ function checkVisibilityMetadata(call, file, files, paths, route, listed, errors
   const source = unwrap(paths.find(decl => decl.name.text === "paths")?.initializer);
   const entry = source && ts.isArrayLiteralExpression(source) &&
     source.elements.find(el => field(el, "slug")?.text === slug.text);
-  const channelParam = channel?.parameters[0]?.name;
-  const channelLookup = channel?.body && constDeclarations(channel.body).find(d => d.name.text === "item");
-  const lookup = channelLookup?.initializer;
-  const callback = lookup && ts.isCallExpression(lookup) && lookup.arguments[0];
-  const itemParam = callback && ts.isArrowFunction(callback) && callback.parameters[0]?.name;
-  const hasChannel = channelParam && itemParam && ts.isIdentifier(itemParam) &&
-    imports(helper, "@/lib/shop-paths", "paths") && lookup.expression.getText(helper) === "paths.find" &&
-    callback.body.getText(helper).replace(/\s/g, "") === `${itemParam.text}.slug===${channelParam.text}` &&
-    returns(channel.body).length === 1 && returns(channel.body)[0]?.getText(helper) === "item";
-  const binding = locals.find(d => ts.isObjectBindingPattern(d.name) &&
-    d.initializer?.getText(helper).replace(/\s/g, "") === `channel(${param.text})`);
-  const symbolAt = localBindings(helper);
+  const paramSymbol = symbolAt(param);
+  const paramIsStable = paramSymbol?.declarations?.length === 1 && !hasConflictingUse(fn.body, [param.text]);
+  const channelSymbol = channel && symbolAt(channel.name);
+  const hasChannel = channelSymbol?.declarations?.length === 1 && verifiedChannel(channel, symbolAt) &&
+    !hasConflictingUse(fn.body, [channel.name.text]);
+  const bindings = locals.filter(declaration => {
+    if (!ts.isObjectBindingPattern(declaration.name) ||
+        (declaration.parent.flags & ts.NodeFlags.BlockScoped) !== ts.NodeFlags.Const) return false;
+    const initializer = unwrap(declaration.initializer);
+    return paramIsStable && initializer && ts.isCallExpression(initializer) && !initializer.questionDotToken &&
+      references(unwrap(initializer.expression), channelSymbol, symbolAt) && initializer.arguments.length === 1 &&
+      references(unwrap(initializer.arguments[0]), paramSymbol, symbolAt);
+  });
+  const binding = bindings.length === 1 ? bindings[0] : undefined;
   function allowBoundText(value, key) {
     const sourceKey = { title: "title", description: "intro" }[key];
     if (!sourceKey) return false;
     const valueSymbol = symbolAt(value);
-    const suppliesValue = valueSymbol && binding?.name.elements.some(el => symbolAt(el.name) === valueSymbol &&
-      (el.propertyName ?? el.name).text === sourceKey);
+    const suppliesValue = valueSymbol?.declarations?.length === 1 && binding?.end <= value.getStart() &&
+      binding.name.elements.some(el =>
+        ts.isIdentifier(el.name) && !el.initializer && !el.dotDotDotToken && symbolAt(el.name) === valueSymbol &&
+        (el.propertyName ?? el.name).text === sourceKey &&
+        !hasConflictingUse(fn.body, [el.name.text], [el.name]));
     const text = field(entry, sourceKey);
     if (!hasChannel || !suppliesValue || !text || !ts.isStringLiteralLike(text) || !text.text.trim()) {
       errors.push(`${route}: cannot resolve visibilityMetadata ${key}`);
@@ -552,9 +608,13 @@ function checkVisibilityMetadata(call, file, files, paths, route, listed, errors
     return true;
   }
   function resolveCanonical(value) {
-    if (ts.isIdentifier(value)) value = unwrap(locals.find(d => d.name.text === value.text)?.initializer);
-    if (value && ts.isBinaryExpression(value) && value.operatorToken.kind === ts.SyntaxKind.PlusToken &&
-        ts.isStringLiteralLike(value.left) && ts.isIdentifier(value.right) && value.right.text === param.text) {
+    if (ts.isIdentifier(value)) {
+      const declaration = referencedConst(value, symbolAt);
+      if (!locals.includes(declaration) || hasConflictingUse(fn.body, [value.text], [declaration.name])) return;
+      value = unwrap(declaration.initializer);
+    }
+    if (paramIsStable && value && ts.isBinaryExpression(value) && value.operatorToken.kind === ts.SyntaxKind.PlusToken &&
+        ts.isStringLiteralLike(value.left) && references(unwrap(value.right), paramSymbol, symbolAt)) {
       return value.left.text + slug.text;
     }
     return canonicalRoute(value);

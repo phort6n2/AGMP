@@ -516,3 +516,103 @@ test("the slug check is scoped to generateMetadata", () => {
   }
   assert.deepEqual(checkPageMetadata(files), []);
 });
+
+function visibilityFixture() {
+  const files = shopFixture();
+  files[shopPathsPath] = files[shopPathsPath].replace('export const paths = [', `export const paths = [
+    { slug: "ai-search", title: "AI Search", intro: "AI search visibility" },`);
+  files["src/app/services/ai-search/page.tsx"] = files[guidePage].replace('"google-maps"', '"ai-search"');
+  return files;
+}
+
+const visibilityRoutes = ["/services/ai-search", "/services/google-maps"];
+
+test("accepts renamed visibility parameters and an unrelated page slug binding", () => {
+  const files = visibilityFixture();
+  assert.deepEqual(checkPageMetadata(files), []);
+  files[helperPath] = files[helperPath]
+    .replace("channel(slug) {", "channel(lookupSlug) {")
+    .replace("item.slug === slug", "item.slug === lookupSlug")
+    .replace("visibilityMetadata(slug)", "visibilityMetadata(topic)")
+    .replace("= channel(slug);", "= channel(topic);")
+    .replace('"/services/" + slug', '"/services/" + topic') + `
+      export default function VisibilityGuide({ slug }) {
+        slug = "ai-search";
+      }
+    `;
+  assert.deepEqual(checkPageMetadata(files), []);
+});
+
+test("rejects helper parameter overwrites and shadowing for both visibility routes", () => {
+  const from = "export function visibilityMetadata(slug) {";
+  for (const statement of [
+    'slug = "google-maps";',
+    '(() => { slug = "google-maps"; })();',
+    '({ slug } = { slug: "google-maps" });',
+    'for (slug of ["google-maps"]) {}',
+    '{ const slug = "google-maps"; }',
+    'try {} catch (slug) {}',
+  ]) {
+    const files = visibilityFixture();
+    files[helperPath] = files[helperPath].replace(from, from + statement);
+    const errors = checkPageMetadata(files);
+    for (const route of visibilityRoutes) {
+      assert.ok(errors.includes(`${route}: canonical must equal ${route}`), statement);
+      assert.ok(errors.includes(`${route}: cannot resolve visibilityMetadata title`), statement);
+    }
+  }
+});
+
+test("requires an ordinary single parameter for the visibility helper", () => {
+  for (const parameter of ['slug = "google-maps"', '...slug', 'slug, other', '{ slug }']) {
+    const files = visibilityFixture();
+    files[helperPath] = files[helperPath].replace("visibilityMetadata(slug)", `visibilityMetadata(${parameter})`);
+    assert.deepEqual(checkPageMetadata(files), visibilityRoutes.map(route =>
+      `${route}: cannot read visibilityMetadata results`), parameter);
+  }
+});
+
+test("requires a unique earlier visibility canonical const belonging to the helper", () => {
+  const declaration = 'const canonical = "/services/" + slug;';
+  for (const [from, to] of [
+    [declaration, declaration.replace("const", "let")],
+    [declaration, declaration + ' canonical = "/services/google-maps";'],
+    [declaration, declaration.repeat(2)],
+    [declaration, '{ const canonical = "/services/ai-search"; return { title, description, alternates: { canonical } }; }' + declaration],
+    [declaration, 'if (preview) return { title, description, alternates: { canonical } };' + declaration],
+    [declaration, 'const canonical = "/services/" + otherSlug;'],
+  ]) {
+    const files = visibilityFixture();
+    files[helperPath] = files[helperPath].replace(from, to);
+    const errors = checkPageMetadata(files);
+    for (const route of visibilityRoutes) {
+      assert.ok(errors.includes(`${route}: canonical must equal ${route}`), to);
+    }
+  }
+});
+
+test("verifies visibility channel inputs, imported paths, and returned item bindings", () => {
+  for (const [from, to] of [
+    ["function channel(slug) {", 'function channel(slug) { slug = "google-maps";'],
+    ["function channel(slug) {", 'function channel(slug) { (() => { ({ slug } = preview); })();'],
+    ["function channel(slug) {", 'function channel(slug = "google-maps") {'],
+    ["function channel(slug) {", 'function channel(slug, paths) {'],
+    ["function channel(slug) {", 'function channel(slug) { const paths = [];'],
+    ["item => item.slug === slug", "slug => slug.slug === slug"],
+    ["item => item.slug === slug", "item => item.slug == slug"],
+    ["item => item.slug === slug", "(item, slug) => item.slug === slug"],
+    ["const item =", "let item ="],
+    ["return item;", 'return paths[0];'],
+    ["return item;", '{ const item = paths[0]; return item; }'],
+    ["if (!item)", 'if (preview) return item; if (!item)'],
+    ["export function visibilityMetadata(slug) {", 'export function visibilityMetadata(slug) { const channel = () => preview;'],
+    ["= channel(slug);", '= channel("google-maps");'],
+  ]) {
+    const files = visibilityFixture();
+    files[helperPath] = files[helperPath].replace(from, to);
+    assert.deepEqual(checkPageMetadata(files), visibilityRoutes.flatMap(route => [
+      `${route}: cannot resolve visibilityMetadata title`,
+      `${route}: cannot resolve visibilityMetadata description`,
+    ]), to);
+  }
+});
