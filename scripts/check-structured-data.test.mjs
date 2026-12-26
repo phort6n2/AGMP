@@ -28,6 +28,7 @@ const files = {
     }
   `,
   "src/app/services/[slug]/page.tsx": `
+    import { site } from "@/lib/site";
     import { orgRef } from "@/lib/schema";
     const schema = { "@graph": [
       { "@type": "Service", provider: orgRef, url: \`\${site.url}/services/\${slug}\` },
@@ -39,6 +40,7 @@ const files = {
     }
   `,
   "src/app/blog/[slug]/page.tsx": `
+    import { site } from "@/lib/site";
     import { orgRef, websiteRef } from "@/lib/schema";
     const schema = { "@graph": [
       {
@@ -345,6 +347,55 @@ for (const replacement of [
     withChange(servicePath, 'import { orgRef } from "@/lib/schema";', replacement),
     "Service provider must use orgRef",
   );
+}
+
+for (const [path, module, errors] of [
+  ["src/lib/schema.ts", "./site", [
+    "ORG_ID must use", "WEBSITE_ID must use", "FOUNDER_ID must use",
+  ]],
+  [servicePath, "@/lib/site", ["Service URL must use"]],
+  [articlePath, "@/lib/site", [
+    "BlogPosting mainEntityOfPage must use", "BlogPosting url must use",
+  ]],
+]) {
+  const siteImport = `import { site } from "${module}";`;
+  for (const replacement of [
+    `import { site as config } from "${module}"; const site = config.directory;`,
+    `import { directory as site } from "${module}";`,
+    'import { site } from "@/lib/other";',
+    `import type { site } from "${module}";`,
+    `import { type site } from "${module}";`,
+  ]) {
+    const changed = withChange(path, siteImport, replacement);
+    for (const error of errors) expectError(changed, error);
+  }
+  assert.deepEqual(checkStructuredData(withChange(
+    path, siteImport, `import { site as site } from "${module}";`,
+  )), []);
+}
+
+for (const [path, component, errors] of [
+  [servicePath, "ServicePage", ["Service URL must use"]],
+  [articlePath, "BlogPage", [
+    "BlogPosting mainEntityOfPage must use", "BlogPosting url must use",
+  ]],
+]) {
+  const bodyStart = `export default function ${component}() {`;
+  const schema = files[path].slice(
+    files[path].indexOf("const schema ="),
+    files[path].indexOf(bodyStart),
+  );
+  const shadow = 'const site = { url: "https://alternate.example" };';
+  const local = files[path]
+    .replace(schema, "")
+    .replace(bodyStart, `${bodyStart}
+${shadow}
+${schema}`);
+  for (const error of errors) expectError({ ...files, [path]: local }, error);
+  assert.deepEqual(checkStructuredData(withChange(
+    path, bodyStart, `${bodyStart}
+${shadow}`,
+  )), []);
 }
 
 const articleBodyStart = "export default function BlogPage() {";

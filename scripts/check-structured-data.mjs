@@ -178,7 +178,7 @@ function expectsIdentifier(node, expected) {
   return Boolean(node && ts.isIdentifier(node) && node.text === expected);
 }
 
-function usesSchemaImport(node, expected, scope) {
+function usesNamedImport(node, expected, scope, module) {
   if (!expectsIdentifier(node, expected)) return false;
   const file = scope.getSourceFile();
   if (scope !== file && scopeBindings(scope, expected).length) return false;
@@ -189,7 +189,7 @@ function usesSchemaImport(node, expected, scope) {
   return !binding.isTypeOnly &&
     !clause.isTypeOnly &&
     (binding.propertyName ?? binding.name).text === expected &&
-    stringValue(clause.parent.moduleSpecifier) === "@/lib/schema";
+    stringValue(clause.parent.moduleSpecifier) === module;
 }
 
 function expectsProperty(node, object, property) {
@@ -203,7 +203,7 @@ function expectsProperty(node, object, property) {
   );
 }
 
-function expectsTemplate(node, path, slug = false) {
+function expectsTemplate(node, path, scope, siteModule, slug = false) {
   node = unwrap(node);
   if (
     !node ||
@@ -213,7 +213,9 @@ function expectsTemplate(node, path, slug = false) {
   ) return false;
 
   const [base, segment] = node.templateSpans;
-  return expectsProperty(base.expression, "site", "url") &&
+  const url = unwrap(base.expression);
+  return expectsProperty(url, "site", "url") &&
+    usesNamedImport(url.expression, "site", scope, siteModule) &&
     base.literal.text === path &&
     (!slug || (expectsIdentifier(segment.expression, "slug") && segment.literal.text === ""));
 }
@@ -338,7 +340,7 @@ function checkStableIds(file, errors) {
     FOUNDER_ID: "/#founder",
   };
   for (const [name, suffix] of Object.entries(suffixes)) {
-    if (!expectsTemplate(findExportedModuleConst(file, name), suffix)) {
+    if (!expectsTemplate(findExportedModuleConst(file, name), suffix, file, "./site")) {
       errors.push(`schema.ts: ${name} must use site.url${suffix}`);
     }
   }
@@ -360,22 +362,22 @@ function checkLayout(file, errors) {
   if (!organization) errors.push("layout: missing Organization node");
   if (!website) errors.push("layout: missing WebSite node");
   if (!founder) errors.push("layout: missing Person node");
-  if (organization && !usesSchemaImport(field(organization, "@id"), "ORG_ID", scope)) {
+  if (organization && !usesNamedImport(field(organization, "@id"), "ORG_ID", scope, "@/lib/schema")) {
     errors.push("layout: Organization must use ORG_ID");
   }
-  if (organization && !usesSchemaImport(field(field(organization, "founder"), "@id"), "FOUNDER_ID", scope)) {
+  if (organization && !usesNamedImport(field(field(organization, "founder"), "@id"), "FOUNDER_ID", scope, "@/lib/schema")) {
     errors.push("layout: Organization founder must reference FOUNDER_ID");
   }
-  if (website && !usesSchemaImport(field(website, "@id"), "WEBSITE_ID", scope)) {
+  if (website && !usesNamedImport(field(website, "@id"), "WEBSITE_ID", scope, "@/lib/schema")) {
     errors.push("layout: WebSite must use WEBSITE_ID");
   }
-  if (website && !usesSchemaImport(field(field(website, "publisher"), "@id"), "ORG_ID", scope)) {
+  if (website && !usesNamedImport(field(field(website, "publisher"), "@id"), "ORG_ID", scope, "@/lib/schema")) {
     errors.push("layout: WebSite publisher must reference ORG_ID");
   }
-  if (founder && !usesSchemaImport(field(founder, "@id"), "FOUNDER_ID", scope)) {
+  if (founder && !usesNamedImport(field(founder, "@id"), "FOUNDER_ID", scope, "@/lib/schema")) {
     errors.push("layout: Person must use FOUNDER_ID");
   }
-  if (founder && !usesSchemaImport(field(field(founder, "worksFor"), "@id"), "ORG_ID", scope)) {
+  if (founder && !usesNamedImport(field(field(founder, "worksFor"), "@id"), "ORG_ID", scope, "@/lib/schema")) {
     errors.push("layout: Person worksFor must reference ORG_ID");
   }
 }
@@ -392,12 +394,12 @@ function checkService(file, errors) {
   const { root, scope } = rendered;
   requireGraphTypes(root, "service page", ["Service", "FAQPage", "BreadcrumbList"], errors);
   const service = graphNode(root, "Service");
-  if (service && !usesSchemaImport(field(service, "provider"), "orgRef", scope)) {
+  if (service && !usesNamedImport(field(service, "provider"), "orgRef", scope, "@/lib/schema")) {
     errors.push("service page: Service provider must use orgRef");
   }
   if (
     service &&
-    !expectsTemplate(field(service, "url"), "/services/", true)
+    !expectsTemplate(field(service, "url"), "/services/", scope, "@/lib/site", true)
   ) {
     errors.push("service page: Service URL must use the current slug");
   }
@@ -415,14 +417,14 @@ function checkArticle(file, errors) {
     isPartOf: "websiteRef",
   };
   for (const [key, expected] of Object.entries(refs)) {
-    if (article && !usesSchemaImport(field(article, key), expected, scope)) {
+    if (article && !usesNamedImport(field(article, key), expected, scope, "@/lib/schema")) {
       errors.push(`article page: BlogPosting ${key} must use ${expected}`);
     }
   }
   for (const key of ["mainEntityOfPage", "url"]) {
     if (
       article &&
-      !expectsTemplate(field(article, key), "/blog/", true)
+      !expectsTemplate(field(article, key), "/blog/", scope, "@/lib/site", true)
     ) {
       errors.push(`article page: BlogPosting ${key} must use the current slug`);
     }
