@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { checkStructuredData } from "./check-structured-data.mjs";
 
+const routeParameter = "{ params }: { params: Promise<{ slug: string }> }";
+const routeBinding = "const { slug } = await params;";
+
 const files = {
   "src/lib/schema.ts": `
     import { site } from "./site";
@@ -30,30 +33,32 @@ const files = {
   "src/app/services/[slug]/page.tsx": `
     import { site } from "@/lib/site";
     import { orgRef } from "@/lib/schema";
-    const schema = { "@graph": [
-      { "@type": "Service", provider: orgRef, url: \`\${site.url}/services/\${slug}\` },
-      { "@type": "FAQPage", mainEntity: [] },
-      { "@type": "BreadcrumbList", itemListElement: [] },
-    ] };
-    export default function ServicePage() {
+    export default async function ServicePage(${routeParameter}) {
+      ${routeBinding}
+      const schema = { "@graph": [
+        { "@type": "Service", provider: orgRef, url: \`\${site.url}/services/\${slug}\` },
+        { "@type": "FAQPage", mainEntity: [] },
+        { "@type": "BreadcrumbList", itemListElement: [] },
+      ] };
       return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />;
     }
   `,
   "src/app/blog/[slug]/page.tsx": `
     import { site } from "@/lib/site";
     import { orgRef, websiteRef } from "@/lib/schema";
-    const schema = { "@graph": [
-      {
-        "@type": "BlogPosting",
-        author: orgRef,
-        publisher: orgRef,
-        isPartOf: websiteRef,
-        mainEntityOfPage: \`\${site.url}/blog/\${slug}\`,
-        url: \`\${site.url}/blog/\${slug}\`,
-      },
-      { "@type": "BreadcrumbList", itemListElement: [] },
-    ] };
-    export default function BlogPage() {
+    export default async function BlogPage(${routeParameter}) {
+      ${routeBinding}
+      const schema = { "@graph": [
+        {
+          "@type": "BlogPosting",
+          author: orgRef,
+          publisher: orgRef,
+          isPartOf: websiteRef,
+          mainEntityOfPage: \`\${site.url}/blog/\${slug}\`,
+          url: \`\${site.url}/blog/\${slug}\`,
+        },
+        { "@type": "BreadcrumbList", itemListElement: [] },
+      ] };
       return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />;
     }
   `,
@@ -193,7 +198,11 @@ for (const [path, variable, component] of pages) {
     error,
   );
   expectError(
-    withChange(path, `function ${component}()`, `function ${component}({ ${variable} })`),
+    withChange(
+      path,
+      `function ${component}(${variable === "schema" ? routeParameter : ""})`,
+      `function ${component}({ ${variable} })`,
+    ),
     error,
   );
   expectError(
@@ -216,18 +225,21 @@ for (const [path, variable, component] of pages) {
   );
   assert.deepEqual(checkStructuredData(nested), []);
 
-  const declarationStart = files[path].indexOf(`const ${variable} =`);
-  const componentStart = files[path].indexOf("export default function");
-  const declaration = files[path].slice(declarationStart, componentStart);
-  const local = files[path]
-    .replace(declaration, "")
-    .replace(
-      `export default function ${component}() {`,
-      `export default async function ${component}() {
-if (!entry) notFound();
-${declaration}`,
-    )
-    .replace(script, `<><div>${script}</div>{items.map(() => { return null; })}</>`);
+  let local;
+  if (variable === "schema") {
+    local = files[path].replace(routeBinding, routeBinding + "\nif (!entry) notFound();");
+  } else {
+    const declarationStart = files[path].indexOf(`const ${variable} =`);
+    const componentStart = files[path].indexOf("export default function");
+    const declaration = files[path].slice(declarationStart, componentStart);
+    local = files[path]
+      .replace(declaration, "")
+      .replace(
+        `export default function ${component}() {`,
+        `export default async function ${component}() {\nif (!entry) notFound();\n${declaration}`,
+      );
+  }
+  local = local.replace(script, `<><div>${script}</div>{items.map(() => { return null; })}</>`);
   assert.deepEqual(checkStructuredData({ ...files, [path]: local }), []);
 }
 
@@ -292,7 +304,7 @@ for (const laterWrite of [
   expectError(
     withChange(
       articlePath,
-      '"@type": "BlogPosting",\n        author: orgRef,\n        ' + publisher,
+      '"@type": "BlogPosting",\n          author: orgRef,\n          ' + publisher,
       publisher + laterWrite + '"@type": "BlogPosting", author: orgRef,',
     ),
     "BlogPosting publisher must use orgRef",
@@ -374,48 +386,88 @@ for (const [path, module, errors] of [
   )), []);
 }
 
-for (const [path, component, errors] of [
-  [servicePath, "ServicePage", ["Service URL must use"]],
+const dynamicRoutes = [
+  [servicePath, "ServicePage", ["service page: Service URL must use the current slug"]],
   [articlePath, "BlogPage", [
-    "BlogPosting mainEntityOfPage must use", "BlogPosting url must use",
+    "article page: BlogPosting mainEntityOfPage must use the current slug",
+    "article page: BlogPosting url must use the current slug",
   ]],
-]) {
-  const bodyStart = `export default function ${component}() {`;
-  const schema = files[path].slice(
-    files[path].indexOf("const schema ="),
-    files[path].indexOf(bodyStart),
-  );
-  const shadow = 'const site = { url: "https://alternate.example" };';
-  const local = files[path]
-    .replace(schema, "")
-    .replace(bodyStart, `${bodyStart}
-${shadow}
-${schema}`);
-  for (const error of errors) expectError({ ...files, [path]: local }, error);
-  assert.deepEqual(checkStructuredData(withChange(
-    path, bodyStart, `${bodyStart}
-${shadow}`,
-  )), []);
+];
+
+function routeSchemaAtModuleScope(path, component) {
+  const declarationStart = files[path].indexOf("      const schema =");
+  const returnStart = files[path].indexOf("      return ", declarationStart);
+  const schema = files[path].slice(declarationStart, returnStart);
+  const bodyStart = `export default async function ${component}`;
+  return files[path].replace(schema, "").replace(bodyStart, `${schema}${bodyStart}`);
 }
 
-const articleBodyStart = "export default function BlogPage() {";
-const articleSchema = files[articlePath].slice(
-  files[articlePath].indexOf("const schema ="),
-  files[articlePath].indexOf(articleBodyStart),
-);
-for (const [component, shadow] of [
-  [articleBodyStart, "const orgRef = websiteRef;"],
-  ["export default function BlogPage({ origin: orgRef }) {", ""],
-  [articleBodyStart, "if (post) { var orgRef = websiteRef; }"],
-]) {
-  const localArticle = files[articlePath]
-    .replace(articleSchema, "")
-    .replace(articleBodyStart, `${component}\n${articleSchema}\n${shadow}`);
-  expectError({ ...files, [articlePath]: localArticle }, "BlogPosting publisher must use orgRef");
+for (const [path, component, errors] of dynamicRoutes) {
+  const shadow = 'const site = { url: "https://alternate.example" };';
+  const local = withChange(path, routeBinding, `${routeBinding}\n${shadow}`);
+  for (const error of errors) expectError(local, error);
+
+  for (const replacement of [
+    "",
+    'const slug = "fixed";',
+    'const { slug } = await { slug: "fixed" };',
+    "const { slug } = await other;",
+    "const { id: slug } = await params;",
+    "const { slug: slug } = await params;",
+    'const { slug = "fixed" } = await params;',
+    "const { ...slug } = await params;",
+    "const { slug, other } = await params;",
+    "const { slug } = params;",
+    "let { slug } = await params;",
+    "if (post) { var { slug } = await params; }",
+    `${routeBinding} if (post) { var slug = "fixed"; }`,
+    `${routeBinding} if (post) { var params = other; }`,
+    `params = Promise.resolve({ slug: "fixed" }); ${routeBinding}`,
+    "const { slug } = await params, other = null;",
+  ]) {
+    assert.deepEqual(checkStructuredData(withChange(path, routeBinding, replacement)), errors);
+  }
+
+  for (const replacement of [
+    "{ route }: { route: Promise<{ slug: string }> }",
+    "{ route: params }: { route: Promise<{ slug: string }> }",
+    "{ params = fallback }: Props",
+    "{ ...params }: Props",
+    "{ params }: Props = fallback",
+    "{ params }: Props, extra: unknown",
+    "params: Promise<{ slug: string }>",
+  ]) {
+    assert.deepEqual(checkStructuredData(withChange(path, routeParameter, replacement)), errors);
+  }
+
+  const late = files[path].replace(routeBinding, "").replace("return <script", `${routeBinding}\nreturn <script`);
+  assert.deepEqual(checkStructuredData({ ...files, [path]: late }), errors);
+  assert.deepEqual(checkStructuredData(withChange(
+    path, `async function ${component}`, `function ${component}`,
+  )), errors);
+  assert.deepEqual(checkStructuredData(withChange(
+    path, routeBinding, ";; /* route params */ const { /* key */ slug } = (await (params));",
+  )), []);
+
+  const moduleSchema = routeSchemaAtModuleScope(path, component);
+  assert.deepEqual(checkStructuredData({ ...files, [path]: moduleSchema }), errors);
+  assert.deepEqual(checkStructuredData({
+    ...files, [path]: moduleSchema.replace(routeBinding, `${routeBinding}\n${shadow}`),
+  }), errors);
 }
-assert.deepEqual(checkStructuredData(withChange(
-  articlePath, articleBodyStart, articleBodyStart + "\nconst orgRef = websiteRef;",
-)), []);
+
+for (const localArticle of [
+  withChange(articlePath, "return <script", "const orgRef = websiteRef; return <script"),
+  withChange(articlePath, routeParameter, "{ params, origin: orgRef }: Props"),
+  withChange(articlePath, "return <script", "if (post) { var orgRef = websiteRef; } return <script"),
+]) {
+  expectError(localArticle, "BlogPosting publisher must use orgRef");
+}
+assert.deepEqual(checkStructuredData({
+  ...files,
+  [articlePath]: routeSchemaAtModuleScope(articlePath, "BlogPage")
+    .replace(routeBinding, routeBinding + "\nconst orgRef = websiteRef;"),
+}), dynamicRoutes[1][2]);
 
 for (const [name, error] of [
   ["ORG_ID", "ORG_ID must use"],

@@ -388,6 +388,45 @@ function requireGraphTypes(root, path, types, errors) {
   }
 }
 
+function isPlainObjectBinding(binding, name) {
+  if (!ts.isObjectBindingPattern(binding) || binding.elements.length !== 1) return false;
+  const [element] = binding.elements;
+  return !element.propertyName && !element.dotDotDotToken && !element.initializer &&
+    ts.isIdentifier(element.name) && element.name.text === name;
+}
+
+function usesRouteSlug(scope, root) {
+  if (!ts.isBlock(scope)) return false;
+  const component = scope.parent;
+  const [parameter] = component.parameters;
+  if (
+    !ts.getModifiers(component)?.some((modifier) => modifier.kind === ts.SyntaxKind.AsyncKeyword) ||
+    component.parameters.length !== 1 ||
+    parameter.dotDotDotToken || parameter.initializer ||
+    !isPlainObjectBinding(parameter.name, "params")
+  ) return false;
+
+  const paramsBindings = scopeBindings(scope, "params");
+  if (paramsBindings.length !== 1 || paramsBindings[0] !== parameter) return false;
+
+  // Extract the route slug before any component statements can change params.
+  const first = scope.statements.find((statement) => !ts.isEmptyStatement(statement));
+  if (!first || !ts.isVariableStatement(first)) return false;
+  const { declarations, flags } = first.declarationList;
+  const [declaration] = declarations;
+  if (declarations.length !== 1 || !(flags & ts.NodeFlags.Const)) return false;
+
+  const slugBindings = scopeBindings(scope, "slug");
+  if (
+    slugBindings.length !== 1 || slugBindings[0] !== declaration ||
+    !isPlainObjectBinding(declaration.name, "slug") ||
+    declaration.end >= root.getStart()
+  ) return false;
+  const initializer = unwrap(declaration.initializer);
+  return Boolean(initializer && ts.isAwaitExpression(initializer) &&
+    expectsIdentifier(initializer.expression, "params"));
+}
+
 function checkService(file, errors) {
   const rendered = renderedSchema(file, "schema", "service page", errors);
   if (!rendered) return;
@@ -399,7 +438,8 @@ function checkService(file, errors) {
   }
   if (
     service &&
-    !expectsTemplate(field(service, "url"), "/services/", scope, "@/lib/site", true)
+    (!usesRouteSlug(scope, root) ||
+      !expectsTemplate(field(service, "url"), "/services/", scope, "@/lib/site", true))
   ) {
     errors.push("service page: Service URL must use the current slug");
   }
@@ -421,10 +461,11 @@ function checkArticle(file, errors) {
       errors.push(`article page: BlogPosting ${key} must use ${expected}`);
     }
   }
+  const routeSlug = usesRouteSlug(scope, root);
   for (const key of ["mainEntityOfPage", "url"]) {
     if (
       article &&
-      !expectsTemplate(field(article, key), "/blog/", scope, "@/lib/site", true)
+      (!routeSlug || !expectsTemplate(field(article, key), "/blog/", scope, "@/lib/site", true))
     ) {
       errors.push(`article page: BlogPosting ${key} must use the current slug`);
     }
