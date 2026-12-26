@@ -91,14 +91,24 @@ export default function AuditPage() {
             </div>
 
             <div className="min-w-0">
+              <div className="mb-4 text-sm text-copy">
+                <p>Can’t find your shop or load the search? Contact Matt for a free audit.</p>
+                <div className="mt-1 flex flex-wrap gap-x-5">
+                  <a
+                    href={site.smsHref}
+                    className="inline-flex min-h-11 items-center rounded-sm font-semibold text-rust underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust"
+                  >
+                    Text Matt
+                  </a>
+                  <a
+                    href={`mailto:${site.email}?subject=Free%20shop%20audit%20request`}
+                    className="inline-flex min-h-11 items-center rounded-sm font-semibold text-rust underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust"
+                  >
+                    Email Matt for a free audit
+                  </a>
+                </div>
+              </div>
               <ShopAuditWidget />
-              <p className="mt-4 text-center text-sm text-[#435166]">
-                Can’t find your shop?{" "}
-                <a className="inline-block py-2 font-semibold text-[#a44012] underline underline-offset-4"
-                  href={`mailto:${site.email}?subject=Free%20shop%20audit%20request`}>
-                  Email Matt for a free audit
-                </a>
-              </p>
             </div>
           </div>
         </Container>

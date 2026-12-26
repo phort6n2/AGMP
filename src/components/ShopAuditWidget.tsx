@@ -61,7 +61,7 @@ export function ShopAuditWidget() {
       }
       const elapsed = Date.now() - start;
       if (elapsed >= 8000) setStatus("delayed");
-      if (elapsed < 32000) timer = setTimeout(check, elapsed < 8000 ? 150 : 1000);
+      timer = setTimeout(check, elapsed < 8000 ? 150 : 1000);
     }
     check();
     return () => clearTimeout(timer);
@@ -73,12 +73,14 @@ export function ShopAuditWidget() {
       <p className="mt-1.5 mb-4 text-sm leading-relaxed text-[#435166]">
         Type your shop name and choose your location.
       </p>
-      <div ref={host} id="mwa-key-925479" data-key="925479" className="mwa-widget-container w-full" />
-      {status !== "ready" && (
-        <p className="py-3 text-center text-sm text-[#435166] noscript:hidden" role="status">
-          {status === "loading" ? "Loading shop search…" : "Search taking too long? Use the email link below."}
-        </p>
-      )}
+      <div className="min-h-80 sm:min-h-96">
+        <div ref={host} id="mwa-key-925479" data-key="925479" className="mwa-widget-container w-full" />
+        {status !== "ready" && (
+          <p className="py-3 text-center text-sm text-copy noscript:hidden" role="status">
+            {status === "loading" ? "Loading shop search…" : "Search taking too long? Text or email Matt above."}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
