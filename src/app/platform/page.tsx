@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { orgRef, websiteRef } from "@/lib/schema";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   description: p.metaDescription,
   alternates: { canonical: "/platform" },
   openGraph: {
+    images: [brandImage],
     title: `${p.metaTitle} | ${site.name}`,
     description: p.metaDescription,
     url: `${site.url}/platform`,
@@ -70,25 +72,23 @@ export default function PlatformPage() {
       />
 
       <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-50" />
-        <div className="bg-radial-glow pointer-events-none absolute inset-0" />
         <Container className="relative">
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <div>
               <Badge>Comes with every service</Badge>
-              <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
+              <h1 className="brand-title mt-6">
                 {p.hero}
               </h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-copy">
                 {p.heroSub}
               </p>
               <ul className="mt-6 space-y-2.5">
                 {p.outcomes.map((o) => (
                   <li key={o} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal/15 text-signal">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal/15 text-emerald-800">
                       <IconCheck className="h-3.5 w-3.5" />
                     </span>
-                    <span className="text-ink-100">{o}</span>
+                    <span className="text-copy">{o}</span>
                   </li>
                 ))}
               </ul>
@@ -98,9 +98,9 @@ export default function PlatformPage() {
                 </Button>
                 <a
                   href={site.smsHref}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-ink-600 px-6 py-3.5 text-base font-medium text-ink-100 transition-colors hover:border-glass-300 hover:text-white"
+                  className="inline-flex items-center justify-center gap-2 rounded-[7px] border border-shop px-6 py-3.5 text-base font-medium text-copy transition-colors hover:border-rust hover:text-rust"
                 >
-                  <IconMessage className="h-5 w-5 text-glass-300" />
+                  <IconMessage className="h-5 w-5 text-rust" />
                   Text us
                 </a>
               </div>
@@ -123,10 +123,10 @@ export default function PlatformPage() {
         <Container>
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow>The problem</Eyebrow>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-shop sm:text-4xl">
               {p.problem.title}
             </h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-300">
+            <p className="mt-5 text-lg leading-relaxed text-copy">
               {p.problem.body}
             </p>
           </div>
@@ -145,7 +145,7 @@ export default function PlatformPage() {
         <Container>
           <div className="text-center">
             <Eyebrow>Comes with</Eyebrow>
-            <h2 className="mt-3 font-display text-2xl font-bold text-white">
+            <h2 className="mt-3 font-display text-2xl font-bold text-shop">
               Every service feeds the same portal
             </h2>
           </div>
@@ -156,16 +156,16 @@ export default function PlatformPage() {
                 <Link
                   key={o.slug}
                   href={`/services/${o.slug}`}
-                  className="glass-card group flex items-center gap-4 rounded-2xl p-5"
+                  className="glass-card group flex items-center gap-4 rounded-xl p-5"
                 >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-glass-500/15 text-glass-300">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ffebdc] text-rust">
                     <OIcon className="h-5 w-5" />
                   </span>
                   <div className="flex-1">
-                    <div className="font-semibold text-white">{o.name}</div>
-                    <div className="text-xs text-ink-400">{o.short}</div>
+                    <div className="font-semibold text-shop">{o.name}</div>
+                    <div className="text-xs text-copy">{o.short}</div>
                   </div>
-                  <IconArrow className="h-4 w-4 text-ink-500 transition-transform group-hover:translate-x-1 group-hover:text-glass-300" />
+                  <IconArrow className="h-4 w-4 text-copy transition-transform group-hover:translate-x-1 group-hover:text-rust" />
                 </Link>
               );
             })}
