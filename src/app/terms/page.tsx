@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
 import { Container } from "@/components/ui";
+import { brandImage } from "@/lib/brand";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import { site } from "@/lib/site";
 
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   description: `Terms governing use of the ${site.name} website, audits, and resources.`,
   alternates: { canonical: "/terms" },
   openGraph: {
+    images: [brandImage],
     title: `Terms of Service | ${site.name}`,
     description: `Terms governing use of the ${site.name} website, audits, and resources.`,
     url: `${site.url}/terms`,
@@ -33,9 +35,9 @@ const termsSchema = {
   ],
 };
 
-const headingClass = "font-display text-xl font-bold text-white";
+const headingClass = "font-display text-xl font-bold text-shop";
 const linkClass =
-  "text-glass-200 underline decoration-glass-400/50 underline-offset-4 hover:text-white";
+  "rounded-sm text-rust underline underline-offset-4 hover:text-shop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust";
 
 export default function TermsPage() {
   return (
@@ -51,8 +53,8 @@ export default function TermsPage() {
       />
       <section className="pb-20">
         <Container>
-          <div className="mx-auto max-w-3xl space-y-6 text-ink-300">
-            <p className="text-sm text-ink-500">
+          <div className="mx-auto max-w-3xl space-y-6 text-copy">
+            <p className="text-sm text-copy">
               Last updated: December 22, 2026
             </p>
             <p>

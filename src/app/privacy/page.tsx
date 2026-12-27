@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
 import { Container } from "@/components/ui";
+import { brandImage } from "@/lib/brand";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import { site } from "@/lib/site";
 
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   description: `How ${site.name} collects, uses, and protects information submitted through this website.`,
   alternates: { canonical: "/privacy" },
   openGraph: {
+    images: [brandImage],
     title: `Privacy Policy | ${site.name}`,
     description: `How ${site.name} handles information submitted through this website.`,
     url: `${site.url}/privacy`,
@@ -33,9 +35,9 @@ const policySchema = {
   ],
 };
 
-const headingClass = "font-display text-xl font-bold text-white";
+const headingClass = "font-display text-xl font-bold text-shop";
 const linkClass =
-  "text-glass-200 underline decoration-glass-400/50 underline-offset-4 hover:text-white";
+  "rounded-sm text-rust underline underline-offset-4 hover:text-shop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust";
 
 export default function PrivacyPage() {
   return (
@@ -51,8 +53,8 @@ export default function PrivacyPage() {
       />
       <section className="pb-20">
         <Container>
-          <div className="mx-auto max-w-3xl space-y-6 text-ink-300">
-            <p className="text-sm text-ink-500">
+          <div className="mx-auto max-w-3xl space-y-6 text-copy">
+            <p className="text-sm text-copy">
               Last updated: December 22, 2026
             </p>
             <p>
@@ -84,8 +86,9 @@ export default function PrivacyPage() {
             <p>The site currently uses or can use these service providers:</p>
             <ul className="list-disc space-y-3 pl-6">
               <li>
-                <strong className="text-white">MyWebAudit</strong> provides the
-                website audit experience. See the{" "}
+                <strong className="text-shop">MyWebAudit</strong> provides the
+                shop search and audit widget on the audit page and can also
+                show an AI visibility audit on other pages. See the{" "}
                 <a
                   className={linkClass}
                   href="https://www.mywebaudit.com/privacy-policy"
@@ -97,9 +100,10 @@ export default function PrivacyPage() {
                 .
               </li>
               <li>
-                <strong className="text-white">Microsoft Clarity</strong> helps
+                <strong className="text-shop">Microsoft Clarity</strong> helps
                 us understand how visitors use the site through interaction and
-                session data. See the{" "}
+                session data, including session recordings. We use attribution
+                details to group sessions. See the{" "}
                 <a
                   className={linkClass}
                   href="https://clarity.microsoft.com/privacy"
@@ -111,7 +115,7 @@ export default function PrivacyPage() {
                 .
               </li>
               <li>
-                <strong className="text-white">
+                <strong className="text-shop">
                   Vercel Web Analytics and Speed Insights
                 </strong>{" "}
                 help us measure visits, performance, and reliability when
@@ -136,23 +140,32 @@ export default function PrivacyPage() {
                 .
               </li>
               <li>
-                <strong className="text-white">GlassLeads</strong> receives
+                <strong className="text-shop">GlassLeads</strong> receives
                 permitted lead and conversion events so we can deliver
-                inquiries, preserve attribution, and measure the site. A native
-                fallback form is available if the primary audit experience does
-                not load.
+                inquiries, preserve attribution, and measure the site.
               </li>
             </ul>
+
+            <p>
+              Use the{" "}
+              <a className={linkClass} href="/audit">
+                free audit page
+              </a>{" "}
+              to search for your shop through MyWebAudit. If you can&apos;t
+              find your shop or load the search, use the Text Matt or Email Matt
+              link to request a free audit directly.
+            </p>
 
             <h2 className={headingClass}>How we use information</h2>
             <p>
               We use information to respond to requests, provide audits and
               requested resources, schedule calls, deliver and improve the site,
               measure marketing, maintain security, and operate our business.
-              Submitted audit and form inquiries may enter configured follow-up
-              automation. Call-tap, text-tap, and fallback-form events are used
-              for measurement and routing as configured; a tap alone does not
-              enroll you in email nurture.
+              When automated email follow-up is configured, only non-test audit
+              submissions may be sent to it. Call-tap, text-tap, and form submission
+              events can be used for measurement and routing as configured.
+              These events and test audits are excluded from that automated
+              follow-up.
             </p>
             <p>
               We do not sell personal information. We may share information with

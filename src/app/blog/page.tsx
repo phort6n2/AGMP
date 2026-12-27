@@ -1,11 +1,15 @@
+import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui";
-import { PageHeader } from "@/components/PageHeader";
+import { GuideHero } from "@/components/ShopGuide";
+import { calculator, caseStudy, checkup } from "@/lib/shop-paths";
+import { breadcrumbs, jsonLdScript, orgRef } from "@/lib/schema";
 import { CtaBand } from "@/components/CtaBand";
 import { IconArrow } from "@/components/Icons";
-import { getArticles } from "@/lib/blog-source";
-import { formatDate } from "@/lib/posts";
+import { getArticles, type Article } from "@/lib/blog-source";
+import { BlogPhoto } from "./BlogPhoto";
+import styles from "./blog.module.css";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -14,9 +18,10 @@ export const metadata: Metadata = {
     "Practical marketing guides for auto glass shops: local SEO, Google Ads, web design, and growth strategy from Auto Glass Marketing Pros.",
   alternates: { canonical: "/blog" },
   openGraph: {
+    images: [brandImage],
     title: "Resources: Auto Glass Marketing Guides",
     description:
-      "Practical, no-fluff marketing guides written specifically for auto glass shops.",
+      "Tools and guides for auto glass shops, from the first search to a booked job.",
     url: `${site.url}/blog`,
     type: "website",
   },
@@ -31,100 +36,99 @@ export default async function BlogPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Resources"
-        title={
-          <>
-            Grow your shop with{" "}
-            <span className="text-gradient">real-world guides</span>
-          </>
-        }
-        subtitle="No fluff, no theory. Practical marketing advice written specifically for auto glass shops. Steal our playbook."
-      />
-
-      <section className="pb-8">
-        <Container>
-          {/* Featured */}
-          {featured && (
-            <Link
-              href={`/blog/${featured.slug}`}
-              className="glass-card group grid gap-6 rounded-3xl p-7 sm:p-9 lg:grid-cols-2 lg:items-center"
-            >
-              <div className="order-2 lg:order-1">
-                <div className="flex items-center gap-3 text-xs">
-                  <span className="rounded-full bg-glass-500/15 px-3 py-1 font-semibold text-glass-200">
-                    {featured.category}
-                  </span>
-                  <span className="text-ink-400">
-                    {formatDate(featured.date)}
-                    {featured.readingTime ? ` · ${featured.readingTime}` : ""}
-                  </span>
-                </div>
-                <h2 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-3xl">
-                  {featured.title}
-                </h2>
-                <p className="mt-3 leading-relaxed text-ink-300">
-                  {featured.excerpt}
-                </p>
-                <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-white">
-                  Read the guide
-                  <IconArrow className="h-4 w-4 text-glass-300 transition-transform group-hover:translate-x-1" />
-                </div>
-              </div>
-              <div className="relative order-1 flex aspect-[16/10] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-ink-700 to-ink-850 lg:order-2">
-                {featured.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={featured.image}
-                    alt={featured.title}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <>
-                    <div className="bg-radial-glow pointer-events-none absolute inset-0" />
-                    <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" />
-                    <span className="relative font-display text-6xl font-extrabold text-white/15">
-                      AGMP
-                    </span>
-                  </>
-                )}
-              </div>
-            </Link>
-          )}
-
-          {/* Grid */}
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {rest.map((p) => (
-              <Link
-                key={p.slug}
-                href={`/blog/${p.slug}`}
-                className="glass-card group flex flex-col rounded-2xl p-6"
-              >
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="rounded-full bg-glass-500/15 px-2.5 py-0.5 font-semibold text-glass-200">
-                    {p.category}
-                  </span>
-                </div>
-                <h3 className="mt-4 flex-1 font-display text-lg font-bold leading-snug text-white">
-                  {p.title}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-400 line-clamp-3">
-                  {p.excerpt}
-                </p>
-                <div className="mt-5 flex items-center justify-between text-xs text-ink-400">
-                  <span>{formatDate(p.date)}</span>
-                  {p.readingTime && <span>{p.readingTime}</span>}
-                </div>
-              </Link>
-            ))}
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript({
+        "@context": "https://schema.org", "@graph": [
+          breadcrumbs([{name:"Resources", path:"/blog"}]),
+          {"@type":"CollectionPage", name:"Auto glass marketing resources", url:site.url+"/blog", publisher:orgRef},
+        ],
+      })}/>
+      <GuideHero scene="repair" label="Free tools and field guides" title="Auto glass marketing resources"
+        copy="Compare the cost of booking a chip repair with a replacement. Check your quote process. Or pick a guide for the problem you’re working on today."
+        query="what does a booked job cost?" primary={calculator} cta="Open the calculator" href={checkup} secondary="Check my shop"/>
+      <section className="shop-guide sg-strip">
+        <div className="sg-wrap sg-split">
+          <div><div className="sg-label">Field guides</div><h2>Pick a question from the shop floor.</h2>
+            <Link href={caseStudy}>Inside Windshield Repair HQ →</Link>
           </div>
+          <div className="sg-links">
+            <Link href="/blog/measure-auto-glass-marketing">Which numbers should I track monthly?</Link>
+            <Link href="/blog/rank-in-google-map-pack-auto-glass">How do I show up on Maps?</Link>
+            <Link href="/blog/google-ads-mistakes-auto-glass-shops">Where is my ad budget going?</Link>
+            <Link href="/blog/auto-glass-website-that-books-jobs">Why aren’t visitors asking for quotes?</Link>
+          </div>
+        </div>
+      </section>
+      <section className={styles.articles} aria-labelledby="latest-articles">
+        <Container>
+          <h2 id="latest-articles" className={styles.sectionTitle}>Latest articles</h2>
+          {featured && <ArticleCard article={featured} featured />}
+          {rest.length > 0 && (
+            <div className={styles.grid}>
+              {rest.map((article) => <ArticleCard key={article.slug} article={article} />)}
+            </div>
+          )}
         </Container>
       </section>
 
       <CtaBand
         title="Rather we just did it for you?"
-        subtitle="Reading is great. Booked bays are better. Let's build your growth engine together."
+        subtitle="See where drivers find your shop and where you could be losing quote requests."
       />
     </>
+  );
+}
+
+
+
+function photoFor(category: string): string {
+  switch (category.trim().toLowerCase()) {
+    case "local seo": return "/service-mobile.webp";
+    case "google ads": return "/service-repair.webp";
+    case "web design": return "/service-adas.webp";
+    case "strategy": return "/wrhq-hero.webp";
+    default: return "/service-replacement.webp";
+  }
+}
+
+function ArticleMeta({ article }: { article: Article }) {
+  // UTC preserves a date-only publication date across server time zones.
+  const date = new Date(article.date);
+  const dateLabel = Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-US", {
+    year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
+  });
+  return (
+    <div className={styles.meta}>
+      {article.category && <span className={styles.category}>{article.category}</span>}
+      {dateLabel && <time dateTime={article.date}>{dateLabel}</time>}
+      {article.readingTime && <span>{article.readingTime}</span>}
+    </div>
+  );
+}
+
+function ArticleCard({ article, featured = false }: { article: Article; featured?: boolean }) {
+  return (
+    <Link
+      href={`/blog/${article.slug}`}
+      className={`${styles.card} ${featured ? styles.featured : styles.standard}`}
+    >
+      <div className={styles.media}>
+        <BlogPhoto
+          key={article.image ?? ""}
+          image={article.image}
+          fallback={photoFor(article.category)}
+          featured={featured}
+        />
+      </div>
+      <div className={styles.content}>
+        <ArticleMeta article={article} />
+        <h3 className={styles.title}>{article.title}</h3>
+        {article.excerpt && <p className={styles.excerpt}>{article.excerpt}</p>}
+        {featured && (
+          <span className={styles.read}>
+            Read the guide <IconArrow className="h-4 w-4" />
+          </span>
+        )}
+      </div>
+    </Link>
   );
 }
