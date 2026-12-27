@@ -6,6 +6,7 @@ import { IconArrow, IconMail, IconMessage, IconSearch } from "@/components/Icons
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import { site } from "@/lib/site";
 import { brandImage } from "@/lib/brand";
+import { ContactFocus } from "./ContactFocus";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -69,7 +70,7 @@ export default function ContactPage() {
   };
 
   return (
-    <>
+    <ContactFocus>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(schema)}
@@ -165,6 +166,6 @@ export default function ContactPage() {
           </div>
         </Container>
       </section>
-    </>
+    </ContactFocus>
   );
 }
