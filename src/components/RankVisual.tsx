@@ -12,7 +12,9 @@ export function RankVisual({
   const heading = city ? `Directory position in ${city}` : "Directory position";
   const position = rank === undefined ? "Position unavailable" : `#${rank}`;
   const count =
-    rank !== undefined && total !== undefined ? `of ${total} listings` : undefined;
+    rank !== undefined && total !== undefined
+      ? `of ${total} ${total === 1 ? "listing" : "listings"}`
+      : undefined;
   const caption =
     rank === undefined ? undefined : "This directory position was supplied by Windshield Repair HQ.";
 

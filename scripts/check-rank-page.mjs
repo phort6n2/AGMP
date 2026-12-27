@@ -123,7 +123,14 @@ for (const value of [undefined, "", "0", "-1", "+1", "01", "1000", " 7", "7 ", "
   });
 }
 
-for (const [rank, total] of [[1, 1], [3, 12], [4, 8], [999, 999]]) {
+check({ rank: "1", of: "1" }, { rank: 1, total: 1 }, {
+  heading: "Directory position",
+  position: "#1",
+  count: "of 1 listing",
+  caption: supplied,
+});
+
+for (const [rank, total] of [[1, 2], [3, 12], [4, 8], [999, 999]]) {
   check({ rank: String(rank), of: String(total) }, { rank, total }, {
     heading: "Directory position",
     position: `#${rank}`,
