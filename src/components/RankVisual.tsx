@@ -1,110 +1,40 @@
-import { IconCheck } from "./Icons";
-
-/**
- * Rank position visual for shops arriving from the Windshield Repair HQ
- * directory. Shows the top three against the position supplied by WRHQ.
- *
- * Falls back to a generic "top 3 vs. the rest" illustration when WRHQ hasn't
- * passed a rank.
- */
 export function RankVisual({
   rank,
   total,
   city,
+  shop,
 }: {
   rank?: number;
   total?: number;
   city?: string;
+  shop?: string;
 }) {
-  const showActual = typeof rank === "number" && rank > 3;
+  const heading = city ? `Directory position in ${city}` : "Directory position";
+  const position = rank === undefined ? "Position unavailable" : `#${rank}`;
+  const count =
+    rank !== undefined && total !== undefined ? `of ${total} listings` : undefined;
+  const caption =
+    rank === undefined ? undefined : "This directory position was supplied by Windshield Repair HQ.";
 
   return (
-    <div className="glass-card rounded-3xl p-6 sm:p-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
-        {city
-          ? `Auto glass listings in ${city}`
-          : "Auto glass listings in your city"}
+    <div className="glass-card min-w-0 rounded-xl p-6 sm:p-8">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-copy [overflow-wrap:anywhere]">
+        {heading}
       </p>
 
-      <div className="mt-5 space-y-2.5">
-        {/* The top three positions supplied by the directory. */}
-        {[1, 2, 3].map((pos) => {
-          const isYou = rank === pos;
-          return (
-            <div
-              key={pos}
-              className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${
-                isYou
-                  ? "border-signal/40 bg-signal/10"
-                  : "border-glass-300/25 bg-glass-500/10"
-              }`}
-            >
-              <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${
-                  isYou
-                    ? "bg-signal/20 text-signal"
-                    : "bg-glass-500/20 text-glass-200"
-                }`}
-              >
-                {pos}
-              </span>
-              <span className="text-sm font-medium text-white">
-                {isYou ? "Your shop" : "A competitor"}
-              </span>
-              {isYou && (
-                <span className="ml-auto flex items-center gap-1.5 text-xs font-semibold text-signal">
-                  <IconCheck className="h-3.5 w-3.5" />
-                  Your position
-                </span>
-              )}
-            </div>
-          );
-        })}
-
-        <p className="pt-1 text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-glass-300">
-          Top three directory positions
-        </p>
-
-        {showActual ? (
-          <>
-            <div className="flex items-center justify-center py-1">
-              <span className="text-ink-600">· · ·</span>
-            </div>
-            <div className="flex items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-sm font-bold text-amber-400">
-                {rank}
-              </span>
-              <span className="text-sm font-medium text-white">Your shop</span>
-              <span className="ml-auto text-xs font-semibold text-amber-400">
-                {total ? `of ${total}` : "Listed position"}
-              </span>
-            </div>
-          </>
-        ) : (
-          !rank && (
-            <>
-              <div className="flex items-center justify-center py-1">
-                <span className="text-ink-600">· · ·</span>
-              </div>
-              <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/5 text-sm font-bold text-ink-400">
-                  ?
-                </span>
-                <span className="text-sm text-ink-300">
-                  Your supplied position appears here
-                </span>
-              </div>
-            </>
-          )
-        )}
+      {shop && (
+        <p className="mt-2 text-sm font-semibold text-shop [overflow-wrap:anywhere]">{shop}</p>
+      )}
+      <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl border border-rule bg-wash px-4 py-3">
+        <p className="text-2xl font-bold text-shop">{position}</p>
+        {count && <p className="text-sm text-copy">{count}</p>}
       </div>
 
-      <p className="mt-5 border-t border-white/5 pt-4 text-sm leading-relaxed text-ink-300">
-        This is the listing position supplied by {" "}
-        <span className="font-semibold text-white">Windshield Repair HQ</span>.
-        The free audit checks Google Maps, reviews, your website and other
-        visibility separately.
-      </p>
+      {caption && (
+        <p className="mt-5 border-t border-rule pt-4 text-sm leading-relaxed text-copy">
+          {caption}
+        </p>
+      )}
     </div>
   );
 }

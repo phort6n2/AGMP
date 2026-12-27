@@ -22,35 +22,35 @@ export function PillarEngine() {
           <div key={pillar.n} className="relative">
             {/* connector arrow between pillars on desktop */}
             {i < frameworkPillars.length - 1 && (
-              <span className="absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 text-glass-400/40 lg:block">
+              <span className="absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 text-rust/40 lg:block">
                 <IconArrow className="h-5 w-5" />
               </span>
             )}
-            <div className="glass-card flex h-full flex-col rounded-2xl p-6">
+            <div className="glass-card flex h-full flex-col rounded-xl p-6">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-glass-500/15 text-glass-300">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ffebdc] text-rust">
                   <Icon className="h-5 w-5" />
                 </span>
-                <span className="font-display text-3xl font-extrabold text-white/10">
+                <span className="font-display text-3xl font-extrabold text-shop/10">
                   {pillar.n}
                 </span>
               </div>
-              <h3 className="mt-4 font-display text-xl font-bold text-white">
+              <h3 className="mt-4 font-display text-xl font-bold text-shop">
                 {pillar.title}
               </h3>
-              <p className="mt-2 text-sm font-medium italic leading-relaxed text-glass-200">
+              <p className="mt-2 text-sm font-medium italic leading-relaxed text-rust">
                 {pillar.question}
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-ink-300">
+              <p className="mt-3 text-sm leading-relaxed text-copy">
                 {pillar.body}
               </p>
-              <ul className="mt-5 space-y-2 border-t border-white/5 pt-4">
+              <ul className="mt-5 space-y-2 border-t border-rule pt-4">
                 {pillar.levers.map((lever) => (
                   <li
                     key={lever}
-                    className="flex items-start gap-2 text-xs leading-relaxed text-ink-400"
+                    className="flex items-start gap-2 text-xs leading-relaxed text-copy"
                   >
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-glass-300" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-action" />
                     {lever}
                   </li>
                 ))}

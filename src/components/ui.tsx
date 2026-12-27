@@ -39,19 +39,19 @@ export function Button({
   };
   const variants = {
     amber:
-      "btn-shine bg-amber-500 text-ink-950 font-semibold shadow-amber hover:bg-amber-400 hover:-translate-y-0.5",
+      "bg-action text-shop font-bold hover:bg-[#ff955d]",
     glass:
-      "bg-glass-500 text-white font-semibold hover:bg-glass-400 hover:-translate-y-0.5",
+      "bg-shop text-white font-semibold hover:bg-[#254469]",
     outline:
-      "border border-ink-500 text-ink-100 hover:border-glass-300 hover:text-white hover:bg-white/5",
-    ghost: "text-ink-200 hover:text-white",
+      "border border-shop text-shop hover:bg-wash",
+    ghost: "text-shop hover:text-rust",
   };
   const external =
     href.startsWith("http") ||
     href.startsWith("tel:") ||
     href.startsWith("sms:") ||
     href.startsWith("mailto:");
-  const cls = `group inline-flex items-center justify-center gap-2 rounded-full transition-all duration-200 ${sizes[size]} ${variants[variant]} ${className}`;
+  const cls = `group inline-flex items-center justify-center gap-2 rounded-[7px] transition-colors duration-200 ${sizes[size]} ${variants[variant]} ${className}`;
   const inner = (
     <>
       {children}
@@ -83,7 +83,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full border border-glass-300/30 bg-glass-500/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-glass-200 ${className}`}
+      className={`shop-label ${className}`}
     >
       {children}
     </span>
@@ -92,7 +92,7 @@ export function Badge({
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-glass-300">
+    <p className="shop-label">
       {children}
     </p>
   );
@@ -116,11 +116,11 @@ export function SectionHeading({
       className={`${center ? "mx-auto text-center" : ""} max-w-2xl ${className}`}
     >
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
+      <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight text-shop sm:text-4xl">
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-4 text-lg leading-relaxed text-ink-300">{subtitle}</p>
+        <p className="mt-4 text-lg leading-relaxed text-copy">{subtitle}</p>
       )}
     </div>
   );
@@ -129,10 +129,10 @@ export function SectionHeading({
 export function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div>
-      <div className="font-display text-3xl font-bold text-white sm:text-4xl">
+      <div className="font-display text-3xl font-bold text-shop sm:text-4xl">
         <span className="text-gradient">{value}</span>
       </div>
-      <div className="mt-1 text-sm text-ink-300">{label}</div>
+      <div className="mt-1 text-sm text-copy">{label}</div>
     </div>
   );
 }

@@ -75,14 +75,14 @@ export function MockupFrame({
       data-mockup={kind}
       className={`relative ${className}`}
     >
-      <div className="relative rounded-2xl border border-white/10 bg-ink-950/70 p-4 shadow-card sm:p-5">
+      <div className="relative rounded-2xl border border-white/10 bg-shop text-white p-4 shadow-lg sm:p-5">
         <span className="absolute right-3 top-3 z-10 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-400">
           Illustrative
         </span>
         {children}
       </div>
       {caption && (
-        <figcaption className="mt-3 text-center text-xs text-ink-400">
+        <figcaption className="mt-3 text-center text-xs text-copy">
           {caption}
         </figcaption>
       )}
@@ -99,7 +99,7 @@ export function PortalMockup() {
   return (
     <div className="mx-auto max-w-[300px] rounded-[2rem] border border-white/15 bg-ink-900 p-3">
       <div className="rounded-[1.5rem] bg-ink-850 p-3">
-        <div className="flex items-center justify-between px-1 pr-16 text-[11px] text-ink-400">
+        <div className="flex items-center justify-between px-1 pr-16 text-[11px] text-ink-200">
           <span className="font-semibold text-white">Leads</span>
           <span>Today</span>
         </div>
@@ -115,7 +115,7 @@ export function PortalMockup() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-semibold text-ink-100">{l.src}</div>
-                <div className="truncate text-[11px] text-ink-400">{l.vehicle}</div>
+                <div className="truncate text-[11px] text-ink-200">{l.vehicle}</div>
               </div>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -138,7 +138,7 @@ export function PortalMockup() {
             </span>
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-1 border-t border-white/10 pt-2 text-center text-[10px] text-ink-500">
+        <div className="mt-3 grid grid-cols-3 gap-1 border-t border-white/10 pt-2 text-center text-[10px] text-ink-200">
           <span>Home</span>
           <span className="font-semibold text-glass-300">Leads</span>
           <span>Reports</span>
@@ -153,7 +153,7 @@ export function AlertMockup() {
     <div className="space-y-3 pt-6">
       <div className="text-xs font-semibold text-white">New lead: windshield replacement</div>
       <div className="grid grid-cols-[72px_1fr] gap-3">
-        <div className="mk-pop flex h-[72px] items-center justify-center rounded-lg border border-white/10 bg-gradient-to-br from-ink-700 to-ink-800 text-[10px] text-ink-400" style={d(150)}>
+        <div className="mk-pop flex h-[72px] items-center justify-center rounded-lg border border-white/10 bg-gradient-to-br from-ink-700 to-ink-800 text-[10px] text-ink-200" style={d(150)}>
           Damage photo
         </div>
         <div className="space-y-2 text-[11px] text-ink-300">
@@ -196,7 +196,7 @@ export function CoachingMockup() {
         </div>
         <div>
           <div className="text-sm font-semibold text-white">Booked on call</div>
-          <div className="text-[11px] text-ink-400">Recorded call · player and transcript</div>
+          <div className="text-[11px] text-ink-200">Recorded call · player and transcript</div>
         </div>
       </div>
       <div className="mt-4 space-y-2.5 text-[12px] leading-relaxed">
@@ -217,7 +217,7 @@ export function CoachingMockup() {
           />
         ))}
       </div>
-      <div className="mt-1 text-[10px] text-ink-500">Call quality, last 12 weeks</div>
+      <div className="mt-1 text-[10px] text-ink-200">Call quality, last 12 weeks</div>
     </div>
   );
 }
@@ -230,7 +230,7 @@ export function ReportMockup() {
   ];
   return (
     <div className="pt-6">
-      <div className="text-xs font-semibold uppercase tracking-wide text-ink-400">Monthly report</div>
+      <div className="text-xs font-semibold uppercase tracking-wide text-ink-200">Monthly report</div>
       <div className="mt-3 space-y-2">
         {rows.map(([label, w], i) => (
           <div key={label} className="mk-pop flex items-center justify-between rounded-xl bg-white/[0.03] px-3 py-2.5" style={d(100 + i * 130)}>
@@ -272,7 +272,7 @@ export function RankGridMockup() {
       <div className="flex items-center gap-2 text-xs text-ink-300">
         <IconMap className="h-4 w-4 text-glass-300" />
         <span className="font-semibold text-white">&ldquo;windshield replacement&rdquo;</span>
-        <span className="ml-auto text-ink-500">Weekly</span>
+        <span className="ml-auto text-ink-200">Weekly</span>
       </div>
       <div className="mt-3 grid grid-cols-10 gap-1" aria-hidden>
         {cells.map((t, i) => (
@@ -283,7 +283,7 @@ export function RankGridMockup() {
           />
         ))}
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-ink-400">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-ink-200">
         <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-signal/70" />Top 3</span>
         <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-glass-400/60" />4-10</span>
         <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-amber-500/50" />11-20</span>
@@ -300,7 +300,7 @@ export function QuoteFormMockup() {
         <div className="text-sm font-bold text-white">Get a free quote</div>
         <div className="mt-3 space-y-2">
           {["Name", "Phone", "Year, make, model", "ZIP or postal code"].map((f, i) => (
-            <div key={f} className="mk-pop rounded-lg border border-white/10 bg-ink-950/60 px-3 py-2 text-[11px] text-ink-500" style={d(150 + i * 110)}>
+            <div key={f} className="mk-pop rounded-lg border border-white/10 bg-ink-950/60 px-3 py-2 text-[11px] text-ink-200" style={d(150 + i * 110)}>
               {f}
             </div>
           ))}
@@ -322,7 +322,7 @@ export function QuoteFormMockup() {
 export function PartnerListingMockup() {
   return (
     <div className="pt-6">
-      <div className="text-[11px] uppercase tracking-wide text-ink-500">Auto glass shops in your city</div>
+      <div className="text-[11px] uppercase tracking-wide text-ink-200">Auto glass shops in your city</div>
       <div className="mk-pop mk-sheen relative mt-3 overflow-hidden rounded-xl border border-glass-300/40 bg-glass-500/10 p-4" style={d(150)}>
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[10px] text-ink-300">
@@ -335,11 +335,11 @@ export function PartnerListingMockup() {
                 Partner
               </span>
             </div>
-            <div className="mt-1 flex items-center gap-0.5 text-ink-500" aria-label="Google rating">
+            <div className="mt-1 flex items-center gap-0.5 text-ink-200" aria-label="Google rating">
               {[0, 1, 2, 3, 4].map((i) => (
                 <IconStar key={i} className="h-3 w-3" />
               ))}
-              <span className="ml-1 text-[10px] text-ink-400">Google rating</span>
+              <span className="ml-1 text-[10px] text-ink-200">Google rating</span>
             </div>
             <div className="mt-2 space-y-1.5"><Bar w="w-full" delay={450} /><Bar w="w-4/5" delay={530} /></div>
           </div>
