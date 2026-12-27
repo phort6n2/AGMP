@@ -177,8 +177,13 @@ export default function AboutPage() {
                 <p>
                   {site.owner} built AGMP around one market so each conversation
                   can start with the shop&apos;s jobs, service area and current lead
-                  path. The first review covers the website, Maps presence,
-                  advertising path and follow-up experience that can be inspected.
+                  path. The free audit checks your Google Business Profile and
+                  local map rankings to see where nearby drivers can find your shop.
+                </p>
+                <p>
+                  After the audit, we can walk through the findings on a strategy
+                  call. If you share details or give us access where needed, we
+                  can also review your website, ads and follow-up.
                 </p>
                 <p>
                   You will see what is working, what is unverified and which next

@@ -35,6 +35,22 @@ test("founder contact shows the callout phone number and links to the audit", ()
   assert.match(founder, /\{site\.owner\} · Founder, \{site\.name\}/);
 });
 
+test("the founder describes the same first step as the audit page", () => {
+  const auditSource = readFileSync("src/app/audit/page.tsx", "utf8");
+  const auditSteps = auditSource.match(/const steps = \[([\s\S]*?)^\];/m)?.[1];
+  assert.ok(auditSteps, "missing audit steps");
+  assert.match(auditSteps, /^\s*\{\s*n: "01",\s*title: "Get your free marketing audit",\s*body: "We check your Google Business Profile and local map rankings to see where nearby drivers can find your shop\.",\s*\},\s*\{\s*n: "02",\s*title: "Talk it through on a strategy call"/);
+  assert.match(auditSteps, /n: "03",\s*title: "Receive your custom growth plan"/);
+
+  const founder = source.match(/<Eyebrow>Founder-led<\/Eyebrow>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(founder, "missing founder section");
+  const [intro, review] = [...founder.matchAll(/<p>([\s\S]*?)<\/p>/g)]
+    .map(([, copy]) => copy.replace(/\s+/g, " ").trim());
+  assert.match(intro, /The free audit checks your Google Business Profile and local map rankings to see where nearby drivers can find your shop\.$/);
+  assert.doesNotMatch(intro, /\b(?:website|ads|advertising|follow-up)\b/i);
+  assert.match(review, /^After the audit, we can walk through the findings on a strategy call\. If you share details or give us access where needed, we can also review your website, ads and follow-up\./);
+});
+
 test("the approach renders its labels and framework link", () => {
   assert.match(source, /href: "\/framework",\s*linkLabel: "See the Auto Glass Marketing Framework"/);
   assert.match(source, /\{approach\.map\(\(item\) =>/);
@@ -67,6 +83,14 @@ test("about page renders both closing actions without the shared CTA", () => {
   assert.ok(closingSection, "missing closing audit section");
   assert.match(closingSection, /className="[^"]*\bbg-navy\b/);
   assert.match(closingSection, /<h2 id="about-audit-heading"[^>]*\btext-white\b/);
+  const [closingParagraph] = closingSection.match(/<p\b[^>]*>/) ?? [];
+  assert.ok(closingParagraph, "missing closing audit paragraph");
+  const closingClasses = closingParagraph.match(/className="([^"]+)"/)?.[1].split(/\s+/) ?? [];
+  assert.deepEqual(
+    closingClasses.filter((className) => className.split(":").at(-1).startsWith("text-")).sort(),
+    ["text-ink-300", "text-lg"],
+    "closing audit copy needs light text on navy",
+  );
   assert.match(closingSection, /<Button href="\/audit"[^>]*>\s*Get Your Free Audit/);
   assert.match(closingSection, /<a\s+href=\{site\.smsHref\}[^>]*\bmin-h-12\b[^>]*>[\s\S]*?Text \{site\.owner\.split/);
 });
