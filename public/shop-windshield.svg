@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 522">
+  <title>A mountain highway seen through a windshield at sunrise</title>
+  <defs>
+    <path id="glass" d="M113 78Q120 60 142 57Q340 27 538 57Q560 60 567 78L655 382Q660 405 634 412Q340 479 46 412Q20 405 25 382Z"/>
+    <clipPath id="window"><use href="#glass"/></clipPath>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#63b4d3"/><stop offset=".53" stop-color="#fce6c1"/><stop offset="1" stop-color="#ff994d"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ff5e25"/><stop offset="1" stop-color="#ffae44"/>
+    </linearGradient>
+    <path id="fir" d="M0 0 6 27 3 25 10 43 6 41 14 57 8 54 17 72 3 69 3 78H-3V69L-17 72-9 55-14 57-6 40-10 43-3 25-6 27Z"/>
+    <g id="forest">
+      <use href="#fir" transform="translate(0 42) scale(.5)"/>
+      <use href="#fir" transform="translate(12 21) scale(.82)"/>
+      <use href="#fir" transform="translate(26 34) scale(.63)"/>
+      <use href="#fir" transform="translate(44 0) scale(1.08)"/>
+      <use href="#fir" transform="translate(63 37) scale(.57)"/>
+      <use href="#fir" transform="translate(80 12) scale(.95)"/>
+      <use href="#fir" transform="translate(100 35) scale(.6)"/>
+    </g>
+  </defs>
+  <ellipse cx="340" cy="484" rx="227" ry="7" fill="#10243b" opacity=".09"/>
+  <use href="#glass" fill="#10243b" stroke="#10243b" stroke-width="23"/>
+  <g clip-path="url(#window)">
+    <path fill="url(#sky)" d="M0 0H680V460H0Z"/>
+    <circle cx="436" cy="175" r="81" fill="url(#sun)"/>
+    <g fill="#fff4dc">
+      <path d="M0 129H322L233 124Q210 103 179 115Q145 78 98 107Z"/>
+      <path d="M347 151H620V116Q554 96 516 135Q481 127 464 144Z"/>
+      <path d="M294 168H492L362 164ZM408 184H622L500 180ZM69 151H237L160 147Z"/>
+    </g>
+    <path fill="#7097aa" d="M0 232 215 155 262 203 325 170 365 200 392 192 446 232 525 170 680 211V345H0Z"/>
+    <path fill="#376480" d="M0 203 95 181 143 202 224 135 251 168 265 164 320 224 343 213 388 255 457 233 532 162 563 186 585 169 680 126V351H0Z"/>
+    <path fill="#fff1d7" d="M145 201 224 135 251 168 265 164 310 214 269 184 258 189 222 153 235 193 210 176 177 209 189 179ZM457 233 532 162 563 186 585 169 556 205 537 188 539 211 521 186 510 208 503 202Z"/>
+    <path fill="#204460" d="M0 139 146 238 206 211 290 265 370 278 470 259 536 229 568 239 680 163V430H0Z"/>
+    <path fill="#fa8640" d="M0 281 197 289 359 303 511 281 680 279V464H0Z"/>
+    <g fill="#204460">
+      <use href="#forest" transform="translate(177 246) scale(.59)"/>
+      <use href="#forest" transform="translate(238 263) scale(.42)"/>
+      <use href="#forest" transform="translate(433 256) scale(.44)"/>
+      <use href="#forest" transform="translate(471 235) scale(.64)"/>
+    </g>
+    <g fill="#0e263d">
+      <path d="M0 243 114 280 261 306 320 308 164 350 0 385ZM680 242 564 282 409 307 502 314 680 358Z"/>
+      <use href="#forest" transform="translate(50 137) scale(1.97)"/>
+      <use href="#forest" transform="translate(153 216) scale(1.32)"/>
+      <use href="#forest" transform="translate(236 270) scale(.47)"/>
+      <use href="#forest" transform="translate(430 250) scale(.72)"/>
+      <use href="#forest" transform="translate(485 180) scale(1.48)"/>
+      <use href="#fir" transform="translate(589 116) scale(2.7)"/>
+    </g>
+    <path fill="#ffd489" d="M0 381 303 316 121 397ZM456 317 680 340V394ZM0 418 244 356 147 449ZM507 359 680 414V441Z"/>
+    <path fill="#112b43" d="M25 457Q84 386 331 345C467 322 283 324 349 306L379 303C302 325 504 316 407 357Q333 389 597 457Z"/>
+    <path fill="#fff1d7" d="M63 457Q124 384 330 348Q137 388 97 457ZM410 359Q346 387 536 457H488Q341 387 410 359Z"/>
+    <path fill="#ffb34a" d="M259 457 281 400 301 396 292 457ZM301 386 329 365 341 362 315 383ZM358 355 383 342 388 342 369 353ZM398 334 385 328 389 328 404 334Z"/>
+    <path fill="#fff" opacity=".11" d="M220 35H273L69 441H16ZM290 35H303L99 441H86ZM524 35H542L330 460H312Z"/>
+    <path fill="#0b1b2f" d="M-10 388Q340 446 690 388V485H-10Z"/>
+    <g fill="none" stroke="#0b1b2f" stroke-linecap="round">
+      <path d="M67 415 193 382 302 389M323 431 458 384 563 377" stroke-width="10"/>
+      <path d="M116 376 333 390M384 391 602 372" stroke-width="7"/>
+    </g>
+    <path fill="#10243b" d="M283 31H397L383 78Q380 87 370 87H310Q300 87 297 78Z"/>
+    <circle cx="340" cy="68" r="8" fill="#40718a"/>
+    <circle cx="340" cy="68" r="4" fill="#091a2b"/>
+    <use href="#glass" fill="none" stroke="#f6f1df" stroke-width="3"/>
+  </g>
+  <path fill="#fff" d="M566 38Q571 80 606 83Q571 87 566 128Q562 87 527 83Q562 80 566 38Z"/>
+  <path fill="#ff7435" d="M606 40Q608 55 623 57Q608 59 606 74Q604 59 589 57Q604 55 606 40Z"/>
+</svg>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGMP • Brand studio</title>
+<style>
+@font-face{font-family:Barlow;src:url(fonts/barlow.woff2);font-weight:700}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2);font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;background:#fcfaf5;color:#101f36;font:16px/1.45 Inter,sans-serif}
+header{display:flex;align-items:center;gap:28px;padding:22px 5vw;background:#0b182c;color:white}
+header img{width:128px}h1{font:700 32px/1 Barlow,sans-serif;text-transform:uppercase;margin:0}
+main{display:grid;grid-template-columns:minmax(275px,320px) 1fr;gap:4vw;padding:4vw;align-items:start}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:15px}
+select,input,button{width:100%;font:inherit;padding:12px;border:1px solid #8592a3;border-radius:6px;color:inherit;background:white;margin-top:5px}
+input{font-weight:450}button{background:#ff783b;color:#0b182c;font-weight:750;border:none;cursor:pointer}
+button:disabled{opacity:.5}small{display:block;margin:14px 0;color:#415065}
+figure{margin:0;text-align:center;min-width:0}
+canvas{display:block;max-width:100%;max-height:75vh;margin:auto;box-shadow:0 10px 34px #101f3620}
+@media(max-width:760px){main{grid-template-columns:1fr}figure{grid-row:1}canvas{max-height:42vh}header img{width:90px}}
+</style>
+<header><img id="logo" src="../../public/logo-white.png" alt="Auto Glass Marketing Pros"><h1>Brand studio</h1></header>
+<main>
+<section>
+<label>Format<select id="format">
+<option value="1200x630">Link preview · 1200 × 630</option>
+<option value="1080x1350">Portrait post · 1080 × 1350</option>
+<option value="1080x1080">Square post · 1080 × 1080</option>
+<option value="1080x1920">Vertical cover · 1080 × 1920</option>
+<option value="1920x1080">Video title · 1920 × 1080</option>
+<option value="1280x720">Thumbnail · 1280 × 720</option>
+<option value="lower">Transparent lower third · 1920 × 1080</option>
+</select></label>
+<label>Photograph<select id="shot">
+<option value="../../public/service-replacement.webp">Replacement</option>
+<option value="../../public/service-repair.webp">Chip repair</option>
+<option value="../../public/service-adas.webp">Calibration</option>
+<option value="../../public/service-mobile.webp">Mobile service</option>
+</select></label>
+<label>Section or speaker role<input id="label" maxlength="36" value="For independent glass shops"></label>
+<label>First line or speaker name<input id="one" maxlength="32" value="Auto glass"></label>
+<label>Second line<input id="two" maxlength="32" value="Marketing for"></label>
+<label>Orange line<input id="three" maxlength="32" value="The jobs you want."></label>
+<button id="save" disabled>Save PNG</button>
+<small>Keep lines short. Check legibility at phone size. Exports stay on this device. No posts are published.</small>
+</section>
+<figure><canvas aria-label="Graphic preview"></canvas><small role="status"></small></figure>
+</main>
+<script>
+const el=id=>document.getElementById(id), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
+const statusLine=document.querySelector('[role=status]')
+let revision=0
+async function draw(){
+  const current=++revision
+  el('save').disabled=true
+  const lower=el('format').value==='lower'
+  const photo=new Image()
+  photo.src=el('shot').value
+  for(const id of ['shot','two','three'])el(id).disabled=lower
+  await Promise.all([photo.decode(),el('logo').decode(),document.fonts.load('700 80px Barlow'),document.fonts.load('750 24px Inter')])
+  if(current!==revision)return
+  const [w,h]=(lower?'1920x1080':el('format').value).split('x').map(Number)
+  canvas.width=w;canvas.height=h
+  const tall=h>=w, vertical=h/w>1.5, scale=w/1200
+  ctx.scale(scale,scale)
+  const H=h/scale, x=vertical?100:76, orange='#ff783b', navy='#0b182c'
+  const rect=(color,...box)=>{ctx.fillStyle=color;ctx.fillRect(...box)}
+  const lines=['one','two','three'].map(id=>el(id).value.trim().toUpperCase())
+  const label=el('label').value.trim().toUpperCase()
+  function print(txt,font,color,left,base){
+    ctx.font=font;ctx.fillStyle=color;ctx.fillText(txt,left,base)
+  }
+  function tag(y){
+    ctx.save();ctx.translate(x+3,y-14);ctx.transform(1,0,-.4,1,0,0)
+    for(let i=0;i<3;i++)rect(orange,i*11,0,6,15)
+    ctx.restore()
+    print(label,'750 20px Inter','white',x+46,y)
+  }
+  if(lower){
+    rect(navy,53,H-205,620,134);rect(orange,53,H-205,7,134)
+    tag(H-160)
+    ctx.font='700 48px Barlow'
+    const size=Math.min(48,48*565/Math.max(1,ctx.measureText(lines[0]).width))
+    print(lines[0],'700 '+size+'px Barlow','white',x,H-98)
+  }else{
+    rect(navy,0,0,1200,H)
+    const pw=tall?1200:920,ph=tall?H*.58:H
+    const fit=Math.max(pw/photo.width,ph/photo.height),iw=photo.width*fit,ih=photo.height*fit
+    ctx.save()
+    ctx.beginPath();ctx.rect(1200-pw,0,pw,ph);ctx.clip()
+    const flip=!tall&&el('shot').selectedIndex===0
+    ctx.translate(1200-pw/2,ph/2);if(flip)ctx.scale(-1,1)
+    ctx.drawImage(photo,-iw/2,-ih/2,iw,ih);ctx.restore()
+    const shade=tall?ctx.createLinearGradient(0,ph*.45,0,ph):ctx.createLinearGradient(278,0,914,0)
+    shade.addColorStop(0,tall?'#0b182c00':navy);shade.addColorStop(.46,tall?'#0b182c66':'#0b182cdb');shade.addColorStop(1,tall?navy:'#0b182c00')
+    rect(shade,0,0,1200,H)
+    const mark=el('logo'),lw=tall?225:196
+    if(tall)rect(navy,x-20,vertical?213:53,lw+40,122)
+    ctx.drawImage(mark,x,tall?(vertical?230:70):53,lw,lw*mark.height/mark.width)
+    const base=tall?H*.54:222
+    tag(base)
+    ctx.font='700 100px Barlow'
+    const widest=Math.max(...lines.map(t=>ctx.measureText(t).width),1)
+    const size=Math.min(h===w?120:tall?130:90,100*(tall?1200-2*x-34:645)/widest)
+    lines.forEach((t,i)=>print(t,'700 '+size+'px Barlow',i===2?'#ff884d':'white',x,base+32+size*(i+.78)))
+    print('autoglassmarketingpros.com','650 23px Inter','white',x,tall?H*(vertical?.81:.932):H-50)
+  }
+  statusLine.textContent=w+' × '+h+(lower?' • Transparent overlay':' • PNG')
+  el('save').disabled=false
+}
+document.addEventListener('input',draw)
+el('save').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL();a.download='AGMP-'+el('format').value+'.png';a.click()}
+draw().catch(()=>statusLine.textContent='Open the packaged studio with its embedded fonts and images.')
+</script>
+</html>
