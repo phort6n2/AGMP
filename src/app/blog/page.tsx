@@ -7,8 +7,9 @@ import { calculator, caseStudy, checkup } from "@/lib/shop-paths";
 import { breadcrumbs, jsonLdScript, orgRef } from "@/lib/schema";
 import { CtaBand } from "@/components/CtaBand";
 import { IconArrow } from "@/components/Icons";
-import { getArticles } from "@/lib/blog-source";
-import { formatDate } from "@/lib/posts";
+import { getArticles, type Article } from "@/lib/blog-source";
+import { BlogPhoto } from "./BlogPhoto";
+import styles from "./blog.module.css";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -57,80 +58,15 @@ export default async function BlogPage() {
           </div>
         </div>
       </section>
-      <section className="py-16">
+      <section className={styles.articles} aria-labelledby="latest-articles">
         <Container>
-          <h2 className="mb-8 font-display text-3xl font-bold text-shop">Latest articles</h2>
-          {featured && (
-            <Link
-              href={`/blog/${featured.slug}`}
-              className="glass-card group grid gap-6 rounded-xl p-7 sm:p-9 lg:grid-cols-2 lg:items-center"
-            >
-              <div className="order-2 lg:order-1">
-                <div className="flex items-center gap-3 text-xs">
-                  <span className="rounded-full bg-[#ffebdc] px-3 py-1 font-semibold text-rust">
-                    {featured.category}
-                  </span>
-                  <span className="text-copy">
-                    {formatDate(featured.date)}
-                    {featured.readingTime ? ` · ${featured.readingTime}` : ""}
-                  </span>
-                </div>
-                <h2 className="mt-4 font-display text-2xl font-bold leading-tight text-shop sm:text-3xl">
-                  {featured.title}
-                </h2>
-                <p className="mt-3 leading-relaxed text-copy">
-                  {featured.excerpt}
-                </p>
-                <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-shop">
-                  Read the guide
-                  <IconArrow className="h-4 w-4 text-rust transition-transform group-hover:translate-x-1" />
-                </div>
-              </div>
-              <div className="relative order-1 flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl bg-wash lg:order-2">
-                {featured.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={featured.image}
-                    alt={featured.title}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <>
-                    <span className="relative font-display text-6xl font-extrabold text-shop/15">
-                      AGMP
-                    </span>
-                  </>
-                )}
-              </div>
-            </Link>
+          <h2 id="latest-articles" className={styles.sectionTitle}>Latest articles</h2>
+          {featured && <ArticleCard article={featured} featured />}
+          {rest.length > 0 && (
+            <div className={styles.grid}>
+              {rest.map((article) => <ArticleCard key={article.slug} article={article} />)}
+            </div>
           )}
-
-          {/* Grid */}
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {rest.map((p) => (
-              <Link
-                key={p.slug}
-                href={`/blog/${p.slug}`}
-                className="glass-card group flex flex-col rounded-xl p-6"
-              >
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="rounded-full bg-[#ffebdc] px-2.5 py-0.5 font-semibold text-rust">
-                    {p.category}
-                  </span>
-                </div>
-                <h3 className="mt-4 flex-1 font-display text-lg font-bold leading-snug text-shop">
-                  {p.title}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-copy line-clamp-3">
-                  {p.excerpt}
-                </p>
-                <div className="mt-5 flex items-center justify-between text-xs text-copy">
-                  <span>{formatDate(p.date)}</span>
-                  {p.readingTime && <span>{p.readingTime}</span>}
-                </div>
-              </Link>
-            ))}
-          </div>
         </Container>
       </section>
 
@@ -139,5 +75,60 @@ export default async function BlogPage() {
         subtitle="See where drivers find your shop and where you could be losing quote requests."
       />
     </>
+  );
+}
+
+
+
+function photoFor(category: string): string {
+  switch (category.trim().toLowerCase()) {
+    case "local seo": return "/service-mobile.webp";
+    case "google ads": return "/service-repair.webp";
+    case "web design": return "/service-adas.webp";
+    case "strategy": return "/wrhq-hero.webp";
+    default: return "/service-replacement.webp";
+  }
+}
+
+function ArticleMeta({ article }: { article: Article }) {
+  // UTC preserves a date-only publication date across server time zones.
+  const date = new Date(article.date);
+  const dateLabel = Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-US", {
+    year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
+  });
+  return (
+    <div className={styles.meta}>
+      {article.category && <span className={styles.category}>{article.category}</span>}
+      {dateLabel && <time dateTime={article.date}>{dateLabel}</time>}
+      {article.readingTime && <span>{article.readingTime}</span>}
+    </div>
+  );
+}
+
+function ArticleCard({ article, featured = false }: { article: Article; featured?: boolean }) {
+  return (
+    <Link
+      href={`/blog/${article.slug}`}
+      className={`${styles.card} ${featured ? styles.featured : styles.standard}`}
+    >
+      <div className={styles.media}>
+        <BlogPhoto
+          key={article.image ?? ""}
+          image={article.image}
+          fallback={photoFor(article.category)}
+          featured={featured}
+        />
+      </div>
+      <div className={styles.content}>
+        <ArticleMeta article={article} />
+        <h3 className={styles.title}>{article.title}</h3>
+        {article.excerpt && <p className={styles.excerpt}>{article.excerpt}</p>}
+        {featured && (
+          <span className={styles.read}>
+            Read the guide <IconArrow className="h-4 w-4" />
+          </span>
+        )}
+      </div>
+    </Link>
   );
 }
