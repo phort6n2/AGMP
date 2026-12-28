@@ -18,8 +18,8 @@ type Props = {
 };
 
 /**
- * MyWebAudit lead widget, wrapped in a branded frame (dark header/footer)
- * so the third-party form sits cleanly inside the dark design. The widget's
+ * MyWebAudit lead widget, wrapped in a branded frame
+ * so the third-party form fits the surrounding design. The widget's
  * own styling is controlled in the MyWebAudit dashboard.
  *
  * Loads mywebaudit.com/w/js/lead-widget.js and re-injects on mount so it also
@@ -45,13 +45,9 @@ export function MyWebAuditWidget({
 
   return (
     <div className="relative">
-      {/* ambient glow so the panel lifts off the dark background */}
-      <div className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-glass-500/20 blur-3xl" />
-      <div className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full bg-amber-500/15 blur-3xl" />
-
-      <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-ink-850 shadow-card">
+      <div className="relative overflow-hidden rounded-[7px] border border-[#d6d9df] bg-white text-[#101f36] shadow-[0_12px_35px_#26395409] [color-scheme:light]">
         {/* header — brand logo only, so the form's own heading isn't duplicated */}
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-[#d6d9df] bg-[#101f36] px-5 py-4">
           <Image
             src="/logo-white.png"
             alt={site.name}
@@ -60,8 +56,8 @@ export function MyWebAuditWidget({
             className="h-7 w-auto sm:h-8"
           />
           {badge && (
-            <span className="hidden items-center gap-1.5 rounded-full border border-white/10 px-2.5 py-1 text-[11px] font-medium text-ink-300 sm:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-signal" />
+            <span className="hidden items-center gap-1.5 rounded-[7px] border border-white/20 px-2.5 py-1 text-[11px] font-medium text-white sm:flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#8ce1bc]" />
               {badge}
             </span>
           )}
@@ -75,8 +71,8 @@ export function MyWebAuditWidget({
         >
           {!ready && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center">
-              <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-glass-300" />
-              <p className="text-sm text-ink-400">{loadingLabel}</p>
+              <span className="h-8 w-8 animate-spin rounded-full border-2 border-[#d6d9df] border-t-[#a44012]" />
+              <p className="text-sm text-[#435166]">{loadingLabel}</p>
             </div>
           )}
           <div
@@ -87,8 +83,8 @@ export function MyWebAuditWidget({
         </div>
 
         {/* footer */}
-        <div className="flex items-center justify-center gap-2 border-t border-white/10 px-5 py-3 text-center text-xs text-ink-400">
-          <IconShield className="h-3.5 w-3.5 text-glass-300" />
+        <div className="flex items-center justify-center gap-2 border-t border-[#d6d9df] bg-[#fcfaf5] px-5 py-3 text-center text-xs text-[#435166]">
+          <IconShield className="h-3.5 w-3.5 text-[#14705e]" />
           No obligation · We never sell your info
         </div>
       </div>

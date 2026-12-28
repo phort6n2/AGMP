@@ -1,0 +1,74 @@
+#questions {
+  background: #e8f1f4;
+  scroll-margin-top: 64px;
+}
+.check-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 5%;
+  align-items: start;
+}
+.check-grid aside {
+  position: sticky;
+  top: 90px;
+}
+.check-grid button {
+  margin-top: 16px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.check-line {
+  border-top: 1px solid #aec0d1;
+  padding-block: 24px;
+}
+.check-line legend {
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.check-line label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: 18px;
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 16px;
+}
+.check-line input {
+  width: 19px;
+  height: 19px;
+  accent-color: #164566;
+}
+.check-line details {
+  padding: 0;
+  border: 0;
+  font-size: 15px;
+}
+.check-line summary {
+  color: #23536f;
+}
+@media (max-width: 850px) {
+  .check-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .check-grid aside {
+    position: static;
+  }
+}
+
+.check-jump {
+  display: none;
+}
+@media (max-width: 850px) {
+  .check-jump {
+    display: inline-block;
+    min-height: 46px;
+    margin-bottom: 12px;
+  }
+}
+@media (max-height: 810px) {
+  .check-grid aside {
+    position: static;
+  }
+}
