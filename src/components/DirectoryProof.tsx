@@ -22,23 +22,22 @@ export function DirectoryProof({
   copy?: DirectoryProofCopy;
 }) {
   return (
-    <section className="py-16 sm:py-20">
+    <section className="bg-[#fcfaf5] py-14 sm:py-20">
       <Container>
-        <div className="glass-card relative overflow-hidden rounded-3xl p-6 sm:p-12">
-          <div className="pointer-events-none absolute -left-20 -bottom-24 h-72 w-72 rounded-full bg-glass-500/15 blur-3xl" />
-          <div className="relative grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div className="rounded-3xl border border-[#101f36]/15 bg-white p-4 sm:p-10">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center [&_figure>div]:bg-[#101f36] [&_figure>div]:text-white [&_figcaption]:text-ink-500">
             <div>
               <Eyebrow>{copy.eyebrow}</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight text-balance text-[#101f36] sm:text-4xl">
                 {copy.title}
               </h2>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-500">
                 {copy.body}
               </p>
               <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                 {copy.points.map((point) => (
-                  <li key={point} className="flex items-start gap-2.5 text-sm text-ink-200">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-signal/15 text-signal">
+                  <li key={point} className="flex items-start gap-2.5 text-sm text-[#293c55]">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#ffede3] text-[#9f3b0c]">
                       <IconCheck className="h-3.5 w-3.5" />
                     </span>
                     {point}
@@ -49,10 +48,10 @@ export function DirectoryProof({
                 href={site.directory.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group mt-8 inline-flex items-center gap-2 rounded-full border border-ink-500 px-6 py-3.5 text-base font-medium text-ink-100 transition-colors hover:border-glass-300 hover:text-white"
+                className="group mt-8 inline-flex items-center gap-2 rounded-[7px] bg-[#ff783b] px-5 py-3.5 text-sm font-bold text-[#101f36] transition-colors hover:bg-[#ff945e]"
               >
                 Visit {site.directory.name}
-                <IconArrow className="h-4 w-4 text-glass-300 transition-transform group-hover:translate-x-1" />
+                <IconArrow className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
               </a>
             </div>
 
