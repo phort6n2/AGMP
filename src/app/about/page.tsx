@@ -1,3 +1,4 @@
+import { brandImage } from "@/lib/brand";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef, FOUNDER_ID } from "@/lib/schema";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     "Auto Glass Marketing Pros is a marketing agency built for auto glass repair & replacement shops. Meet the team behind it.",
   alternates: { canonical: "/about" },
   openGraph: {
+    images: [brandImage],
     title: "About the Agency | Auto Glass Marketing Pros",
     description:
       "A marketing agency built for auto glass repair & replacement shops.",
@@ -90,11 +92,11 @@ export default function AboutPage() {
         eyebrow="About us"
         title={
           <>
-            We only do one thing.{" "}
-            <span className="text-gradient">Auto glass marketing.</span>
+            Marketing for independent{" "}
+            <span className="text-gradient">auto glass shops.</span>
           </>
         }
-        subtitle="Auto Glass Marketing Pros exists because auto glass shops deserve a marketing partner who actually understands their business and is measured by the jobs they book, not the reports they send."
+        subtitle="A mobile repair crew and a shop with a calibration bay need different calls. We start by asking what you can book, where you’ll drive and which jobs pay for the trip."
       >
         <Button href="/audit" size="lg" withArrow>
           {site.ctaText}
@@ -107,11 +109,11 @@ export default function AboutPage() {
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
               <Eyebrow>Our mission</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-shop sm:text-4xl">
                 Keep independent auto glass shops{" "}
                 <span className="text-gradient">busy and profitable.</span>
               </h2>
-              <p className="mt-5 text-lg leading-relaxed text-ink-300">
+              <p className="mt-5 text-lg leading-relaxed text-copy">
                 The national chains outspend you on marketing. They also
                 answer the insurance claim line, run the TPA network, and
                 steer your customer into their own bay before you ever get a
@@ -119,14 +121,14 @@ export default function AboutPage() {
                 to help the driver find and call you, and to know they have the
                 right to choose your shop.
               </p>
-              <p className="mt-4 text-lg leading-relaxed text-ink-300">
+              <p className="mt-4 text-lg leading-relaxed text-copy">
                 Our whole company is organized around one question:{" "}
-                <span className="text-white">
+                <span className="text-shop">
                   did we put more paying jobs on your calendar this month?
                 </span>
               </p>
             </div>
-            <div className="glass-card rounded-3xl p-8">
+            <div className="glass-card rounded-xl p-8">
               <div className="grid grid-cols-2 gap-6">
                 {[
                   ["100%", "Auto glass focus"],
@@ -135,19 +137,19 @@ export default function AboutPage() {
                   ["Month-to-month", "No lock-in"],
                 ].map(([v, l]) => (
                   <div key={l}>
-                    <div className="font-display text-2xl font-bold text-white sm:text-3xl">
+                    <div className="font-display text-2xl font-bold text-shop sm:text-3xl">
                       <span className="text-gradient">{v}</span>
                     </div>
-                    <div className="mt-1 text-sm text-ink-400">{l}</div>
+                    <div className="mt-1 text-sm text-copy">{l}</div>
                   </div>
                 ))}
               </div>
-              <div className="mt-8 rounded-2xl border border-glass-300/20 bg-glass-500/5 p-5">
-                <p className="text-sm italic leading-relaxed text-ink-200">
+              <div className="mt-8 rounded-xl border border-rule bg-[#ffebdc] p-5">
+                <p className="text-sm italic leading-relaxed text-copy">
                   &quot;We&apos;re not here to bill you for busy work. We&apos;re
                   here to keep your shop busy with paying jobs.&quot;
                 </p>
-                <p className="mt-3 text-sm font-semibold text-white">
+                <p className="mt-3 text-sm font-semibold text-shop">
                   {site.owner} · Founder, {site.name}
                 </p>
               </div>
@@ -159,22 +161,22 @@ export default function AboutPage() {
       {/* Meet the founder */}
       <section className="py-16 sm:py-20">
         <Container>
-          <div className="glass-card grid gap-8 rounded-3xl p-8 sm:p-10 lg:grid-cols-[300px_1fr] lg:items-center">
+          <div className="glass-card grid gap-8 rounded-xl p-8 sm:p-10 lg:grid-cols-[300px_1fr] lg:items-center">
             <Image
               src="/founder.webp"
               alt={`${site.owner}, founder of ${site.name}`}
               width={860}
               height={860}
-              className="mx-auto aspect-square w-56 rounded-2xl border border-white/10 object-cover shadow-card lg:w-full"
+              className="mx-auto aspect-square w-56 rounded-xl border border-rule object-cover shadow-card lg:w-full"
             />
 
             <div>
               <Eyebrow>Meet the founder</Eyebrow>
-              <h2 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">
+              <h2 className="mt-3 font-display text-2xl font-bold text-shop sm:text-3xl">
                 I only work with auto glass shops. Not restaurants, not dentists.
                 Glass.
               </h2>
-              <div className="mt-4 space-y-4 text-lg leading-relaxed text-ink-300">
+              <div className="mt-4 space-y-4 text-lg leading-relaxed text-copy">
                 <p>
                   I got tired of watching good independent shops get steered out
                   of jobs by the TPAs and buried in the Map Pack by the national
@@ -183,7 +185,7 @@ export default function AboutPage() {
                   your head. So I built {site.directory.name} to prove I could
                   rank glass shops, and now I do it for shops one at a time.
                 </p>
-                <p className="text-ink-200">
+                <p className="text-copy">
                   Text me. I answer my own messages, and text is easier: you can
                   do it between jobs. We&apos;ll start with a free audit. No
                   pitch, no contract.
@@ -192,12 +194,12 @@ export default function AboutPage() {
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <a
                   href={site.smsHref}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-ink-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-glass-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-ink-500 px-6 py-3 text-sm font-semibold text-shop transition-colors hover:border-rust"
                 >
-                  <IconMessage className="h-4 w-4 text-glass-300" />
+                  <IconMessage className="h-4 w-4 text-rust" />
                   Text {site.owner.split(" ")[0]} at {site.phone}
                 </a>
-                <span className="text-sm text-ink-400">
+                <span className="text-sm text-copy">
                   {site.owner} · Founder, {site.name}
                 </span>
               </div>
@@ -215,23 +217,23 @@ export default function AboutPage() {
             title="Why we built AGMP"
           />
           <div className="mx-auto mt-14 max-w-3xl">
-            <div className="relative space-y-8 border-l border-white/10 pl-8">
+            <div className="relative space-y-8 border-l border-rule pl-8">
               {timeline.map((t) => (
                 <div key={t.title} className="relative">
-                  <span className="absolute -left-[41px] flex h-6 w-6 items-center justify-center rounded-full border border-glass-300/40 bg-ink-900">
-                    <span className="h-2 w-2 rounded-full bg-glass-300" />
+                  <span className="absolute -left-[41px] flex h-6 w-6 items-center justify-center rounded-full border border-rule bg-white">
+                    <span className="h-2 w-2 rounded-full bg-action" />
                   </span>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-glass-300">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rust">
                     {t.year}
                   </p>
-                  <h3 className="mt-1 font-display text-xl font-bold text-white">
+                  <h3 className="mt-1 font-display text-xl font-bold text-shop">
                     {t.title}
                   </h3>
-                  <p className="mt-2 leading-relaxed text-ink-300">{t.body}</p>
+                  <p className="mt-2 leading-relaxed text-copy">{t.body}</p>
                   {t.href && (
                     <Link
                       href={t.href}
-                      className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-glass-300 hover:text-white"
+                      className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-rust hover:text-rust"
                     >
                       {t.linkLabel}
                       <IconArrow className="h-3.5 w-3.5" />
@@ -250,14 +252,14 @@ export default function AboutPage() {
           <SectionHeading center eyebrow="What we stand for" title="Our values" />
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {values.map((v) => (
-              <div key={v.title} className="glass-card rounded-2xl p-6">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-glass-500/15 text-glass-300">
+              <div key={v.title} className="glass-card rounded-xl p-6">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ffebdc] text-rust">
                   <v.icon className="h-5 w-5" />
                 </span>
-                <h3 className="mt-4 font-display text-lg font-bold text-white">
+                <h3 className="mt-4 font-display text-lg font-bold text-shop">
                   {v.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-300">
+                <p className="mt-2 text-sm leading-relaxed text-copy">
                   {v.body}
                 </p>
               </div>
@@ -269,15 +271,15 @@ export default function AboutPage() {
       {/* Guarantee strip */}
       <section className="py-10">
         <Container>
-          <div className="glass-card flex flex-col items-center gap-4 rounded-2xl p-8 text-center sm:flex-row sm:text-left">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-signal/15 text-signal">
+          <div className="glass-card flex flex-col items-center gap-4 rounded-xl p-8 text-center sm:flex-row sm:text-left">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-signal/15 text-emerald-800">
               <IconCheck className="h-7 w-7" />
             </span>
             <div>
-              <h3 className="font-display text-xl font-bold text-white">
+              <h3 className="font-display text-xl font-bold text-shop">
                 Month-to-month. No hostages.
               </h3>
-              <p className="mt-1 text-ink-300">
+              <p className="mt-1 text-copy">
                 We earn your business every single month, with no long-term
                 contract. If we&apos;re not driving jobs, you&apos;re free to
                 walk. Your Google Ads account and its data are already yours,

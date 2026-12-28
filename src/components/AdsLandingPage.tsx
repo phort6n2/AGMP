@@ -50,16 +50,15 @@ const included = [
  */
 export function AdsLandingPage() {
   return (
-    <section className="relative overflow-hidden py-16 sm:py-20">
-      <div className="bg-radial-glow pointer-events-none absolute inset-0 opacity-60" />
+    <section className="bg-[#fcfaf5] py-14 sm:py-20">
       <Container className="relative">
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow>Included with Google Ads</Eyebrow>
-          <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+          <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight text-balance text-[#101f36] sm:text-4xl">
             You also get a landing page{" "}
             <span className="text-gradient">built to convert</span>
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-ink-300">
+          <p className="mt-4 text-lg leading-relaxed text-ink-500">
             Ads sent to a homepage give a driver ten things to look at. We build
             you a separate page with two: call you, or send a quote request with
             a photo of the damage. We host it and keep improving it, and it comes
@@ -68,19 +67,19 @@ export function AdsLandingPage() {
         </div>
 
         {/* website vs landing page */}
-        <div className="mx-auto mt-14 grid max-w-4xl gap-5 md:grid-cols-2">
+        <div className="mx-auto mt-10 grid max-w-4xl gap-4 md:grid-cols-2">
           {comparison.map((col) => (
             <div
               key={col.label}
               className={`rounded-2xl border p-6 sm:p-7 ${
                 col.tone === "accent"
-                  ? "border-glass-300/30 bg-glass-500/[0.07]"
-                  : "border-white/10 bg-white/[0.02]"
+                  ? "border-[#101f36] bg-[#101f36]"
+                  : "border-[#101f36]/15 bg-white"
               }`}
             >
               <h3
                 className={`font-display text-lg font-bold ${
-                  col.tone === "accent" ? "text-white" : "text-ink-200"
+                  col.tone === "accent" ? "text-white" : "text-[#101f36]"
                 }`}
               >
                 {col.label}
@@ -90,12 +89,12 @@ export function AdsLandingPage() {
                   <li key={p} className="flex items-start gap-3">
                     <span
                       className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${
-                        col.tone === "accent" ? "bg-glass-300" : "bg-ink-500"
+                        col.tone === "accent" ? "bg-[#ff783b]" : "bg-ink-500"
                       }`}
                     />
                     <span
                       className={`text-sm leading-relaxed ${
-                        col.tone === "accent" ? "text-ink-100" : "text-ink-300"
+                        col.tone === "accent" ? "text-ink-100" : "text-ink-500"
                       }`}
                     >
                       {p}
@@ -107,7 +106,7 @@ export function AdsLandingPage() {
           ))}
         </div>
 
-        <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-ink-400">
+        <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-ink-500">
           Both work together. Your website keeps doing its job, and the landing
           page does this one.
         </p>
@@ -115,14 +114,14 @@ export function AdsLandingPage() {
         {/* what's included */}
         <div className="mt-14 grid gap-5 md:grid-cols-3">
           {included.map((i) => (
-            <div key={i.title} className="glass-card rounded-2xl p-6">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-glass-500/15 text-glass-300">
+            <div key={i.title} className="border-t border-[#101f36]/15 pt-6">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ffede3] text-[#101f36]">
                 <i.icon className="h-5 w-5" />
               </span>
-              <h3 className="mt-4 font-display text-lg font-bold text-white">
+              <h3 className="mt-4 font-display text-lg font-bold text-[#101f36]">
                 {i.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-300">
+              <p className="mt-2 text-sm leading-relaxed text-ink-500">
                 {i.body}
               </p>
             </div>
@@ -130,16 +129,16 @@ export function AdsLandingPage() {
         </div>
 
         {/* the quality score angle: a real, checkable mechanic */}
-        <div className="mx-auto mt-10 max-w-3xl rounded-2xl border border-signal/20 bg-signal/[0.06] p-6 sm:p-7">
+        <div className="mx-auto mt-10 max-w-3xl rounded-2xl border border-[#101f36]/15 bg-white p-6 sm:p-7">
           <div className="flex gap-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-signal/15 text-signal">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ffede3] text-[#9f3b0c]">
               <IconCheck className="h-5 w-5" />
             </span>
             <div>
-              <h3 className="font-display text-base font-bold text-white">
+              <h3 className="font-display text-base font-bold text-[#101f36]">
                 Google grades the page too
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-200">
+              <p className="mt-2 text-sm leading-relaxed text-[#293c55]">
                 Google counts landing page experience in Quality Score, and
                 Quality Score affects what you pay per click and where your ad
                 shows. A page built for the search the driver typed is one Google

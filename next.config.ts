@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
-// 301 redirects from the current (WordPress) site's URLs to the new structure,
-// so existing Google rankings and inbound links don't 404 at launch.
+// Legacy WordPress routes from the original migration.
 const redirectMap: Record<string, string> = {
   // Service pages (were at the root, now under /services)
   "/local-seo": "/services/local-seo",
@@ -43,15 +42,32 @@ const redirectMap: Record<string, string> = {
   "/blog/auto-glass-repair-business": "/blog/invisible-to-fully-booked-framework",
 };
 
+// Additional WordPress URLs still reached by visitors and search engines.
+// Use explicit 301s here while preserving the original redirects' status.
+const recoveredRoutes: Record<string, string> = {
+  "/auto-glass-seo": "/services/local-seo",
+  "/auto-glass-ppc-management": "/services/google-ads",
+  "/auto-glass-social-media": "/services",
+  "/website-audit": "/audit",
+  "/case-study": "/reviews",
+  "/blog/2024/09/06": "/blog",
+};
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   outputFileTracingRoot: process.cwd(),
   async redirects() {
-    return Object.entries(redirectMap).map(([source, destination]) => ({
+    const original = Object.entries(redirectMap).map(([source, destination]) => ({
       source,
       destination,
       permanent: true,
     }));
+    const recovered = Object.entries(recoveredRoutes).map(([source, destination]) => ({
+      source,
+      destination,
+      statusCode: 301 as const,
+    }));
+    return [...original, ...recovered];
   },
 };
 
