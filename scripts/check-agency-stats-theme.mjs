@@ -46,6 +46,17 @@ test("light theme hooks are scoped to this component inside the redesigned homep
   assert.match(rule(" .cta:focus-visible").outline, /^3px solid /);
 });
 
+test("the current ShopFloor homepage places the stats once between tracking and directory proof", () => {
+  const page = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+  const homeCss = readFileSync(new URL("../src/app/shop-home.css", import.meta.url), "utf8");
+  assert.match(page, /import \{ AgencyProofStats \} from "@\/components\/AgencyProofStats";/);
+  assert.match(page, /<div className="shopHome">\s*<ShopFloor\s*\/>/);
+  assert.equal([...page.matchAll(/<AgencyProofStats\s*\/>/g)].length, 1);
+  assert.match(page, /<section className="deep trackingStory">(?:(?!<\/section>)[\s\S])*<\/section>\s*<AgencyProofStats\s*\/>\s*<section className="wrap split">\s*<div>\s*<small>Windshield Repair HQ<\/small>/);
+  assert.match(homeCss, /\.shopHome\s*\{[^}]*color-scheme:\s*light/);
+  assert.equal(rule()["padding-block"], "clamp(40px, 6vw, 84px) 0");
+});
+
 test("eligible-stat text colors meet 4.5:1 on the light surfaces", () => {
   const panel = rule(" .panel").background;
   const card = rule(" .card").background;

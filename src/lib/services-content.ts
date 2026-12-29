@@ -25,7 +25,7 @@ export type ServiceContent = {
   /** Illustrative mockups beside the rhythm section (screenshot slots). */
   mockups: MockupKind[];
   /** "Everything included" grid. */
-  included: { title: string; body: string }[];
+  included: { title: string; body: string; anchor?: string }[];
   steps: { title: string; body: string }[];
   faqs: { q: string; a: string }[];
   alwaysOn?: AlwaysOnCopy;
@@ -54,6 +54,7 @@ export const servicesContent: Record<string, ServiceContent> = {
     },
     "topFeatures": [
       {
+        "anchor": "google-maps",
         "title": "A rank map, every week",
         "what": "Once your Google Business Profile is in place, we check where you show up on Google Maps for 4 searches every week, from 100 points on a grid around your shop, and show each search as a map in your shop portal.",
         "why": "You see which parts of town find you and which don't, and you check it yourself instead of waiting on a call from us."
@@ -108,6 +109,7 @@ export const servicesContent: Record<string, ServiceContent> = {
         "body": "Every article is listed within a day of going live, along with map scans, city pages written and site updates."
       },
       {
+        "anchor": "google-search",
         "title": "Articles on your site",
         "body": "Articles that answer what drivers ask about glass work, published to your site and counted in your monthly report."
       },

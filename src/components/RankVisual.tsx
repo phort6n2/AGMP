@@ -20,8 +20,8 @@ export function RankVisual({
   const showActual = typeof rank === "number" && rank > 3;
 
   return (
-    <div className="glass-card rounded-3xl p-6 sm:p-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
+    <div className="glass-card rounded-xl p-6 sm:p-8">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-copy">
         {city ? `Auto glass shops in ${city}` : "Auto glass shops in your city"}
       </p>
 
@@ -35,23 +35,23 @@ export function RankVisual({
               className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${
                 isYou
                   ? "border-signal/40 bg-signal/10"
-                  : "border-glass-300/25 bg-glass-500/10"
+                  : "border-rule bg-[#ffebdc]"
               }`}
             >
               <span
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${
                   isYou
-                    ? "bg-signal/20 text-signal"
-                    : "bg-glass-500/20 text-glass-200"
+                    ? "bg-signal/20 text-emerald-800"
+                    : "bg-[#ffebdc] text-rust"
                 }`}
               >
                 {pos}
               </span>
-              <span className="text-sm font-medium text-white">
+              <span className="text-sm font-medium text-shop">
                 {isYou ? "Your shop" : "A competitor"}
               </span>
               {isYou && (
-                <span className="ml-auto flex items-center gap-1.5 text-xs font-semibold text-signal">
+                <span className="ml-auto flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
                   <IconCheck className="h-3.5 w-3.5" />
                   In the money
                 </span>
@@ -60,7 +60,7 @@ export function RankVisual({
           );
         })}
 
-        <p className="pt-1 text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-glass-300">
+        <p className="pt-1 text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-rust">
           ↑ Where the calls go
         </p>
 
@@ -70,11 +70,11 @@ export function RankVisual({
               <span className="text-ink-600">· · ·</span>
             </div>
             <div className="flex items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-sm font-bold text-amber-400">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-sm font-bold text-rust">
                 {rank}
               </span>
-              <span className="text-sm font-medium text-white">Your shop</span>
-              <span className="ml-auto text-xs font-semibold text-amber-400">
+              <span className="text-sm font-medium text-shop">Your shop</span>
+              <span className="ml-auto text-xs font-semibold text-rust">
                 {total ? `of ${total}` : "Below the fold"}
               </span>
             </div>
@@ -85,11 +85,11 @@ export function RankVisual({
               <div className="flex items-center justify-center py-1">
                 <span className="text-ink-600">· · ·</span>
               </div>
-              <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/5 text-sm font-bold text-ink-400">
+              <div className="flex items-center gap-3 rounded-xl border border-rule bg-white px-4 py-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-wash text-sm font-bold text-copy">
                   ?
                 </span>
-                <span className="text-sm text-ink-300">
+                <span className="text-sm text-copy">
                   Everyone else, maybe including you
                 </span>
               </div>
@@ -98,12 +98,12 @@ export function RankVisual({
         )}
       </div>
 
-      <p className="mt-5 border-t border-white/5 pt-4 text-sm leading-relaxed text-ink-300">
+      <p className="mt-5 border-t border-rule pt-4 text-sm leading-relaxed text-copy">
         {showActual ? (
           <>
             Drivers with a cracked windshield almost never scroll past the top
             three. At{" "}
-            <span className="font-semibold text-white">#{rank}</span>, you
+            <span className="font-semibold text-shop">#{rank}</span>, you
             aren&apos;t losing on price or quality. You&apos;re losing because
             they never see you.
           </>

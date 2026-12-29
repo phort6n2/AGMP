@@ -1,9 +1,6 @@
-/* The redesign uses a light canvas and higher-specificity typography rules.
- * Keep the dark homepage treatment intact; adapt only inside .shopHome.
- * This avoids a dependency on the unmerged redesign or global CSS changes.
- */
+/* Match the light homepage and leave space after the dark tracking story. */
 :global(.shopHome) .root {
-  padding-block: 0 42px;
+  padding-block: clamp(40px, 6vw, 84px) 0;
 }
 
 :global(.shopHome) .root .container {
