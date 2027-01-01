@@ -73,7 +73,7 @@ export default function PlatformPage() {
 
       <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40">
         <Container className="relative">
-          <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <div>
               <Badge>Comes with every service</Badge>
               <h1 className="brand-title mt-6">
