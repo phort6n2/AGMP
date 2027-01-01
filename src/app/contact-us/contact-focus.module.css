@@ -1,0 +1,4 @@
+/* Let native focus scrolling finish before measuring the link in the next frame. */
+:global(html):has(.boundary a:focus-visible) {
+  scroll-behavior: auto;
+}
