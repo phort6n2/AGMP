@@ -71,11 +71,11 @@ const faqSchema = {
 
 const channels = [
   ["Google Ads", "google-ads", IconTarget, "Put your shop in front of drivers searching for a windshield replacement, chip repair or another service you want more of."],
-  ["Google Maps", "local-seo#google-maps", IconMap, "We keep your Google Business Profile current and track where your shop shows up for nearby drivers each week."],
-  ["Google Search", "local-seo#google-search", IconSearch, "We build pages for the jobs you do and the towns you serve so drivers can find you in Google’s unpaid search results."],
-  ["AI Search", "local-seo#ai-search", IconSparkle, "We check how AI tools describe your shop and make your services and coverage clear across the web."],
-  ["Websites", "web-design", IconLayout, "Make it easy for drivers to call or request a quote from their phone. They can send vehicle details and a photo of the damage."],
-  ["Online Directories", "directory", IconList, "Show up where drivers compare local shops, including Windshield Repair HQ. Give them your services, reviews and a way to request a quote."],
+  ["Google Maps", "google-maps", IconMap, "We keep your Google Business Profile current and track where your shop shows up for nearby drivers each week."],
+  ["Local SEO", "local-seo", IconSearch, "We build pages for the jobs you do and the towns you serve so drivers can find you in Google’s unpaid search results."],
+  ["AI Search", "ai-search", IconSparkle, "We check how AI tools describe your shop and make your services and coverage clear across the web."],
+  ["Web Design", "web-design", IconLayout, "Make it easy for drivers to call or request a quote from their phone. They can send vehicle details and a photo of the damage."],
+  ["Shop Directory", "directory", IconList, "Show up where drivers compare local shops, including Windshield Repair HQ. Give them your services, reviews and a way to request a quote."],
 ] as const;
 
 const jobs = [
@@ -146,11 +146,11 @@ export default function Home() {
           <p>Our auto glass SEO work covers Google Maps, organic search and AI answers. Paid ads can reach drivers while you build local visibility.</p>
           <div className="shopChannels">
             {channels.map(([name, slug, Icon, copy]) => (
-              <div key={name}>
+              <Link key={slug} href={"/services/" + slug} aria-label={name}>
                 <Icon width={32} height={32} aria-hidden="true" />
-                <h3><Link href={"/services/" + slug}>{name}</Link></h3>
+                <h3>{name} <span aria-hidden="true">→</span></h3>
                 <p>{copy}</p>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
