@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { agencyLeadEvent } from "../src/lib/agency-lead-forward.ts";
 import { homeDirectoryLink } from "../src/lib/home-directory-links.ts";
 import { getPost } from "../src/lib/posts.ts";
-import { site } from "../src/lib/site.ts";
+import { nav, site } from "../src/lib/site.ts";
 import { servicesContent } from "../src/lib/services-content.ts";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -20,15 +20,19 @@ const links = [...channelList.matchAll(/\["([^"]+)", "([^"]+)",/g)].map(([, labe
 test("six recognizable channels point to valid, distinct destinations", () => {
   assert.deepEqual(links, [
     ["Google Ads", "google-ads"],
-    ["Google Maps", "local-seo#google-maps"],
-    ["Google Search", "local-seo#google-search"],
-    ["AI Search", "local-seo#ai-search"],
-    ["Websites", "web-design"],
-    ["Online Directories", "directory"],
+    ["Google Maps", "google-maps"],
+    ["Local SEO", "local-seo"],
+    ["AI Search", "ai-search"],
+    ["Web Design", "web-design"],
+    ["Shop Directory", "directory"],
   ]);
   assert.equal(new Set(links.map(([, href]) => href)).size, 6);
-  for (const [, href] of links) assert.ok(servicesContent[href.split("#")[0]]);
-  assert.ok(home.includes('href={"/services/" + slug}'));
+  const services = nav.find(item => item.href === "/services").children;
+  for (const [label, slug] of links) {
+    assert.equal(services.find(item => item.href === "/services/" + slug)?.label, label);
+  }
+  assert.match(home, /<Link key=\{slug\} href=\{"\/services\/" \+ slug\} aria-label=\{name\}>/);
+  assert.match(home, /<h3>\{name\} <span aria-hidden="true">→<\/span><\/h3>/);
 });
 
 test("Maps and Search target relevant content on local SEO only", () => {

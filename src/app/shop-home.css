@@ -23,10 +23,15 @@
 .shopHome .paper a:after,.shopHome .guides a:after{content:"→";color:#b04417}
 .shopHome .pale{background:#eaf1f4}
 .shopHome .shopChannels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:42px 4%;margin-top:48px}
-.shopHome .shopChannels svg{display:block;color:#a44012;margin-bottom:14px}
-.shopHome .shopChannels div{border-top:1px solid #a3b0bf;padding-top:25px}
-.shopHome .shopChannels h3 a{text-decoration:none}
-.shopHome .shopChannels h3 a:after{content:" →";color:#aa410f}
+.shopHome .shopChannels svg{display:block;color:var(--color-rust);margin-bottom:14px}
+.shopHome .shopChannels a:not(.primary){
+  border-top:1px solid var(--color-rule);
+  padding-top:25px;
+  text-decoration:none;
+  font-weight:400;
+}
+.shopHome .shopChannels h3 span{color:var(--color-rust)}
+.shopHome .shopChannels a:is(:hover,:focus-visible) h3{text-decoration:underline;text-underline-offset:5px}
 .shopHome .shopChannels p{margin-bottom:0}
 .shopHome details{border-top:1px solid #bdc7d0;padding:0}
 .shopHome summary{
