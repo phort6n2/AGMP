@@ -224,3 +224,47 @@ test("enabled intake retains valid job when a malformed link follows", () => {
   assert.equal(eventContext(saved, url("/audit?job=unknown")).job, "windshield-adas");
   assert.deepEqual(firstTouch(url("/offer?gclid=new"), "", JSON.stringify({ landing: "/", job: "mobile-repair" })), { landing: "/offer", gclid: "new", job: "mobile-repair" });
 });
+
+const directoryCampaign = "utm_source=windshieldrepairhq&utm_medium=referral&utm_campaign=rank-reveal";
+
+test("a matching directory handoff adds only campaign tags and retains the first touch", () => {
+  const prior = firstTouch(url("/rank/?rank=007&city=Denver&job=job-mix"), "https://directory.test/ignored", null);
+  const handoff = url("/audit/?" + directoryCampaign + "&rank=7&city=Denver&utm_term=7&utm_content=Denver&job=mobile-repair");
+  assert.deepEqual(firstTouch(handoff, "", JSON.stringify(prior), true), {
+    ...prior, utm_source: "windshieldrepairhq", utm_medium: "referral",
+    utm_campaign: "rank-reveal", utm_term: "7", utm_content: "Denver", job: "mobile-repair",
+  });
+  assert.deepEqual(firstTouch(handoff, "", JSON.stringify(prior), false), prior);
+});
+
+test("a one-field directory handoff accepts just the rank or just the city", () => {
+  for (const [key, field, value] of [["rank", "utm_term", "7"], ["city", "utm_content", "Denver"]]) {
+    const prior = { landing: "/rank", [key]: value };
+    const handoff = url(`/audit?${directoryCampaign}&${key}=${value}&${field}=${value}`);
+    assert.equal(firstTouch(handoff, "", JSON.stringify(prior)).utm_source, "windshieldrepairhq");
+  }
+});
+
+test("directory enrichment preserves paid and established campaigns and rejects mismatched links", () => {
+  const prior = { landing: "/rank", rank: "7", city: "Denver" };
+  const handoff = "/audit?" + directoryCampaign + "&rank=7&city=Denver&utm_term=7&utm_content=Denver";
+  for (const locked of [
+    { ...prior, gclid: "first" }, { ...prior, gbraid: "first" }, { ...prior, wbraid: "first" },
+    { ...prior, utm_source: "partner" }, { ...prior, utm_term: "previous" },
+    { ...prior, landing: "/rankings" },
+  ]) {
+    assert.deepEqual(firstTouch(url(handoff), "", JSON.stringify(locked)), locked);
+  }
+  for (const path of [
+    handoff + "&gclid=new", handoff.replace("city=Denver", "city=Boston"),
+    handoff.replace("utm_term=7", "utm_term=8"),
+    handoff.replace("utm_content=Denver", "utm_content=Boston"),
+    handoff.replace("rank=7", "rank=8"), handoff.replace("rank=7&", ""),
+    handoff.replace("utm_campaign=rank-reveal", "utm_campaign=other"),
+    handoff.replace("utm_medium=referral", "utm_medium=cpc"),
+    handoff.replace("utm_source=windshieldrepairhq", "utm_source=other"),
+    handoff.replace("/audit?", "/other?"),
+  ]) {
+    assert.deepEqual(firstTouch(url(path), "", JSON.stringify(prior)), prior);
+  }
+});
