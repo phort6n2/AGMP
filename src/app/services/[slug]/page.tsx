@@ -1,11 +1,9 @@
 import { brandImage } from "@/lib/brand";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Container, Eyebrow } from "@/components/ui";
 import { CtaBand } from "@/components/CtaBand";
-import { IconArrow, iconMap } from "@/components/Icons";
-import { ChannelIntro } from "@/components/ShopGuide";
+import { ChannelIntro, RelatedServices } from "@/components/ShopGuide";
 import { paths } from "@/lib/shop-paths";
 import { AiVisibility } from "@/components/AiVisibility";
 import { AdsLandingPage } from "@/components/AdsLandingPage";
@@ -22,7 +20,7 @@ import {
 import { servicesContent, serviceSlugs } from "@/lib/services-content";
 import { platformTeaser } from "@/lib/platform-content";
 import { orgRef } from "@/lib/schema";
-import { services, site } from "@/lib/site";
+import { site } from "@/lib/site";
 
 export function generateStaticParams() {
   return serviceSlugs.map((slug) => ({ slug }));
@@ -63,7 +61,6 @@ export default async function ServiceDetailPage({
 
   const item = paths.find((entry) => entry.slug === slug);
   if (!item) notFound();
-  const others = services.filter((o) => o.slug !== slug);
 
   const schema = {
     "@context": "https://schema.org",
@@ -113,7 +110,7 @@ export default async function ServiceDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <ChannelIntro item={item} />
+      <ChannelIntro item={item} outcomes={s.outcomes} />
 
       <TopFeatures
         eyebrow="What matters most"
@@ -160,39 +157,7 @@ export default async function ServiceDetailPage({
         cta={platformTeaser.cta}
       />
 
-      {/* Other services */}
-      <section className="bg-[#fcfaf5] pb-16 pt-8 sm:pb-24">
-        <Container>
-          <div className="text-center">
-            <Eyebrow>Keep exploring</Eyebrow>
-            <h2 className="mt-3 font-display text-2xl font-bold text-[#101f36]">
-              Other ways we grow your shop
-            </h2>
-          </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {others.map((o) => {
-              const OIcon = iconMap[o.icon as keyof typeof iconMap];
-              return (
-                <Link
-                  key={o.slug}
-                  href={`/services/${o.slug}`}
-                  className="group flex items-center gap-3 rounded-2xl border border-[#101f36]/15 bg-white p-5 transition-colors hover:border-[#ff783b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#101f36]"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ffede3] text-[#101f36]">
-                    <OIcon className="h-5 w-5" />
-                  </span>
-                  <div className="flex-1">
-                    <div className="font-semibold text-[#101f36]">{o.name}</div>
-                    <div className="mt-1 text-sm leading-snug text-ink-500">{o.short}</div>
-                  </div>
-                  <IconArrow className="h-4 w-4 shrink-0 text-ink-500 transition-transform group-hover:translate-x-1 group-hover:text-[#9f3b0c]" />
-                </Link>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
-
+      <RelatedServices current={item.slug} />
       <CtaBand />
     </>
   );
