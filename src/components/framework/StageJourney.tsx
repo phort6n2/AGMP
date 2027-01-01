@@ -89,8 +89,8 @@ export function StageJourney() {
 
         {/* axis label */}
         <div className="mt-4 flex items-center justify-between border-t border-rule pt-4 text-xs font-medium uppercase tracking-[0.18em] text-copy">
-          <span>Referrals &amp; luck</span>
-          <span className="text-rust">Predictable booked jobs</span>
+          <span>Referral-dependent</span>
+          <span className="text-rust">Broader, measured demand</span>
         </div>
       </div>
 

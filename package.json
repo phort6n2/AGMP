@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "node scripts/check-brand.mjs",
+    "postbuild": "node scripts/check-brand.mjs && node scripts/check-redirect-destinations.mjs && node --test scripts/check-agency-stats-display.mjs scripts/check-agency-stats-theme.mjs scripts/check-contact-focus.mjs scripts/check-contact-page.mjs scripts/check-about-page.mjs scripts/check-framework-claims.mjs scripts/check-rank-page.mjs scripts/check-legal-pages.mjs scripts/check-platform-page.mjs scripts/check-global-surfaces.mjs scripts/check-article-page.mjs scripts/check-shared-claims.mjs scripts/check-redirect-destinations.test.mjs scripts/check-web-manifest.test.mjs scripts/check-web-manifest.mjs",
     "check:brand": "node scripts/check-brand.mjs",
     "start": "next start",
     "lint": "next lint",

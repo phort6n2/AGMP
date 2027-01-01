@@ -1,4 +1,6 @@
 import { posts as staticPosts, type Post, type Block } from "./posts";
+import { summaryToArticle, type BlgSummary } from "./article-summary";
+import { newestFirst } from "./related-articles";
 
 /**
  * Unified blog article — either a hand-written static post (rendered from
@@ -9,6 +11,8 @@ export type Article = {
   title: string;
   excerpt: string;
   category: string;
+  keywords?: string[];
+  /** Empty when the feed supplies no usable publication date. */
   date: string;
   readingTime: string;
   image?: string;
@@ -51,18 +55,6 @@ const API_BASE =
 // Revalidate hourly; new auto-posts appear without a redeploy.
 const REVALIDATE = 3600;
 
-type BlgSummary = {
-  id: number;
-  title: string;
-  slug: string;
-  excerpt?: string;
-  meta_description?: string;
-  hero_image_url?: string;
-  created_at?: string;
-  seedKeyword?: string;
-  keywords?: string[];
-};
-
 type BlgFull = BlgSummary & {
   content_html?: string;
   content_markdown?: string;
@@ -77,23 +69,6 @@ function apiKey() {
 function estimateReadingTime(html: string): string {
   const words = html.replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean).length;
   return `${Math.max(1, Math.round(words / 200))} min read`;
-}
-
-function categoryOf(a: BlgSummary): string {
-  return a.keywords?.[0] ?? a.seedKeyword ?? "Auto Glass Marketing";
-}
-
-function summaryToArticle(a: BlgSummary): Article {
-  return {
-    slug: a.slug,
-    title: a.title,
-    excerpt: a.excerpt || a.meta_description || "",
-    category: categoryOf(a),
-    date: a.created_at ?? new Date().toISOString(),
-    readingTime: "",
-    image: a.hero_image_url || undefined,
-    external: true,
-  };
 }
 
 async function fetchSummaries(): Promise<BlgSummary[]> {
@@ -148,7 +123,7 @@ export async function getArticles(): Promise<Article[]> {
     ...external,
     ...staticPosts.map(fromStatic).filter((a) => !seen.has(a.slug)),
   ];
-  return merged.sort((a, b) => +new Date(b.date) - +new Date(a.date));
+  return merged.sort(newestFirst);
 }
 
 /** A single article with full content. Falls back to a static post. */
