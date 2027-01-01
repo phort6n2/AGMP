@@ -21,7 +21,8 @@ function setup(ready, blockedStorage = false, initial = {}) {
   let saved = initial.saved ?? null;
   const location = { href: initial.href ?? "https://example.test/", get pathname() { return new URL(this.href).pathname; } };
   class Element {
-    closest() { return { getAttribute: () => "tel:+18555550100" }; }
+    constructor(href) { this.href = href; }
+    closest() { return { getAttribute: () => this.href }; }
   }
   class HTMLFormElement { id = "audit-fallback"; }
   const document = {
@@ -67,7 +68,7 @@ function setup(ready, blockedStorage = false, initial = {}) {
     navigate: href => { location.href = href; renderObserver(root); },
     location, sent, saved: () => saved && JSON.parse(saved),
     submit: () => listeners.get("mwaWidgetAfterSubmit")(),
-    tap: () => listeners.get("click")({ button: 0, defaultPrevented: false, target: new Element() }),
+    tap: (href = "tel:+18555550100") => listeners.get("click")({ button: 0, defaultPrevented: false, target: new Element(href) }),
     form: data => listeners.get("formdata")({ target: new HTMLFormElement(), formData: data }),
     listeners, cleanup: () => effects.forEach(fn => fn()),
   };
@@ -206,6 +207,28 @@ test("the latest explicit job survives a query-free audit after a tagged landing
       reloaded.tap();
       assert.equal(reloaded.sent[0].job, "door-back-glass");
       reloaded.cleanup();
+    }
+    app.cleanup();
+  }
+});
+
+test("rank-to-audit attribution reaches both audit and SMS events with or without storage", () => {
+  const campaign = {
+    utm_source: "windshieldrepairhq", utm_medium: "referral",
+    utm_campaign: "rank-reveal", utm_term: "7", utm_content: "Denver",
+  };
+  for (const blockedStorage of [false, true]) {
+    const app = setup(true, blockedStorage, { href: "https://example.test/rank?rank=7&city=Denver" });
+    const tags = new URLSearchParams({ ...campaign, rank: "7", city: "Denver", job: "mobile-repair" });
+    app.navigate(`https://example.test/audit?${tags}`);
+    app.submit();
+    app.tap("sms:+18555550100?body=omit-this-text");
+    assert.deepEqual(app.sent.map(event => event.kind), ["audit", "text_tap"]);
+    for (const event of app.sent) {
+      for (const [key, value] of Object.entries(campaign)) assert.equal(event[key], value);
+      assert.equal(event.landing, "/rank");
+      assert.equal(event.job, "mobile-repair");
+      assert.equal(JSON.stringify(event).includes("omit-this-text"), false);
     }
     app.cleanup();
   }
