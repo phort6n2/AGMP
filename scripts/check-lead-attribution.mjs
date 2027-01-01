@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  auditGuard, eventContext, firstTouch, formFields, legacyAttribution, makeEvent, prepareForm, tapKind,
+  auditGuard, eventContext, firstTouch, rankAuditHref, rankPageInput, formFields, legacyAttribution, makeEvent, prepareForm, tapKind,
 } from "../src/lib/lead-attribution.ts";
 
 const url = path => new URL(path, "https://example.test");
@@ -228,7 +228,7 @@ test("enabled intake retains valid job when a malformed link follows", () => {
 const directoryCampaign = "utm_source=windshieldrepairhq&utm_medium=referral&utm_campaign=rank-reveal";
 
 test("a matching directory handoff adds only campaign tags and retains the first touch", () => {
-  const prior = firstTouch(url("/rank/?rank=007&city=Denver&job=job-mix"), "https://directory.test/ignored", null);
+  const prior = firstTouch(url("/rank/?rank=7&city=Denver&job=job-mix"), "https://directory.test/ignored", null);
   const handoff = url("/audit/?" + directoryCampaign + "&rank=7&city=Denver&utm_term=7&utm_content=Denver&job=mobile-repair");
   assert.deepEqual(firstTouch(handoff, "", JSON.stringify(prior), true), {
     ...prior, utm_source: "windshieldrepairhq", utm_medium: "referral",
@@ -266,5 +266,26 @@ test("directory enrichment preserves paid and established campaigns and rejects 
     handoff.replace("/audit?", "/other?"),
   ]) {
     assert.deepEqual(firstTouch(url(path), "", JSON.stringify(prior)), prior);
+  }
+});
+
+
+test("rank page, sticky action and first touch agree on directory input", () => {
+  for (const query of ["rank=7", "rank=007", "rank=7x", "rank=7&rank=8", "rank=%207", "rank=7%20", "rank=0", "rank=1000", "rank=999", "rank="]) {
+    const entry = url("/rank?" + query + "&city=Denver&shop=Private");
+    const values = entry.searchParams.getAll("rank");
+    const page = rankPageInput({ rank: values.length === 1 ? values[0] : values, city: "Denver", shop: "Private" });
+    const sticky = rankAuditHref(entry.searchParams);
+    assert.equal(sticky, page.auditHref);
+    assert.equal(sticky.includes("Private"), false);
+    const prior = firstTouch(entry, "https://directory.test/path", null);
+    const handoff = firstTouch(url(sticky), "", JSON.stringify(prior));
+    assert.equal(handoff.landing, "/rank");
+    assert.equal(handoff.referrer, "https://directory.test");
+    assert.equal(handoff.utm_campaign, "rank-reveal");
+    assert.equal(handoff.utm_content, "Denver");
+    const expected = query === "rank=7" ? "7" : query === "rank=999" ? "999" : undefined;
+    assert.equal(handoff.rank, expected);
+    assert.equal(handoff.utm_term, expected);
   }
 });

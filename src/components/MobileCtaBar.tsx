@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Suspense } from "react";
+import { rankAuditHref } from "@/lib/lead-attribution";
+import { usePathname, useSearchParams } from "next/navigation";
 import { site } from "@/lib/site";
 import { IconMessage, IconArrow } from "./Icons";
 
@@ -13,6 +15,18 @@ export function MobileCtaBar() {
   if (pathname === "/audit" || pathname.startsWith("/audit/")) return null;
 
   const ai = pathname === "/services/ai-search" || pathname === "/services/ai-search/";
+  if (pathname === "/rank" || pathname === "/rank/") {
+    return <Suspense fallback={null}><DirectoryActions /></Suspense>;
+  }
+  return <Actions ai={ai} href={ai ? "#ai-audit" : "/audit"} />;
+}
+
+function DirectoryActions() {
+  const query = useSearchParams();
+  return <Actions ai={false} href={rankAuditHref(query)} />;
+}
+
+function Actions({ ai, href }: { ai: boolean; href: string }) {
   return (
     <div data-mobile-actions className="sticky bottom-0 z-40 border-t border-white/10 bg-[#0b182c] lg:hidden">
       <div className="grid grid-cols-2 gap-2 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
@@ -24,7 +38,7 @@ export function MobileCtaBar() {
           Text us
         </a>
         <Link
-          href={ai ? "#ai-audit" : "/audit"}
+          href={href}
           className="flex min-h-11 items-center justify-center gap-2 rounded-[7px] bg-amber-500 px-4 py-3 text-sm font-semibold text-ink-950"
         >
           {ai ? "AI audit" : "Free audit"}
