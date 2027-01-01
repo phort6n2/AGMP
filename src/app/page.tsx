@@ -7,6 +7,7 @@ import { site } from "@/lib/site";
 import { homeDirectoryLink } from "@/lib/home-directory-links";
 import "./shop-home.css";
 import { ShopFloor } from "@/components/ShopFloor";
+import { AgencyProofStats } from "@/components/AgencyProofStats";
 
 const title = "Auto Glass Marketing Agency | SEO, Google Ads & Websites";
 const description =
@@ -34,7 +35,7 @@ const faqs = [
   {
     question: "How much does auto glass marketing cost?",
     answer:
-      "Cost depends on your market, service radius, competition, capacity, and whether you need SEO, ads, a website, or the full system. Your ad spend stays in your own account. We start with a free audit and scope a month-to-month plan around the jobs and territory you want.",
+      "Cost depends on your market, service radius, competition, capacity, and the services you need. We start with a free audit. Your signed service agreement sets the scope, price, duration, cancellation terms and how ad spend is handled.",
   },
   {
     question: "How quickly should an auto glass shop expect results?",
@@ -54,7 +55,7 @@ const faqs = [
   {
     question: "What stays with me if I leave?",
     answer:
-      "Your Google Ads campaigns are built in your own Google Ads account, and that data stays there. SEO work stays with you: articles on your site, listings, profiles and links. Ads landing pages stay on our platform and don't transfer, though they can stay hosted for a small monthly fee. A website we host can stay hosted for a small monthly fee or be transferred to you, your choice. It's month-to-month with no long-term contract, so our work has to earn the next month.",
+      "Your signed service agreement spells out who can access your accounts, who owns the work we deliver, and what hosting and transfer options apply to your website and landing pages.",
   },
 ];
 
@@ -113,8 +114,8 @@ export default function Home() {
       <div className="strip">
         <div className="wrap">
           <span>Exclusively auto glass</span>
-          <span>Month-to-month service</span>
-          <span>You own your Google Ads account</span>
+          <span>Service terms in your signed agreement</span>
+          <span>Inquiries and bookings tracked separately</span>
         </div>
       </div>
 
@@ -173,6 +174,8 @@ export default function Home() {
         </div>
       </section>
 
+      <AgencyProofStats />
+
       <section className="wrap split">
         <div>
           <small>Windshield Repair HQ</small>
@@ -206,6 +209,7 @@ export default function Home() {
       <section className="wrap faqs">
         <small>Before we talk</small>
         <h2>Questions shop owners ask</h2>
+        <p><Link href="/terms" className="text-rust">Read the website terms</Link></p>
         {faqs.map(({ question, answer }) => (
           <details key={question}>
             <summary>{question}</summary>
