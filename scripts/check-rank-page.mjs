@@ -1,3 +1,4 @@
+import { rankPageInput } from "../src/lib/lead-attribution.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
@@ -55,30 +56,22 @@ for (const variable of ["count", "caption", "shop"]) {
 }
 assert.equal([...visual.matchAll(/\[overflow-wrap:anywhere\]/g)].length, 2);
 
-// Run the route input functions and visual display expressions with synthetic
-// data, leaving framework imports and JSX outside this offline fixture.
-function routeFunction(name) {
-  const source = page.match(new RegExp(`^function ${name}\\([^]*?^}`, "m"))?.[0];
-  assert.ok(source, `missing route fixture source: ${name}`);
-  return source.replace(
-    /^function (\w+)\((\w+): RankSearchParams(?:\[string\])?\)(?:: (?:number|string) \| undefined)? \{/,
-    "function $1($2) {",
-  );
-}
+assert.match(page, /import \{ rankPageInput, type RankSearchParams \} from "@\/lib\/lead-attribution"/);
+const mobile = readFileSync(new URL("../src/components/MobileCtaBar.tsx", import.meta.url), "utf8");
+assert.match(mobile, /pathname === "\/rank" \|\| pathname === "\/rank\/"/);
+assert.match(mobile, /href=\{rankAuditHref\(query\)\}/);
 
 const prelude = visual.match(/^}\) \{\n([^]*?)\n  return \(/m)?.[1];
 assert.ok(prelude, "missing visual fixture source");
 
 const fixture = `
-  ${["num", "text", "rankPageInput"].map(routeFunction).join("\n")}
-  const input = rankPageInput(params);
   const { rank, total, city, shop } = input;
   ${prelude}
   JSON.stringify({ input, visual: { heading, position, count, caption, shop } });
 `;
 
 function check(params, expectedInput, expectedVisual) {
-  const result = JSON.parse(runInNewContext(fixture, { params, URLSearchParams }, {
+  const result = JSON.parse(runInNewContext(fixture, { input: rankPageInput(params) }, {
     timeout: 100,
     codeGeneration: { strings: false, wasm: false },
   }));

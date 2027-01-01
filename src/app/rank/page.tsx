@@ -1,3 +1,4 @@
+import { rankPageInput, type RankSearchParams } from "@/lib/lead-attribution";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, Button, Eyebrow } from "@/components/ui";
@@ -38,49 +39,6 @@ const schema = {
     breadcrumbs([{ name: "Local search position", path: "/rank" }]),
   ],
 };
-
-type RankSearchParams = Record<string, string | string[] | undefined>;
-
-function num(value: RankSearchParams[string]): number | undefined {
-  if (typeof value !== "string" || !/^[1-9][0-9]{0,2}$/.test(value)) {
-    return undefined;
-  }
-  return Number(value);
-}
-
-function text(value: RankSearchParams[string]): string | undefined {
-  const trimmed = (Array.isArray(value) ? value[0] : value)?.trim();
-  return trimmed ? trimmed.slice(0, 60) : undefined;
-}
-
-function rankPageInput(params: RankSearchParams) {
-  const rank = num(params.rank);
-  const suppliedTotal = num(params.of);
-  const total =
-    rank !== undefined && suppliedTotal !== undefined && suppliedTotal >= rank
-      ? suppliedTotal
-      : undefined;
-  const city = text(params.city);
-  const shop = text(params.shop);
-
-  // Keep both the standard marketing fields and the directory context used
-  // by first-touch attribution.
-  const auditParams = new URLSearchParams({
-    utm_source: "windshieldrepairhq",
-    utm_medium: "referral",
-    utm_campaign: "rank-reveal",
-  });
-  if (rank !== undefined) {
-    auditParams.set("utm_term", String(rank));
-    auditParams.set("rank", String(rank));
-  }
-  if (city) {
-    auditParams.set("utm_content", city);
-    auditParams.set("city", city);
-  }
-
-  return { rank, total, city, shop, auditHref: `/audit?${auditParams.toString()}` };
-}
 
 export default async function RankPage({
   searchParams,
