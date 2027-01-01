@@ -178,7 +178,7 @@ export function StepsSection({
             {title}
           </h2>
         </div>
-        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <div className={`mt-10 grid gap-6 md:grid-cols-2 ${steps.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
           {steps.map((step, i) => (
             <div key={step.title} className="relative border-t border-[#101f36]/20 pt-5 before:absolute before:-top-px before:left-0 before:h-0.5 before:w-12 before:bg-[#ff783b]">
               <span className="font-display text-3xl font-extrabold text-[#9f3b0c]">

@@ -11,10 +11,63 @@ type Attribution = Partial<Record<(typeof tags)[number] | (typeof clicks)[number
   landing: string;
 };
 
+export type RankSearchParams = Record<string, string | string[] | undefined>;
+
+function directoryNumber(value: RankSearchParams[string]): number | undefined {
+  if (typeof value !== "string" || !/^[1-9][0-9]{0,2}$/.test(value)) {
+    return undefined;
+  }
+  return Number(value);
+}
+
+function directoryText(value: RankSearchParams[string]): string | undefined {
+  const trimmed = (Array.isArray(value) ? value[0] : value)?.trim();
+  return trimmed ? trimmed.slice(0, 60) : undefined;
+}
+
+export function rankPageInput(params: RankSearchParams) {
+  const rank = directoryNumber(params.rank);
+  const suppliedTotal = directoryNumber(params.of);
+  const total =
+    rank !== undefined && suppliedTotal !== undefined && suppliedTotal >= rank
+      ? suppliedTotal
+      : undefined;
+  const city = directoryText(params.city);
+  const shop = directoryText(params.shop);
+
+  // Keep both the standard marketing fields and the directory context used
+  // by first-touch attribution.
+  const auditParams = new URLSearchParams({
+    utm_source: "windshieldrepairhq",
+    utm_medium: "referral",
+    utm_campaign: "rank-reveal",
+  });
+  if (rank !== undefined) {
+    auditParams.set("utm_term", String(rank));
+    auditParams.set("rank", String(rank));
+  }
+  if (city) {
+    auditParams.set("utm_content", city);
+    auditParams.set("city", city);
+  }
+
+  return { rank, total, city, shop, auditHref: `/audit?${auditParams.toString()}` };
+}
+
+function directoryPath(path: string) {
+  return path === "/rank" || path === "/rank/";
+}
+
+export function rankAuditHref(query: Pick<URLSearchParams, "getAll">) {
+  const ranks = query.getAll("rank");
+  return rankPageInput({ rank: ranks.length === 1 ? ranks[0] : undefined, city: query.getAll("city")[0] }).auditHref;
+}
+
 function fields(get: (key: string) => unknown, path: string, origin: string, referrer: unknown) {
   const a: Attribution = { landing: path.split(/[?#]/)[0].slice(0, 300) };
   for (const key of tags) {
     const v = get(key);
+    if (key === "rank" && directoryPath(a.landing) && directoryNumber(typeof v === "string" ? v : undefined) === undefined) continue;
     if (typeof v === "string" && v.trim()) a[key] = v.trim().slice(0, key === "rank" ? 20 : 100);
   }
   for (const key of clicks) {
@@ -38,8 +91,38 @@ function hasTags(a: Attribution) {
   return clicks.some(k => a[k]) || tags.some(k => a[k]);
 }
 
+const campaignTags = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
+
+function completeDirectoryTouch(prior: Attribution, incoming: Attribution): Attribution {
+  if (
+    !directoryPath(prior.landing) ||
+    !["/audit", "/audit/"].includes(incoming.landing) ||
+    clicks.some(key => prior[key] || incoming[key]) ||
+    campaignTags.some(key => prior[key] !== undefined) ||
+    incoming.utm_source !== "windshieldrepairhq" ||
+    incoming.utm_medium !== "referral" ||
+    incoming.utm_campaign !== "rank-reveal"
+  ) return prior;
+
+  // Match the rank page's positive integer and 60-character city normalization.
+  const rank = prior.rank;
+  const city = prior.city?.slice(0, 60).trim();
+  if ((!rank && !city) || incoming.rank !== rank || incoming.utm_term !== rank ||
+    incoming.city !== city || incoming.utm_content !== city) return prior;
+
+  const enriched = { ...prior };
+  for (const key of campaignTags) {
+    if (incoming[key]) enriched[key] = incoming[key];
+  }
+  return enriched;
+}
+
 export function firstTouch(url: URL, referrer: string, saved: string | null, intakeReady = LEAD_INTAKE_READY) {
-  const incoming = fields(k => url.searchParams.get(k), url.pathname, url.origin, referrer);
+  const incoming = fields(k => {
+    // Next supplies duplicate values as an array. The rank page rejects them.
+    if (k === "rank" && directoryPath(url.pathname) && url.searchParams.getAll(k).length !== 1) return undefined;
+    return url.searchParams.get(k);
+  }, url.pathname, url.origin, referrer);
   // Revalidate old sessions too. Never spread arbitrary storage into a POST.
   if (saved) {
     try {
@@ -52,7 +135,7 @@ export function firstTouch(url: URL, referrer: string, saved: string | null, int
           (!prior.referrer && hasTags(incoming)) ||
           (intakeReady && clicks.some(k => incoming[k]))
         );
-        const touch = replaceTouch ? incoming : prior;
+        const touch = replaceTouch ? incoming : intakeReady ? completeDirectoryTouch(prior, incoming) : prior;
         // Job preference is the latest explicit choice, independent of the
         // marketing touch. Keep it when the visitor returns without a query
         // or an initial untagged/referral touch yields to a paid arrival.
