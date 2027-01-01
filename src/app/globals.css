@@ -467,3 +467,15 @@ summary:focus-visible {
   width: 52px;
   height: 5px;
 }
+
+/* Let native keyboard scrolling settle before checking the sticky bars. */
+html:has(:focus-visible) {
+  scroll-behavior: auto;
+}
+
+/* Keyboard users can reach a card before its entrance finishes. */
+main :is(.reveal-pending, .reveal-in):focus-within {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}

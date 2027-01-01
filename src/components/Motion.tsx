@@ -28,6 +28,45 @@ const TARGETS = [
 export function Motion() {
   const pathname = usePathname();
 
+  // Keyboard focus must clear both fixed bars, even with reduced motion.
+  useEffect(() => {
+    const main = document.getElementById("main");
+    if (!main) return;
+    let frame: number | undefined;
+
+    function onFocus(event: FocusEvent) {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
+      // Native sequential scrolling can run after the focus event.
+      frame = requestAnimationFrame(() => {
+        frame = undefined;
+        if (document.activeElement !== target || !target.matches(":focus-visible")) return;
+        const height = document.documentElement.clientHeight;
+        function visibleBar(selector: string) {
+          const bar = document.querySelector(selector);
+          if (!bar?.getClientRects().length || getComputedStyle(bar).visibility === "hidden") return;
+          const rect = bar.getBoundingClientRect();
+          if (rect.top < height && rect.bottom > 0) return rect;
+        }
+        const top = (visibleBar("body > header")?.bottom ?? 0) + 8;
+        const bottom = (visibleBar("[data-mobile-actions]")?.top ?? height) - 8;
+        if (bottom <= top) return;
+        const rect = target.getBoundingClientRect();
+        const delta = rect.top < top || rect.height > bottom - top
+          ? Math.floor(rect.top - top)
+          : Math.max(0, Math.ceil(rect.bottom - bottom));
+        if (delta) window.scrollBy({ top: delta, behavior: "instant" });
+      });
+    }
+
+    main.addEventListener("focusin", onFocus);
+    return () => {
+      main.removeEventListener("focusin", onFocus);
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, []);
+
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!("IntersectionObserver" in window)) return;
