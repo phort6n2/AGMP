@@ -120,14 +120,21 @@ test("framework cards and FAQs use readable text colors on light surfaces", () =
   }
 });
 
-test("stage journey retains the desktop grid and mobile rail on the current palette", () => {
-  assert.match(journey, /className="hidden lg:block"[\s\S]*?className="[^"]*\bgrid-cols-4\b[^"]*"/);
-  assert.match(journey, /className="lg:hidden"\s*>\s*<div className="[^"]*\bborder-l border-rule\b[^"]*"/);
-  for (const layout of journey.split(/<div className="(?:hidden lg:block|lg:hidden)">/).slice(1)) {
-    assert.match(layout, /frameworkStages\.map\(/);
-    assert.match(layout, /className="[^"]*\bglass-card\b[^"]*"/);
-    assert.match(layout, /<h3\b[^>]*\btext-shop\b[^>]*>\s*\{stage\.name\}/);
-    assert.match(layout, /<p\b[^>]*\btext-copy\b[^>]*>\s*\{stage\.headline\}/);
+test("the illustrated journey links every stage on one responsive route", () => {
+  const css = readFileSync("src/components/framework/StageJourney.module.css", "utf8");
+  assert.match(journey, /<nav\b[^>]*aria-label="Framework stages">[\s\S]*?<ol className=\{styles.route\}>/);
+  assert.match(journey, /frameworkStages\.map\(\(stage\) => \(\s*<li key=\{stage.n\}>\s*<a href=\{"#" \+ stage.name.toLowerCase\(\)\}/);
+  assert.match(journey, /<svg\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?scenes\[stage.name/);
+  for (const name of ["Invisible", "Visible", "Growing", "Dominant"]) {
+    assert.ok(journey.includes(name + ": ("), "missing scene for " + name);
   }
-  assert.match(journey, /className="[^"]*\bborder-rule\b[^"]*\btext-copy\b[^"]*">\s*<span>Referral-dependent<\/span>\s*<span className="text-rust">Broader, measured demand<\/span>/);
+  assert.match(journey, /<span className=\{styles.number\}>\{stage.n\}<\/span>/);
+  assert.match(journey, /<h3>\{stage.name\} <span aria-hidden="true">→<\/span><\/h3>/);
+  assert.match(journey, /<p>\{stage.headline\}<\/p>/);
+  assert.match(journey, /<span>Referral-dependent<\/span>\s*<span>Broader, measured demand<\/span>/);
+  assert.match(css, /\.journey\s*\{[^}]*background: var\(--color-navy\);\s*color: white;/);
+  assert.match(css, /\.copy p\s*\{[^}]*color: var\(--color-rule\)/);
+  assert.match(css, /\.stop:focus-visible\s*\{[^}]*outline: 3px solid var\(--color-glass-300\)/);
+  assert.match(css, /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
+  assert.match(css, /@media \(max-width: 63.999rem\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\);[\s\S]*?\.stop::before\s*\{[^}]*width: 3px;\s*height: 100%;/);
 });
