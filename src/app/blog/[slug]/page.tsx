@@ -81,7 +81,7 @@ export default async function PostPage({
         headline: post.title,
         description: post.excerpt,
         datePublished: post.date || undefined,
-        dateModified: post.date || undefined,
+        dateModified: post.updated || post.date || undefined,
         articleSection: post.category,
         image: post.image?.startsWith("/") ? new URL(post.image, site.url).href : post.image,
         author: orgRef,
@@ -162,6 +162,9 @@ export default async function PostPage({
                   {post.category}
                 </span>
                 <ArticleTiming date={post.date} readingTime={post.readingTime} />
+                {post.updated && (
+                  <span className="text-xs text-copy">Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time></span>
+                )}
               </div>
               <h1 className="brand-title mt-4">
                 {post.title}
@@ -242,6 +245,11 @@ export default async function PostPage({
               )}
 
               <FieldExample slug={post.slug} />
+              {["measure-auto-glass-marketing", "mobile-auto-glass-marketing"].includes(post.slug) && (
+                <Link className="mb-6 inline-flex min-h-11 items-center font-semibold text-rust underline underline-offset-4" href="/services/ai-search#answer-check">
+                  {post.slug === "mobile-auto-glass-marketing" ? "Check whether AI answers get your van route right" : "Use the worksheet to track AI mentions separately from visits"} →
+                </Link>
+              )}
               {/* Contextual internal links — keeps topical relevance flowing to
                   the service and methodology pages this article supports. */}
               {(post.relatedService || post.relatedGuide) && (

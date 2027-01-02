@@ -186,7 +186,7 @@ export function ServiceMenu() {
             <Link key={item.slug} href={"/services/" + item.slug}>
               <span>0{i + 1}</span>
               <strong>{item.name}</strong>
-              <span>{item.need}<small className="mt-1 block text-sm text-rust">{({ "google-ads": "Search terms and landing pages", "local-seo": "Pages for your service area", "google-maps": "Weekly visibility grid", "web-design": "Mobile quote form", "ai-search": "AI answer check", directory: "Shop profile" })[item.slug]}</small></span>
+              <span>{item.need}<small className="mt-1 block text-sm text-rust">{({ "google-ads": "Search terms and landing pages", "local-seo": "Pages for your service area", "google-maps": "Weekly grid · Included with Local SEO", "web-design": "Mobile quote form", "ai-search": "Monthly tracking · Included with Local SEO", directory: "Free claim · Partner listing with Local SEO" })[item.slug]}</small></span>
               <b aria-hidden="true">↗</b>
             </Link>
           ))}

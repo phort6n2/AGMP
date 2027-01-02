@@ -116,7 +116,7 @@ export function VisibilityGuide({ slug }: { slug: Topic }) {
             {
               "@type": "Service",
               name: item.title,
-              description: item.intro,
+              description: "Included with Local SEO. " + item.intro,
               provider: orgRef,
               url: site.url + path,
             },
@@ -126,6 +126,28 @@ export function VisibilityGuide({ slug }: { slug: Topic }) {
       />
       <ChannelIntro item={item} outcomes={guide.outcomes} />
       <TopFeatures eyebrow="Included with Local SEO" title={ai ? "What we do to improve AI visibility" : "What’s included in Google Maps marketing"} features={guide.features} />
+      {ai && (
+        <section id="answer-check" className="scroll-mt-24 border-y border-rule bg-[#fcfaf5] py-12 sm:py-16" aria-labelledby="answer-title">
+          <div className="mx-auto grid w-[89%] max-w-[1100px] items-center gap-8 lg:grid-cols-2">
+            <div>
+              <p className="shop-label">Shop worksheet</p>
+              <h2 id="answer-title" className="mt-3 font-display text-4xl font-bold text-shop">Would the answer send a driver to the right place?</h2>
+              <p className="mt-4 leading-relaxed text-copy">Pick one job and one town. Ask the same question each month. Save the answer and open any pages it cites. Compare the details with what your dispatcher would tell the driver.</p>
+              <p className="mt-3 leading-relaxed text-copy">A mention, a link, a visit and a booking are different things. Record each separately. Answers can vary even when you repeat the question.</p>
+              <a href="/ai-answer-check.txt" download className="mt-5 inline-flex min-h-12 items-center rounded-md bg-action px-5 py-3 font-bold text-shop">Download the worksheet (TXT)</a>
+            </div>
+            <figure className="rounded-lg bg-[#101f36] p-5 text-white sm:p-8">
+              <figcaption className="text-sm font-bold text-[#ff965e]">Fictional example · January 1, 2027 · ChatGPT</figcaption>
+              <blockquote className="my-5 border-l-4 border-action pl-4 text-xl font-bold">“Can Example Glass repair a chip at my office in Mesa?”</blockquote>
+              <dl className="space-y-4 leading-relaxed">
+                <div><dt className="font-bold text-[#ff965e]">01 · Answer</dt><dd>The shop is named, but the answer says to visit the bay.</dd></div>
+                <div><dt className="font-bold text-[#ff965e]">02 · Source</dt><dd>example.com/repair lists the shop address. It leaves out Thursday van visits to Mesa.</dd></div>
+                <div><dt className="font-bold text-[#ff965e]">03 · Fix and recheck</dt><dd>Confirm the route with dispatch, add the visit day to the repair page and repeat the question next month.</dd></div>
+              </dl>
+            </figure>
+          </div>
+        </section>
+      )}
       {ai && aiCopy && <AiVisibility copy={aiCopy} showAudit={false} />}
       <StepsSection title={guide.heading} steps={guide.steps.map(([title, body]) => ({ title, body }))} />
       <FaqSection title={ai ? "AI visibility FAQ" : "Google Maps FAQ"} faqs={faqs} />

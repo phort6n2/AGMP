@@ -36,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const articles = await getArticles();
   const postRoutes = articles.map((post) => {
-    const d = new Date(post.date);
+    const d = new Date(post.updated ?? post.date);
     return {
       url: `${base}/blog/${post.slug}`,
       ...(Number.isNaN(d.getTime()) ? {} : { lastModified: d }),

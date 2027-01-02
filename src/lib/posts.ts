@@ -5,6 +5,7 @@ export type Post = {
   image?: string;
   category: string;
   date: string;
+  updated?: string;
   readingTime: string;
   /** Contextual internal link to the most relevant service page. */
   relatedService?: { slug: string; anchor: string };
@@ -105,6 +106,7 @@ export const posts: Post[] = [
     title: "How to measure auto glass marketing from search to booked job",
     category: "Shop reporting",
     date: "2026-12-22",
+    updated: "2027-01-01",
     readingTime: "3 min read",
     excerpt: "A monthly review for shop owners. Separate visibility, inquiries and bookings so you know where to look when the schedule slows down.",
     relatedService: { slug: "google-ads", anchor: "Google Ads for auto glass shops" },
@@ -135,6 +137,7 @@ export const posts: Post[] = [
       "The Map Pack is where most auto glass jobs are won or lost. Here's a practical playbook for competing for a top-3 spot and holding your position.",
     category: "Local SEO",
     date: "2026-06-18",
+    updated: "2027-01-01",
     readingTime: "6 min read",
     relatedService: { slug: "local-seo", anchor: "auto glass Local SEO service" },
     body: [
@@ -188,6 +191,7 @@ export const posts: Post[] = [
       "Paid search can bring in real calls, or quietly burn your budget. These five mistakes are the most common ways auto glass shops waste ad spend.",
     category: "Google Ads",
     date: "2026-05-30",
+    updated: "2027-01-01",
     readingTime: "5 min read",
     relatedService: { slug: "google-ads", anchor: "auto glass Google Ads management" },
     body: [
@@ -237,6 +241,7 @@ export const posts: Post[] = [
       "A good-looking website isn't the goal. A booked bay is. Here's what separates a site that converts drivers from an expensive online brochure.",
     category: "Web Design",
     date: "2026-05-12",
+    updated: "2027-01-01",
     readingTime: "5 min read",
     relatedService: { slug: "web-design", anchor: "auto glass web design service" },
     body: [
@@ -282,6 +287,7 @@ export const posts: Post[] = [
       "Every auto glass shop sits somewhere on a four-stage path. Knowing your stage is the first step to reaching the next one.",
     category: "Strategy",
     date: "2026-04-22",
+    updated: "2027-01-01",
     readingTime: "4 min read",
     relatedService: { slug: "local-seo", anchor: "auto glass Local SEO service" },
     relatedGuide: {
