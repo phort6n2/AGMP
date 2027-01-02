@@ -10,7 +10,7 @@ const paths = [
   "src/app/robots.ts",
   "src/app/sitemap.ts",
 ];
-const real = Object.fromEntries(paths.map((path) => [path, readFileSync(path, "utf8")]));
+const real = Object.fromEntries(paths.map((path) => [path, readFileSync(path, "utf8").replaceAll("\r\n", "\n")]));
 
 const run = (changes = {}) =>
   checkTechnicalSeo((path) => changes[path] ?? real[path]);
