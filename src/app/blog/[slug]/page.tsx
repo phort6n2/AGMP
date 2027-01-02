@@ -206,6 +206,12 @@ export default async function PostPage({
               ) : (
                 <div className="space-y-5">
                   {post.body?.map((block, i) => {
+                    if (block.type === "source")
+                      return (
+                        <a key={i} href={block.href} className="block w-fit border-l-2 border-action py-2 pl-4 text-sm font-semibold text-rust underline underline-offset-4">
+                          {block.text} ↗
+                        </a>
+                      );
                     if (block.type === "h2")
                       return (
                         <h2
@@ -264,7 +270,7 @@ export default async function PostPage({
                           href={post.relatedGuide.href}
                           className="inline-flex items-center gap-2 text-rust underline decoration-glass-300/40 underline-offset-2 hover:text-rust"
                         >
-                          Explore {post.relatedGuide.anchor}
+                          {post.relatedGuide.anchor}
                         </Link>
                       </li>
                     )}
@@ -274,7 +280,7 @@ export default async function PostPage({
                           href={`/services/${post.relatedService.slug}`}
                           className="inline-flex items-center gap-2 text-rust underline decoration-glass-300/40 underline-offset-2 hover:text-rust"
                         >
-                          Learn about our {post.relatedService.anchor}
+                          {post.relatedService.anchor}
                         </Link>
                       </li>
                     )}

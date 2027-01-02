@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { Suspense } from "react";
-import { AuditPriority } from "@/components/AuditPriority";
+import { AuditEmail, AuditPriority } from "@/components/AuditPriority";
 import { brandImage } from "@/lib/brand";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import type { Metadata } from "next";
@@ -123,12 +124,9 @@ export default function AuditPage() {
                   <Suspense fallback={<a className="inline-flex min-h-11 items-center font-semibold text-rust underline" href={site.smsHref}>Text Matt</a>}>
                     <AuditPriority message />
                   </Suspense>
-                  <a
-                    href={`mailto:${site.email}?subject=Free%20shop%20audit%20request`}
-                    className="inline-flex min-h-11 items-center rounded-sm font-semibold text-rust underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust"
-                  >
-                    Email Matt for a free audit
-                  </a>
+                  <Suspense fallback={<AuditEmail />}>
+                    <AuditPriority email />
+                  </Suspense>
                 </div>
               </div>
               <ShopAuditWidget />
@@ -161,6 +159,7 @@ export default function AuditPage() {
                 <p className="mt-3 text-sm leading-relaxed text-[#435166]">
                   {s.body}
                 </p>
+                {s.n === "02" && <Link href="/contact-us#request-call" className="mt-3 inline-flex min-h-11 items-center font-semibold text-rust underline underline-offset-4">Request a 30-minute call →</Link>}
               </div>
             ))}
           </div>

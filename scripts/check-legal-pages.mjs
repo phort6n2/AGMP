@@ -61,7 +61,10 @@ for (const term of [
 }
 
 assert.match(audit, /href=\{site\.smsHref\}[^>]*>\s*Text Matt\s*<\/a>/, "audit: text link");
-assert.match(audit, /href=\{`mailto:[^`]+`\}[^>]*>\s*Email Matt for a free audit\s*<\/a>/, "audit: email link");
+const priority = readFileSync("src/components/AuditPriority.tsx", "utf8");
+assert.ok(audit.includes("<AuditPriority email />") && audit.includes("fallback={<AuditEmail />}"), "audit: priority and fallback email links");
+assert.ok(priority.includes('href={"mailto:" + site.email + "?subject=" + encodeURIComponent(subject)}'), "audit: email uses the agency address and an encoded subject");
+assert.match(priority, /Email Matt for a free audit\s*<\/a>/, "audit: email label");
 assert.match(audit, /<ShopAuditWidget\s*\/>/, "audit: shop search mounted");
 assert.match(shopSearch, /mwa-widget-container/, "audit: MyWebAudit widget host");
 assert.doesNotMatch(`${audit}\n${shopSearch}`, /<form\b|audit-fallback/, "audit: no native fallback form");
