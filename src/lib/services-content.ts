@@ -480,7 +480,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "title": "Old addresses mapped, page by page",
-        "body": "When you move from an old site, we go through it page by page and keep, redirect or replace every old address, so rankings and ad links keep working."
+        "body": "When you move from an old site, we go through it page by page and keep, redirect or replace every old address, so drivers following old links can still reach you. Rankings can change during a move."
       },
       {
         "title": "Insurance wording for your state",
@@ -518,7 +518,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "title": "We map your old addresses",
-        "body": "We go through your old site page by page and map every address, so rankings and ad links keep working when your domain moves over."
+        "body": "We go through your old site page by page and map every address, so existing ad links have a destination when the site moves. Search positions can change as Google revisits your pages."
       },
       {
         "title": "Leads reach your portal",
@@ -528,7 +528,7 @@ export const servicesContent: Record<string, ServiceContent> = {
     "faqs": [
       {
         "q": "Can you redesign my existing site?",
-        "a": "Yes. We rebuild it from your own material: the photos, warranty, colors and logo already on your site, plus your real Google reviews. Every old address is mapped page by page, kept, redirected or given its new page, so rankings and ad links keep working."
+        "a": "Yes. We rebuild it from your own material: the photos, warranty, colors and logo already on your site, plus your real Google reviews. Every old address is mapped page by page, kept, redirected or given its new page, so drivers following old links can still reach you. Rankings can change during a move."
       },
       {
         "q": "Does the website include SEO?",

@@ -1,3 +1,4 @@
+import { DriverExample } from "./DriverExample";
 import { ServiceScene, stories } from "./ServiceScene";
 import { ShopExample } from "@/components/ShopScenes";
 import Image from "next/image";
@@ -22,10 +23,7 @@ export function GuideHero({
   scene = "shop",
   primary = "/audit",
   cta = "Get my free audit",
-  panel,
   example,
-  outcomes,
-  service = false,
 }: {
   scene?: "shop" | "map" | "job" | "rankings" | "repair" | "mobile";
   label: string;
@@ -36,13 +34,10 @@ export function GuideHero({
   href: string;
   primary?: string;
   cta?: string;
-  panel?: ReactNode;
   example?: ReactNode;
-  outcomes?: readonly string[];
-  service?: boolean;
 }) {
   return (
-    <section className={`${scene === "rankings" ? "shop-guide sg-hero sg-rankings" : "shop-guide sg-hero sg-photo"}${service ? " sg-service-hero" : ""}${panel ? " sg-form-hero" : ""}`}>
+    <section className={scene === "rankings" ? "shop-guide sg-hero sg-rankings" : "shop-guide sg-hero sg-photo"}>
       <div className="sg-wrap">
       <div className="sg-split">
         <div>
@@ -55,15 +50,8 @@ export function GuideHero({
             </Link>
             <Link href={href}>{secondary}</Link>
           </div>
-          {service && outcomes && (
-            <nav aria-label="On this service page" className="mt-4 flex flex-wrap gap-x-5 border-t border-rule text-sm font-semibold text-rust underline underline-offset-4">
-              <a className="py-3" href="#scope">Overview</a>
-              {scene !== "rankings" && !panel && <a className="py-3" href="#details">What you get</a>}
-              <a className="py-3" href="#service-faq">Questions</a>
-            </nav>
-          )}
         </div>
-        {panel ?? example ?? (scene === "rankings" ? (
+        {example ?? (scene === "rankings" ? (
           <MapExample />
         ) : (
           <figure className="workPhoto">
@@ -84,13 +72,6 @@ export function GuideHero({
           </figure>
         ))}
       </div>
-      {outcomes && outcomes.length > 0 && (
-        <ul className="sg-outcomes" aria-label="Service highlights">
-          {outcomes.map((outcome) => (
-            <li key={outcome}><IconCheck className="h-4 w-4 shrink-0" />{outcome}</li>
-          ))}
-        </ul>
-      )}
       </div>
     </section>
   );
@@ -101,40 +82,51 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
   const story = stories[item.slug];
   const audit = item.slug === "google-maps" || item.slug === "local-seo";
   return (
-    <>
-      <GuideHero
-        scene={({
-          "google-maps": "rankings",
-          "directory": "map",
-          "local-seo": "mobile",
-          "google-ads": "shop",
-          "ai-search": "job",
-          "web-design": "repair",
-        } as const)[item.slug]}
-        service
-        label={ai ? "AI visibility · Included with Local SEO" : item.title}
-        title={story.hook}
-        copy={ai ? "When drivers ask ChatGPT or Google’s AI answers which auto glass shop to call, does your name come up? Check your visibility for free, then see how we help you improve it." : item.intro}
-        primary={ai ? "#ai-audit" : audit ? "/audit" : "/contact-us#request-call"}
-        cta={audit ? "Get my free Maps audit" : story.action}
-        panel={ai ? (
-          <div id="ai-audit" className="sg-audit-panel" data-clarity-mask="true">
-            <MyWebAuditWidget widgetKey="9ac9e4" badge="Free check" loadingLabel="Loading your AI visibility check…" minHeight={300} compact />
+    <section className={`shop-guide sg-hero sg-service-hero${ai ? " sg-form-hero" : ""}`}>
+      <div className="service-cover">
+        <div className="cover-copy">
+          <div className="sg-label">{item.title}</div>
+          <h1>{story.hook} <span>{story.accent}</span></h1>
+          <p>{item.intro}</p>
+          <div className="sg-actions">
+            <Link className="sg-button" href={ai ? "#ai-audit" : audit ? "/audit" : "/contact-us#request-call"}>
+              {audit ? "Get my free Maps audit" : story.action} →
+            </Link>
+            <Link href={item.tool}>{item.action}</Link>
           </div>
-        ) : undefined}
-        example={ai ? undefined : <ServiceScene kind={item.slug} />}
-        outcomes={outcomes}
-        query={item.search}
-        secondary={item.action}
-        href={item.tool}
-      />
-    </>
+        </div>
+        <ServiceScene kind={item.slug} />
+      </div>
+      {ai && (
+        <div id="ai-audit" className="sg-audit-panel sg-wrap sg-split" data-clarity-mask="true">
+          <div>
+            <div className="sg-label">Included with Local SEO</div>
+            <h2>Check your shop for free</h2>
+            <p>Use the name and website your customers see. Compare the results with the services your team offers on the road and in the bay.</p>
+          </div>
+          <MyWebAuditWidget widgetKey="9ac9e4" badge="Free check" loadingLabel="Loading your AI visibility check…" minHeight={300} compact />
+        </div>
+      )}
+      <div className="sg-wrap cover-index">
+        {outcomes && <ul className="sg-outcomes" aria-label="Service highlights">
+          {outcomes.map((outcome) => (
+            <li key={outcome}><IconCheck className="h-4 w-4 shrink-0" />{outcome}</li>
+          ))}
+        </ul>}
+        <nav aria-label="On this service page">
+          <a href="#example">{item.slug === "google-maps" ? "Try the map" : "See an example"} ↓</a>
+          <a href="#scope">Overview</a>
+          {item.slug !== "google-maps" && !ai && <a href="#details">What you get</a>}
+          <a href="#service-faq">Questions</a>
+        </nav>
+      </div>
+    </section>
   );
 }
 
 export function ServiceProblem({ item, problem }: { item: Path; problem: { title: string; body: string } }) {
   return (
-    <section className="shop-guide service-problem">
+    <section id="example" className="shop-guide service-problem scroll-mt-20">
       <div className="sg-wrap sg-split">
         <div>
           <div className="sg-label">From the driver’s seat</div>
@@ -142,8 +134,7 @@ export function ServiceProblem({ item, problem }: { item: Path; problem: { title
           <p>{problem.body}</p>
           <a href="#scope">See what we change →</a>
         </div>
-        {item.slug === "google-maps" ? <MapExample /> : item.slug === "ai-search"
-          ? <ServiceScene kind={item.slug} /> : <ShopExample kind={item.slug} />}
+        {item.slug === "google-maps" ? <MapExample /> : <DriverExample kind={item.slug} />}
       </div>
     </section>
   );

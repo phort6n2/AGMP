@@ -83,6 +83,12 @@ test("all six service details share the hero, highlights and cross-navigation", 
     assert.match(doc, /class="[^"]*sg-service-hero/);
     assert.match(doc, /class="sg-outcomes"/);
     assert.equal((doc.match(/class="service-scene"/g) ?? []).length, 1, path);
+    assert.ok(doc.includes('src="/story-' + path.split("/").at(-1) + '.webp"'), path);
+    assert.ok(doc.includes('id="example"') && links(doc).includes("#example"), path);
+    if (path !== "/services/google-maps") {
+      assert.equal((doc.match(/class="driver-result"/g) ?? []).length, 2, path);
+      assert.equal((doc.match(/name="scenario"/g) ?? []).length, 2, path);
+    }
     const flow = ["sg-service-hero", "service-problem", 'id="scope"', "service-offer", "service-road", 'id="service-faq"', "brand-close", "sg-service-strip"];
     const offsets = flow.map(marker => doc.indexOf(marker));
     assert.ok(offsets.every((offset, i) => offset >= 0 && (!i || offset > offsets[i-1])), path);
