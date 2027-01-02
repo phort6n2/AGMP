@@ -19,6 +19,9 @@ export function MobileCtaBar() {
   if (pathname === "/rank" || pathname === "/rank/") {
     return <Suspense fallback={null}><DirectoryActions /></Suspense>;
   }
+  if (/^\/services\/(google-ads|web-design|directory)\/?$/.test(pathname)) {
+    return <Actions ai={false} href="/contact-us#request-call" />;
+  }
   return <Actions ai={ai} href={ai ? "#ai-audit" : "/audit"} />;
 }
 
@@ -43,7 +46,7 @@ function Actions({ ai, href }: { ai: boolean; href: string }) {
           href={href}
           className="flex min-h-11 items-center justify-center gap-2 rounded-[7px] bg-amber-500 px-4 py-3 text-sm font-semibold text-ink-950"
         >
-          {ai ? "AI audit" : pathname.startsWith("/services/") ? "Maps audit" : "Free audit"}
+          {href === "/contact-us#request-call" ? "Request a call" : ai ? "AI audit" : pathname.startsWith("/services/") ? "Maps audit" : "Free audit"}
           <IconArrow className="h-4 w-4" />
         </Link>
       </div>

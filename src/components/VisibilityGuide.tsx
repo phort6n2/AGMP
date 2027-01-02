@@ -1,5 +1,5 @@
 import { brandImage } from "@/lib/brand";
-import { ChannelIntro, RelatedServices } from "./ShopGuide";
+import { ChannelIntro, RelatedServices, ServiceOffer, ServiceProblem, ServiceResources } from "./ShopGuide";
 import { CtaBand } from "./CtaBand";
 import { breadcrumbs, jsonLdScript, orgRef } from "@/lib/schema";
 import { site } from "@/lib/site";
@@ -125,6 +125,13 @@ export function VisibilityGuide({ slug }: { slug: Topic }) {
         })}
       />
       <ChannelIntro item={item} outcomes={guide.outcomes} />
+      <ServiceProblem item={item} problem={ai ? {
+        title: "A missing detail can cost you a mobile call",
+        body: "You send a van to the office park every Thursday. If your site only lists the shop address, an AI answer may send a driver to the bay instead. We check what the answer says and which pages it cites.",
+      } : {
+        title: "Your front counter is only one spot on the map",
+        body: "Switch between chip repair, replacement and calibration on this example. A neighborhood where drivers see you for one job can be a blind spot for another.",
+      }} />
       <TopFeatures eyebrow="Included with Local SEO" title={ai ? "What we do to improve AI visibility" : "What’s included in Google Maps marketing"} features={guide.features} />
       {ai && (
         <section id="answer-check" className="scroll-mt-24 border-y border-rule bg-[#fcfaf5] py-12 sm:py-16" aria-labelledby="answer-title">
@@ -149,11 +156,13 @@ export function VisibilityGuide({ slug }: { slug: Topic }) {
         </section>
       )}
       {ai && aiCopy && <AiVisibility copy={aiCopy} showAudit={false} />}
-      <StepsSection title={guide.heading} steps={guide.steps.map(([title, body]) => ({ title, body }))} />
+      <ServiceOffer item={item} />
+      <StepsSection service={slug} title={guide.heading} steps={guide.steps.map(([title, body]) => ({ title, body }))} />
       <FaqSection title={ai ? "AI visibility FAQ" : "Google Maps FAQ"} faqs={faqs} />
+      {ai ? <CtaBand servicePath={path} title="Does AI recommend your shop?" subtitle="Start with the free AI visibility check and see what AI says about your business today." href="#ai-audit" cta="Check My AI Visibility" /> : <CtaBand servicePath={path} />}
+      <ServiceResources item={item} />
       <PlatformBand title={platformTeaser.title} body={platformTeaser.body} cta={platformTeaser.cta} />
       <RelatedServices current={slug} />
-      {ai ? <CtaBand servicePath={path} title="Does AI recommend your shop?" subtitle="Start with the free AI visibility check and see what AI says about your business today." href="#ai-audit" cta="Check My AI Visibility" /> : <CtaBand servicePath={path} />}
     </>
   );
 }

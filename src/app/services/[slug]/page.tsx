@@ -1,9 +1,9 @@
 import { brandImage } from "@/lib/brand";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Container, Eyebrow } from "@/components/ui";
+import { stories } from "@/components/ServiceScene";
 import { CtaBand } from "@/components/CtaBand";
-import { ChannelIntro, RelatedServices } from "@/components/ShopGuide";
+import { ChannelIntro, RelatedServices, ServiceProblem, ServiceOffer, ServiceResources } from "@/components/ShopGuide";
 import { paths } from "@/lib/shop-paths";
 import { AiVisibility } from "@/components/AiVisibility";
 import { AdsLandingPage } from "@/components/AdsLandingPage";
@@ -62,6 +62,7 @@ export default async function ServiceDetailPage({
   const item = paths.find((entry) => entry.slug === slug);
   if (!item) notFound();
 
+  const story = stories[item.slug];
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -112,28 +113,13 @@ export default async function ServiceDetailPage({
       />
       <ChannelIntro item={item} outcomes={s.outcomes} />
 
+      <ServiceProblem item={item} problem={s.problem} />
+
       <TopFeatures
         eyebrow="What matters most"
         title={`What’s included in ${s.name}`}
         features={s.topFeatures}
       />
-
-      {/* Problem */}
-      <section className="border-y border-[#101f36]/10 bg-[#fcfaf5] py-14 sm:py-20">
-        <Container>
-          <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
-            <div>
-              <Eyebrow>The problem</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight text-balance text-[#101f36] sm:text-4xl">
-                {s.problem.title}
-              </h2>
-            </div>
-            <p className="border-l-2 border-[#ff783b] pl-5 text-lg leading-relaxed text-ink-500 sm:pl-7">
-              {s.problem.body}
-            </p>
-          </div>
-        </Container>
-      </section>
 
       {s.aiVisibility && <AiVisibility copy={s.aiVisibility} anchor={slug === "local-seo" ? "ai-search" : undefined} />}
       {s.alwaysOn && <AlwaysOn copy={s.alwaysOn} />}
@@ -142,14 +128,26 @@ export default async function ServiceDetailPage({
 
       <RhythmSection rhythm={s.rhythm} mockups={s.mockups} />
 
+      <ServiceOffer item={item} />
+
+      <StepsSection service={item.slug} steps={s.steps} title={`Getting started with ${s.name}`} />
+
       <IncludedGrid
         title={`Everything in your ${s.name} service`}
         items={s.included}
       />
 
-      <StepsSection steps={s.steps} />
-
       <FaqSection title={`${s.name} FAQ`} faqs={s.faqs} />
+
+      <CtaBand
+        servicePath={"/services/" + slug}
+        title={slug === "ai-search" || slug === "google-maps" ? story.action : "Talk to Matt about " + item.name}
+        subtitle={slug === "ai-search" || slug === "google-maps" ? "Start with your free check or text Matt a question about your results." : "Tell us your town and the kind of work you want more of. We’ll help you choose a first step."}
+        href={slug === "ai-search" ? "#ai-audit" : slug === "google-maps" ? "/audit" : "/contact-us#request-call"}
+        cta={story.action}
+      />
+
+      <ServiceResources item={item} />
 
       <PlatformBand
         title={platformTeaser.title}
@@ -158,7 +156,6 @@ export default async function ServiceDetailPage({
       />
 
       <RelatedServices current={item.slug} />
-      <CtaBand servicePath={"/services/" + slug} />
     </>
   );
 }
