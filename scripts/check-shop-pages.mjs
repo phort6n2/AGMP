@@ -156,6 +156,23 @@ test("guide artwork, sources and complete reading links survive rendering", () =
   }
 });
 
+test("illustrated shop journeys keep their example, section links and next step", () => {
+  for (const [path, scene, action] of [
+    ["/auto-glass-leads-engine", "engine", "/audit"],
+    ["/platform", "portal", "/contact-us?topic=portal#request-call"],
+  ]) {
+    const page = html(path);
+    const hero = page.match(/<section class="shop-guide sg-hero sg-service-hero">[\s\S]*?<\/section>/)?.[0];
+    assert.ok(hero?.includes(`src="/story-${scene}.webp"`), path);
+    assert.equal(page.match(/<h1\b/g)?.length, 1);
+    const targets = links(hero);
+    assert.ok(targets.includes(action) && targets.includes("#example"), path);
+    for (const target of targets.filter(t => t.startsWith("#"))) {
+      assert.equal(page.split(`id="${target.slice(1)}"`).length, 2, path + target);
+    }
+  }
+});
+
 test("call requests offer editable drafts and no booking promise", () => {
   for (const path of ["/about", "/audit", "/platform"]) {
     const topic = path === "/audit" ? "?topic=audit" : path === "/platform" ? "?topic=portal" : "";
