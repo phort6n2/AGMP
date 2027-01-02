@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { summarizeChecks } from "../src/app/tools/shop-checkup/results.ts";
 
-const questions = ["phone", "forms", "mobile", "maps", "directory", "ads"];
+const questions = ["phone", "quote", "forms", "mobile", "maps", "directory", "ads"];
 
 test("skipping everything gives no assurance about the shop", () => {
-  const result = summarizeChecks(questions, Array(6).fill("skip"));
+  const result = summarizeChecks(questions, Array(7).fill("skip"));
   assert.equal(result.title, "All questions skipped");
   assert.equal(result.checked, 0);
   assert.doesNotMatch(result.message, /no problems/i);
@@ -13,11 +13,11 @@ test("skipping everything gives no assurance about the shop", () => {
 });
 
 test("changing an answer removes stale fixes and resetting clears the counts", () => {
-  const answers = ["skip", "fix", "yes", "yes", "fix", "skip"];
+  const answers = ["skip", "skip", "fix", "yes", "yes", "fix", "skip"];
   assert.deepEqual(summarizeChecks(questions, answers).gaps, ["forms", "directory"]);
-  answers[1] = "yes";
+  answers[2] = "yes";
   assert.deepEqual(summarizeChecks(questions, answers).gaps, ["directory"]);
-  answers[4] = "skip";
+  answers[5] = "skip";
   const done = summarizeChecks(questions, answers);
   assert.equal(done.checked, 3);
   assert.match(done.message, /items you checked/);
@@ -28,7 +28,7 @@ test("changing an answer removes stale fixes and resetting clears the counts", (
   assert.equal(reset.title, "Your action list");
 });
 
-test("all 4,096 response combinations keep fixes ordered and count only applicable checks", () => {
+test("all 16,384 response combinations keep fixes ordered and count only applicable checks", () => {
   const options = [undefined, "yes", "fix", "skip"];
   for (let mask = 0; mask < 4 ** questions.length; mask++) {
     const answers = questions.map((_, i) => options[(mask >> (2 * i)) & 3]);

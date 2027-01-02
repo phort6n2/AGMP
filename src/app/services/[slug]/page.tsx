@@ -1,3 +1,4 @@
+import { callHref } from "@/lib/call-topics";
 import { brandImage } from "@/lib/brand";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -143,7 +144,7 @@ export default async function ServiceDetailPage({
         servicePath={"/services/" + slug}
         title={slug === "ai-search" || slug === "google-maps" ? story.action : "Talk to Matt about " + item.name}
         subtitle={slug === "ai-search" || slug === "google-maps" ? "Start with your free check or text Matt a question about your results." : "Tell us your town and the kind of work you want more of. We’ll help you choose a first step."}
-        href={slug === "ai-search" ? "#ai-audit" : slug === "google-maps" ? "/audit" : "/contact-us#request-call"}
+        href={slug === "ai-search" ? "#ai-audit" : slug === "google-maps" ? "/audit" : callHref(slug)}
         cta={story.action}
       />
 

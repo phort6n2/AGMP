@@ -4,15 +4,22 @@ https://autoglassmarketingpros.com/services/ai-search#answer-check
 Copy this blank record for each check. Keep it with your shop notes.
 Use public shop information only. Leave out customer details.
 
-01  ASK
+01  ASK TWO QUESTIONS IN SEPARATE NEW CHATS
 Date and location of check:
 Assistant or search product:
 Town and job type:
-Exact question:
-Try "Can [shop] repair a chip at my office in [town]?"
+Model or search mode, if shown:
+A. Discovery — "Which shops repair windshield chips at offices in [town]?"
+B. Accuracy — "Can [shop] repair a chip at my office in [town]?"
+Use the same job and town each time. Save your exact wording. Run each
+question in a new chat so naming your shop does not influence discovery.
+Repeat each question the same number of times. Record each attempt.
 
 02  VERIFY
-Answer summary:
+Question A or B and attempt number:
+Answer summary, or no answer:
+Which shops were recommended, if any?
+Did the recommendation match the job and town?
 Shop mentioned? Yes / No
 Shop website linked? Yes / No
 Source URLs cited, or none:
@@ -27,6 +34,12 @@ Repeat the same question in a new conversation. What changed?
 
 04  MEASURE SEPARATELY
 Reporting period:
+Discovery — relevant recommendations of your shop / all A attempts:
+Accuracy — correct descriptions of your service / all B attempts:
+Record no answers separately and include them in the attempt counts.
+Example only. Two relevant recommendations in five A attempts means
+2/5 for discovery, even if all five B answers described your shop correctly.
+These small samples describe your checks only.
 Visits from the assistant, if measurable:
 Qualified inquiries from those visits, if known:
 Bookings from those inquiries, if known:

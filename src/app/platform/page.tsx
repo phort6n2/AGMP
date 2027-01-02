@@ -1,3 +1,4 @@
+import { callHref } from "@/lib/call-topics";
 import { brandImage } from "@/lib/brand";
 import { orgRef, websiteRef } from "@/lib/schema";
 import Link from "next/link";
@@ -104,7 +105,7 @@ export default function PlatformPage() {
                   Text us
                 </a>
               </div>
-              <Link href="/contact-us#request-call" className="mt-3 inline-flex min-h-11 items-center font-semibold text-rust underline underline-offset-4">Request a 30-minute call →</Link>
+              <Link href={callHref("portal")} className="mt-3 inline-flex min-h-11 items-center font-semibold text-rust underline underline-offset-4">Request a 30-minute call →</Link>
             </div>
             <div className="min-w-0">
               <Mockup kind="portal" caption="Illustrative: the Leads tab with demo leads." />

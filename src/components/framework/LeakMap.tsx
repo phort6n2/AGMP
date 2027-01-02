@@ -11,7 +11,8 @@ export function LeakMap() {
       {leaks.map((leak) => (
         <div
           key={leak.title}
-          className="glass-card group relative overflow-hidden rounded-xl p-6"
+          id={leak.stat === "Insurance" ? "insurance-answer" : undefined}
+          className="glass-card scroll-mt-24 group relative overflow-hidden rounded-xl p-6"
         >
           {/* leak indicator */}
           <span className="absolute right-5 top-5 h-2 w-2 rounded-full bg-amber-500/70" />

@@ -95,7 +95,7 @@ test("all six service details share the hero, highlights and cross-navigation", 
     if (path === "/services/google-maps") assert.match(doc, /class="mapQueries"/);
     const hero = doc.match(/<section class="[^"]*sg-service-hero[^"]*">[\s\S]*?<\/section>/)?.[0];
     const goal = path === "/services/ai-search" ? "#ai-audit"
-      : ["/services/local-seo", "/services/google-maps"].includes(path) ? "/audit" : "/contact-us#request-call";
+      : ["/services/local-seo", "/services/google-maps"].includes(path) ? "/audit" : "/contact-us?topic=" + path.slice(10) + "#request-call";
     assert.equal(links(hero)[0], goal, path);
     assert.equal(links(doc.slice(doc.indexOf("data-mobile-actions")))[1], goal, path);
     const section = doc.match(/<section class="shop-guide sg-related">([\s\S]*?)<\/section>/);
@@ -158,7 +158,8 @@ test("guide artwork, sources and complete reading links survive rendering", () =
 
 test("call requests offer editable drafts and no booking promise", () => {
   for (const path of ["/about", "/audit", "/platform"]) {
-    assert.ok(links(html(path)).includes("/contact-us#request-call"));
+    const topic = path === "/audit" ? "?topic=audit" : path === "/platform" ? "?topic=portal" : "";
+    assert.ok(links(html(path)).includes("/contact-us" + topic + "#request-call"));
   }
   const section = html("/contact-us").split('id="request-call"')[1].split("</section>")[0];
   const drafts = links(section).map(href => new URL(href));

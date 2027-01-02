@@ -39,7 +39,7 @@ export function CtaBand({
               </a>
             </div>
             <p className="mt-5 text-sm text-ink-200">
-              {href === "#ai-audit" ? "Included with Local SEO. You can try the check for free." : href === "/contact-us#request-call" ? "Choose text or email to request a call with Matt." : "The free audit covers your Google Business Profile and local Maps rankings."}
+              {href === "#ai-audit" ? "Included with Local SEO. You can try the check for free." : href.endsWith("#request-call") ? "Choose text or email to request a call with Matt." : "The free audit covers your Google Business Profile and local Maps rankings."}
             </p>
           </div>
         </div>
