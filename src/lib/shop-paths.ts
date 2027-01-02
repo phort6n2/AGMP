@@ -95,6 +95,8 @@ export function contactSms(pathname: string) {
   const item = paths.find(({ slug }) => page === "/services/" + slug);
   if (item) return topicSms(serviceTopic(item));
   if (page === calculator) return topicSms("my Google Ads budget");
+  if (page === "/platform") return topicSms("setting up my shop portal");
+  if (page === engine) return topicSms("tracking inquiries through to booked jobs");
   return site.smsHref;
 }
 

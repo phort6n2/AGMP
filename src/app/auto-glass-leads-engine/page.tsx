@@ -1,7 +1,7 @@
 import { JobScene } from "@/components/ShopScenes";
 import { brandImage } from "@/lib/brand";
 import Link from "next/link";
-import { GuideHero } from "@/components/ShopGuide";
+import { ShopJourneyHero } from "@/components/ShopJourneyHero";
 import { CtaBand } from "@/components/CtaBand";
 import { site } from "@/lib/site";
 import { breadcrumbs, jsonLdScript, orgRef } from "@/lib/schema";
@@ -61,21 +61,27 @@ export default function Page() {
           ],
         })}
       />
-      <GuideHero
-        label="Marketing for independent shops"
-        title={title}
-        copy="A driver searches for a replacement. Your phone rings while you’re on an install. What happens next? We connect the ads, local search, website and follow-up so your team can see which inquiries turn into scheduled work."
-        scene="job"
-        query="Can you replace my windshield and calibrate the camera?"
-        href="#example"
-        secondary="Follow one job"
+      <ShopJourneyHero
+        kind="engine"
+        label={title}
+        headline="From first search"
+        accent="to booked job."
+        intro="Which searches put a car in your bay? We connect your ads, local search and website to your shop portal so you can see which inquiries your team turns into booked work."
+        href="/audit"
+        action="Get my free Maps audit"
+        example="Follow one job"
+        outcomes={[
+          "Reach drivers in your service area",
+          "Collect vehicle details before the quote",
+          "Follow up on missed tracking calls",
+          "Compare leads with jobs you record",
+        ]}
+        jumps={[["#example", "The driver’s route"], ["#callback", "The callback"], ["#next-step", "Where to start"]]}
       />
-      <section className="shop-guide sg-strip">
+      <section id="example" className="shop-guide sg-strip scroll-mt-24">
         <div className="sg-wrap">
-          <h2>From the first search to the schedule</h2>
-          <p>
-            Follow one example from a driver’s search to a confirmed appointment.
-          </p>
+          <div className="sg-label">Example job · windshield replacement</div>
+          <h2>“Can you replace my windshield and calibrate the camera?”</h2>
           <div className="sg-steps sg-journey">
             {journey.map(([n, name, body, href, link]) => (
               <article key={n}>
@@ -89,11 +95,11 @@ export default function Page() {
           </div>
         </div>
       </section>
-      <section className="shop-guide">
+      <section id="callback" className="shop-guide scroll-mt-24">
         <div className="sg-wrap sg-split">
           <div>
-            <div className="sg-label" id="example">
-              Example job · windshield replacement
+            <div className="sg-label">
+              The callback
             </div>
             <h2>The glass is only part of the quote.</h2>
             <p>
@@ -107,7 +113,7 @@ export default function Page() {
               only when the driver agrees.
             </p>
           </div>
-          <div className="sg-note">
+          <div className="sg-note scroll-mt-24" id="next-step">
             <h3>What would you change next month?</h3>
             <details>
               <summary>Too few replacement requests</summary>
@@ -133,7 +139,12 @@ export default function Page() {
           </div>
         </div>
       </section>
-      <CtaBand />
+      <CtaBand
+        servicePath={engine}
+        title="Can nearby drivers find your shop?"
+        cta="Get my free Maps audit"
+        subtitle="Start with the first step in a driver’s search. Check where your shop appears on Google Maps."
+      />
     </>
   );
 }

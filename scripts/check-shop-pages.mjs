@@ -122,8 +122,8 @@ test("AI visibility has exactly one inline audit in its hero and no competing mo
 });
 
 test("service texts identify the topic without forwarding user inputs", () => {
-  const topics = ["Google Ads", "Local SEO", "Web design", "a directory listing", "Google Maps", "AI search", "my Google Ads budget"];
-  const destinations = [...pages.filter(path => path.startsWith("/services/")), "/tools/auto-glass-lead-calculator"];
+  const topics = ["Google Ads", "Local SEO", "Web design", "a directory listing", "Google Maps", "AI search", "my Google Ads budget", "setting up my shop portal", "tracking inquiries through to booked jobs"];
+  const destinations = [...pages.filter(path => path.startsWith("/services/")), "/tools/auto-glass-lead-calculator", "/platform", "/auto-glass-leads-engine"];
   assert.equal(destinations.length, topics.length);
   for (const [index, path] of destinations.entries()) {
     const drafts = links(html(path)).filter(href => href.startsWith("sms:")).map(href => new URL(href));
@@ -152,6 +152,23 @@ test("guide artwork, sources and complete reading links survive rendering", () =
     }
     for (const block of post.body.filter(b => b.type === "source")) {
       assert.ok(block.href.startsWith("https://") && links(main).includes(block.href), block.href);
+    }
+  }
+});
+
+test("illustrated shop journeys keep their example, section links and next step", () => {
+  for (const [path, scene, action] of [
+    ["/auto-glass-leads-engine", "engine", "/audit"],
+    ["/platform", "portal", "/contact-us?topic=portal#request-call"],
+  ]) {
+    const page = html(path);
+    const hero = page.match(/<section class="shop-guide sg-hero sg-service-hero">[\s\S]*?<\/section>/)?.[0];
+    assert.ok(hero?.includes(`src="/story-${scene}.webp"`), path);
+    assert.equal(page.match(/<h1\b/g)?.length, 1);
+    const targets = links(hero);
+    assert.ok(targets.includes(action) && targets.includes("#example"), path);
+    for (const target of targets.filter(t => t.startsWith("#"))) {
+      assert.equal(page.split(`id="${target.slice(1)}"`).length, 2, path + target);
     }
   }
 });

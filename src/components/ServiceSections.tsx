@@ -159,6 +159,7 @@ export function IncludedGrid({
 }
 
 const routeIcons = {
+  portal: [IconPhone, IconMessage, IconList, IconChart],
   "google-ads": [IconSearch, IconTarget, IconLayout, IconChart],
   "web-design": [IconList, IconLayout, IconMap, IconMessage],
   "local-seo": [IconLayout, IconSearch, IconShield, IconChart],

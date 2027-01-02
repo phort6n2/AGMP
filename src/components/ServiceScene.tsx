@@ -48,7 +48,7 @@ export const stories = {
   },
 } as const;
 
-export function ServiceScene({ kind }: { kind: Service }) {
+export function ServiceScene({ kind }: { kind: Service | "engine" | "portal" }) {
   return (
     <figure className="service-scene" data-service={kind}>
       <Image priority unoptimized width={1536} height={1024} src={"/story-" + kind + ".webp"} alt="" />

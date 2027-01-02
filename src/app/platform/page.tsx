@@ -1,11 +1,13 @@
 import { callHref } from "@/lib/call-topics";
+import { contactSms } from "@/lib/shop-paths";
 import { brandImage } from "@/lib/brand";
 import { orgRef, websiteRef } from "@/lib/schema";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Container, Button, Badge, Eyebrow } from "@/components/ui";
+import { Container, Eyebrow } from "@/components/ui";
 import { CtaBand } from "@/components/CtaBand";
-import { IconArrow, IconCheck, IconMessage, iconMap } from "@/components/Icons";
+import { IconArrow, IconMessage, iconMap } from "@/components/Icons";
+import { ShopJourneyHero } from "@/components/ShopJourneyHero";
 import { Mockup } from "@/components/Mockups";
 import {
   TopFeatures,
@@ -72,74 +74,57 @@ export default function PlatformPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
 
-      <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40">
-        <Container className="relative">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-            <div>
-              <Badge>Comes with every service</Badge>
-              <h1 className="brand-title mt-6">
-                {p.hero}
-              </h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-copy">
-                {p.heroSub}
-              </p>
-              <ul className="mt-6 space-y-2.5">
-                {p.outcomes.map((o) => (
-                  <li key={o} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal/15 text-emerald-800">
-                      <IconCheck className="h-3.5 w-3.5" />
-                    </span>
-                    <span className="text-copy">{o}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                <Button href="/audit" size="lg" withArrow>
-                  {site.ctaText}
-                </Button>
-                <a
-                  href={site.smsHref}
-                  className="inline-flex items-center justify-center gap-2 rounded-[7px] border border-shop px-6 py-3.5 text-base font-medium text-copy transition-colors hover:border-rust hover:text-rust"
-                >
-                  <IconMessage className="h-5 w-5 text-rust" />
-                  Text us
-                </a>
-              </div>
-              <Link href={callHref("portal")} className="mt-3 inline-flex min-h-11 items-center font-semibold text-rust underline underline-offset-4">Request a 30-minute call →</Link>
-            </div>
-            <div className="min-w-0">
-              <Mockup kind="portal" caption="Illustrative: the Leads tab with demo leads." />
-              <p className="mx-auto mt-2 max-w-sm text-center text-sm text-copy">A missed call stays an inquiry until your team calls back, confirms a time and marks the job booked.</p>
+      <ShopJourneyHero
+        kind="portal"
+        label="Your shop portal · Included with every service"
+        headline="See who needs"
+        accent="a callback."
+        intro={p.heroSub}
+        href={callHref("portal")}
+        action="Request a 30-minute call"
+        example="See the inbox"
+        outcomes={p.outcomes}
+        jumps={[["#scope", "Portal features"], ["#details", "What you get"], ["#service-faq", "Questions"]]}
+      />
+
+      <section id="example" className="shop-guide service-problem scroll-mt-24">
+        <div className="sg-wrap sg-split">
+          <div>
+            <div className="sg-label">A missed call during an install</div>
+            <h2>{p.problem.title}</h2>
+            <p>{p.problem.body}</p>
+            <a href={contactSms("/platform")} className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-rust">
+              <IconMessage className="h-5 w-5" /> Text us about your setup
+            </a>
+          </div>
+          <div className="min-w-0">
+            <Mockup kind="portal" caption="Illustrative: the Leads tab with demo leads." />
+            <div className="sg-note mt-5">
+              <h3>What happens after a missed call?</h3>
+              <details>
+                <summary>The driver answers your callback</summary>
+                <p>Check which glass broke, confirm the vehicle and offer a time. Mark the job booked once the driver accepts.</p>
+              </details>
+              <details>
+                <summary>You get voicemail</summary>
+                <p>Leave your shop name and a callback number. Keep the inquiry open so the next shift knows to try again.</p>
+              </details>
             </div>
           </div>
-        </Container>
+        </div>
       </section>
+
+      <StepsSection service="portal" steps={p.steps} title="How a lead reaches you" />
 
       <TopFeatures
         eyebrow="What matters most"
-        title="The four things your shop portal does for you"
+        title="Four ways your team can use the portal"
         features={p.topFeatures}
       />
-
-      <section className="py-16">
-        <Container>
-          <div className="mx-auto max-w-3xl text-center">
-            <Eyebrow>The problem</Eyebrow>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-shop sm:text-4xl">
-              {p.problem.title}
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-copy">
-              {p.problem.body}
-            </p>
-          </div>
-        </Container>
-      </section>
 
       <RhythmSection rhythm={p.rhythm} mockups={["alert", "coaching", "report"]} />
 
       <IncludedGrid title="Everything in your shop portal" items={p.included} />
-
-      <StepsSection steps={p.steps} title="How a lead reaches you" />
 
       <FaqSection title="Shop portal FAQ" faqs={p.faqs} />
 
@@ -151,7 +136,7 @@ export default function PlatformPage() {
               Every service feeds the same portal
             </h2>
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((o) => {
               const OIcon = iconMap[o.icon as keyof typeof iconMap];
               return (
@@ -175,7 +160,12 @@ export default function PlatformPage() {
         </Container>
       </section>
 
-      <CtaBand />
+      <CtaBand
+        servicePath="/platform"
+        title="How visible is your shop on Google Maps?"
+        cta="Get my free Maps audit"
+        subtitle="Check your local visibility for free. For questions about connecting your shop’s calls and forms, text us."
+      />
     </>
   );
 }
