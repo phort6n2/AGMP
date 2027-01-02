@@ -14,6 +14,7 @@ export type Article = {
   keywords?: string[];
   /** Empty when the feed supplies no usable publication date. */
   date: string;
+  updated?: string;
   readingTime: string;
   image?: string;
   relatedService?: { slug: string; anchor: string };

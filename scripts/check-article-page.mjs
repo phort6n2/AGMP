@@ -26,7 +26,7 @@ for (const required of [
   'const image = post.image && !post.image.endsWith(".svg") ? { url: post.image, alt: post.title } : brandImage;',
   'publishedTime: post.date || undefined',
   'datePublished: post.date || undefined',
-  'dateModified: post.date || undefined',
+  'dateModified: post.updated || post.date || undefined',
   'aria-label="Breadcrumb"',
   '{date && <time dateTime={date}>{formatDate(date)}</time>}',
   '<ArticleTiming date={post.date} readingTime={post.readingTime} />',

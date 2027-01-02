@@ -42,7 +42,11 @@ for (const path of pages) {
     assert.ok(links(doc).includes("/audit"));
     for (const href of links(doc).filter((link) => link.startsWith("/"))) {
       const { pathname } = new URL(href, site.url);
-      assert.ok(pathname === "/" || urls.includes(site.url + pathname), href);
+      if (pathname === "/ai-answer-check.txt") {
+        assert.match(readFileSync(new URL("../public/ai-answer-check.txt", import.meta.url), "utf8"), /Source URLs cited/);
+      } else {
+        assert.ok(pathname === "/" || urls.includes(site.url + pathname), href);
+      }
     }
   });
 }
@@ -108,6 +112,11 @@ test("service texts identify the topic without forwarding user inputs", () => {
     const drafts = links(html(path)).filter(href => href.startsWith("sms:")).map(href => new URL(href));
     const draft = drafts.find(url => url.searchParams.get("body")?.includes(topics[index]));
     assert.ok(draft, path);
+    assert.ok(drafts.length >= (path.startsWith("/services/") ? 5 : 4) && drafts.every(link => link.href === draft.href), path);
+    if (path.startsWith("/services/")) {
+      const subject = "Shop question about " + topics[index];
+      assert.ok(links(html(path)).includes("mailto:" + site.email + "?subject=" + encodeURIComponent(subject)), path);
+    }
     assert.equal(draft.pathname, new URL(site.smsHref).pathname);
     assert.equal(draft.searchParams.get("body"), "Hi Matt, I’d like help with " + topics[index] + ". My shop and city are ");
   }

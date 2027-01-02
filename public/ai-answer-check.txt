@@ -1,0 +1,34 @@
+AUTO GLASS MARKETING PROS  /  AI ANSWER CHECK
+https://autoglassmarketingpros.com/services/ai-search#answer-check
+
+Copy this blank record for each check. Keep it with your shop notes.
+Use public shop information only. Leave out customer details.
+
+01  ASK
+Date and location of check:
+Assistant or search product:
+Town and job type:
+Exact question:
+Try "Can [shop] repair a chip at my office in [town]?"
+
+02  VERIFY
+Answer summary:
+Shop mentioned? Yes / No
+Shop website linked? Yes / No
+Source URLs cited, or none:
+What does dispatch actually offer?
+Which detail was correct, missing or wrong?
+
+03  ACT
+First page or listing to fix:
+Change, owner and date:
+Next check date:
+Repeat the same question in a new conversation. What changed?
+
+04  MEASURE SEPARATELY
+Reporting period:
+Visits from the assistant, if measurable:
+Qualified inquiries from those visits, if known:
+Bookings from those inquiries, if known:
+Use "unknown" when you cannot trace the source. A mention alone
+does not show that a driver visited, called or booked.

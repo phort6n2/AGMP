@@ -126,8 +126,8 @@ export const servicesContent: Record<string, ServiceContent> = {
         "body": "We get relevant websites to link to yours, and your monthly report shows the links earned and how many sites they came from."
       },
       {
-        "title": "Pages for every service and town",
-        "body": "When we host your site, you get a page for each service you sell and each town you serve, and a town page stays out of Google until it has real local detail."
+        "title": "Service pages and local coverage",
+        "body": "When we host your site, we prepare pages for each service and town. We group towns with the same offer on a service area page until there’s a useful difference to explain, like a regular van day or a drop-off location."
       },
       {
         "title": "The monthly report",
@@ -171,7 +171,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "q": "What if I only do mobile service?",
-        "a": "That works. Your business record is set up for the area you serve, and nothing we build claims a storefront you don't have. When we host your site, you get a mobile-service page and a page for each town you cover."
+        "a": "That works. Your business record is set up for the area you serve, and nothing we build claims a storefront you don't have. When we host your site, the mobile service page lists the towns you cover. A town gets its own page in search when it has useful local details."
       },
       {
         "q": "Do you need my Google Business Profile?",
@@ -187,7 +187,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "q": "Do I need you to host my website?",
-        "a": "No. We publish articles to the site you have and add your business details to its code there. If we host your site, you also get a page for every service you sell and every town you serve."
+        "a": "No. We publish articles to the site you have and add your business details to its code there. If we host your site, we also prepare service and town pages. We keep town pages out of search until they offer useful local details."
       },
       {
         "q": "Is there a contract, and what do I keep if I leave?",
@@ -423,7 +423,7 @@ export const servicesContent: Record<string, ServiceContent> = {
     "outcomes": [
       "A site built from your real shop",
       "A quote form that takes a damage photo",
-      "A page for every service and town",
+      "Service pages and local coverage",
       "Connected forms and configurable alerts"
     ],
     "problem": {
@@ -442,9 +442,9 @@ export const servicesContent: Record<string, ServiceContent> = {
         "why": "You see the damage before you call back, so you know what you're quoting before you pick up the phone."
       },
       {
-        "title": "Pages for every service and town",
-        "what": "You get a page for each service you sell and each town you serve, with your business, hours, services, areas served and FAQ coded in so Google reads them correctly.",
-        "why": "Each page is about one service or one town, the way drivers search, and a town page with too little local detail stays out of Google until it has some."
+        "title": "Service pages and local coverage",
+        "what": "We prepare a page for each service and town. We include your hours, services, coverage and common questions in the page and its structured data.",
+        "why": "Towns with the same offer share a service area page. We keep a separate town page out of search until it answers a local question, like when the van visits or where to drop off a car."
       },
       {
         "title": "Connected lead sources in your portal",
@@ -514,7 +514,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "title": "We build your pages",
-        "body": "A page for each service and town, your warranty in your words, your colors, and a quote form on every page. Any section with nothing true to say is left out."
+        "body": "We build service pages in your colors, explain your warranty and add a quote form to every page. Any section with nothing true to say is left out."
       },
       {
         "title": "We map your old addresses",
@@ -532,7 +532,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "q": "Does the website include SEO?",
-        "a": "It includes the structure Google needs: a page for every service and town you serve, with your business, hours, services, areas served and FAQ coded in for Google to read. Ongoing work on your rankings, like directory listings, links and articles, is our Local SEO service."
+        "a": "We include service pages and structured business details. Town pages stay out of search until they offer distinct local information. Ongoing work on your rankings, like directory listings, links and articles, is our Local SEO service."
       },
       {
         "q": "Do I have to write anything?",
@@ -552,7 +552,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "q": "Does it work for mobile-only shops?",
-        "a": "Yes. If you don't have a storefront, the site never claims one. You get a mobile-service page and a page for each town you cover, and the quote form takes the customer's ZIP or postal code and a photo of the damage."
+        "a": "Yes. If you don't have a storefront, the site never claims one. Your mobile service page lists the towns you cover. The quote form takes the customer's ZIP or postal code and a photo of the damage."
       },
       {
         "q": "How do leads reach me?",

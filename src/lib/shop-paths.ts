@@ -1,4 +1,4 @@
-import { site } from "./site";
+import { site, topicSms } from "./site";
 
 export const calculator = "/tools/auto-glass-lead-calculator";
 export const checkup = "/tools/shop-checkup";
@@ -85,6 +85,18 @@ export const paths = [
     action: "Explore the directory case study",
   },
 ] as const;
+
+export function serviceTopic(item: (typeof paths)[number]) {
+  return item.slug === "directory" ? "a directory listing" : item.name;
+}
+
+export function contactSms(pathname: string) {
+  const page = pathname.replace(/\/$/, "");
+  const item = paths.find(({ slug }) => page === "/services/" + slug);
+  if (item) return topicSms(serviceTopic(item));
+  if (page === calculator) return topicSms("my Google Ads budget");
+  return site.smsHref;
+}
 
 export function directoryLink(path: "/directory" | "/directory/search" | "/directory/claim") {
   const url = new URL(path, site.directory.url);

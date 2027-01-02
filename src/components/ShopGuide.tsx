@@ -5,8 +5,8 @@ import { MyWebAuditWidget } from "./MyWebAuditWidget";
 import { IconCheck } from "./Icons";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { topicSms } from "@/lib/site";
-import { directoryLink, engine, paths } from "@/lib/shop-paths";
+import { site, topicSms } from "@/lib/site";
+import { directoryLink, engine, paths, serviceTopic } from "@/lib/shop-paths";
 import "./shop-guide.css";
 
 type Path = (typeof paths)[number];
@@ -55,7 +55,14 @@ export function GuideHero({
               {cta} →
             </Link>
             <Link href={href}>{secondary}</Link>
-            {topic && <a href={topicSms(topic)}>Text Matt about {topic}</a>}
+            {topic && (
+              <div className="flex w-full flex-wrap items-center gap-x-5 text-sm">
+                <a href={topicSms(topic)}>Text Matt about {topic}</a>
+                <a href={"mailto:" + site.email + "?subject=" + encodeURIComponent("Shop question about " + topic)}>
+                  Email Matt<span className="sr-only"> about {topic}</span>
+                </a>
+              </div>
+            )}
           </div>
           {service && outcomes && (
             <nav aria-label="On this service page" className="mt-4 flex flex-wrap gap-x-5 border-t border-rule text-sm font-semibold text-rust underline underline-offset-4">
@@ -117,7 +124,7 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
         copy={ai ? "When drivers ask ChatGPT or Google’s AI answers which auto glass shop to call, does your name come up? Check your visibility for free, then see how we help you improve it." : item.intro}
         primary={ai ? "#ai-audit" : "/audit"}
         cta={ai ? "Check my AI visibility" : "Get my free Maps audit"}
-        topic={item.slug === "directory" ? "a directory listing" : item.name}
+        topic={serviceTopic(item)}
         panel={ai ? (
           <div id="ai-audit" className="sg-audit-panel" data-clarity-mask="true">
             <MyWebAuditWidget widgetKey="9ac9e4" badge="Free check" loadingLabel="Loading your AI visibility check…" minHeight={300} compact />
@@ -179,7 +186,7 @@ export function ServiceMenu() {
             <Link key={item.slug} href={"/services/" + item.slug}>
               <span>0{i + 1}</span>
               <strong>{item.name}</strong>
-              <span>{item.need}<small className="mt-1 block text-sm text-rust">{({ "google-ads": "Search terms and landing pages", "local-seo": "Pages for your service area", "google-maps": "Weekly visibility grid", "web-design": "Mobile quote form", "ai-search": "AI answer check", directory: "Shop profile" })[item.slug]}</small></span>
+              <span>{item.need}<small className="mt-1 block text-sm text-rust">{({ "google-ads": "Search terms and landing pages", "local-seo": "Pages for your service area", "google-maps": "Weekly grid · Included with Local SEO", "web-design": "Mobile quote form", "ai-search": "Monthly tracking · Included with Local SEO", directory: "Free claim · Partner listing with Local SEO" })[item.slug]}</small></span>
               <b aria-hidden="true">↗</b>
             </Link>
           ))}

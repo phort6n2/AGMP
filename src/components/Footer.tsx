@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { paths, checkup, calculator, engine, caseStudy } from "@/lib/shop-paths";
+import { contactSms, paths, checkup, calculator, engine, caseStudy } from "@/lib/shop-paths";
 import { site } from "@/lib/site";
 import { IconMessage } from "./Icons";
 import { AuditLink } from "./AuditLink";
@@ -66,7 +66,7 @@ export function Footer() {
               Local SEO, Google Ads, websites and your shop portal.
             </p>
             <a
-              href={site.smsHref}
+              href={contactSms(pathname)}
               className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-ink-200 hover:text-white"
             >
               <IconMessage className="h-4 w-4 text-action" />

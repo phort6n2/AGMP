@@ -1,13 +1,15 @@
 import { Button, Container } from "./ui";
-import { site } from "@/lib/site";
+import { contactSms } from "@/lib/shop-paths";
 import { IconMessage } from "./Icons";
 
 export function CtaBand({
-  title = "Get your free audit",
+  servicePath = "",
+  title = servicePath ? "Get your free Maps audit" : "Get your free audit",
   href = "/audit",
-  cta = "Get Your Free Audit",
+  cta = servicePath ? "Get my free Maps audit" : "Get Your Free Audit",
   subtitle = "Start with a free audit to see where your shop stands. Or text us and we'll take it from there.",
 }: {
+  servicePath?: string;
   title?: string;
   href?: string;
   cta?: string;
@@ -29,7 +31,7 @@ export function CtaBand({
                 {cta}
               </Button>
               <a
-                href={site.smsHref}
+                href={contactSms(servicePath)}
                 className="inline-flex items-center gap-2 text-base font-medium text-ink-100 hover:text-white"
               >
                 <IconMessage className="h-5 w-5 text-action" />
