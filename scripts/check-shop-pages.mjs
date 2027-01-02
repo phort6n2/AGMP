@@ -122,8 +122,8 @@ test("AI visibility has exactly one inline audit in its hero and no competing mo
 });
 
 test("service texts identify the topic without forwarding user inputs", () => {
-  const topics = ["Google Ads", "Local SEO", "Web design", "a directory listing", "Google Maps", "AI search", "my Google Ads budget"];
-  const destinations = [...pages.filter(path => path.startsWith("/services/")), "/tools/auto-glass-lead-calculator"];
+  const topics = ["Google Ads", "Local SEO", "Web design", "a directory listing", "Google Maps", "AI search", "my Google Ads budget", "setting up my shop portal", "tracking inquiries through to booked jobs"];
+  const destinations = [...pages.filter(path => path.startsWith("/services/")), "/tools/auto-glass-lead-calculator", "/platform", "/auto-glass-leads-engine"];
   assert.equal(destinations.length, topics.length);
   for (const [index, path] of destinations.entries()) {
     const drafts = links(html(path)).filter(href => href.startsWith("sms:")).map(href => new URL(href));

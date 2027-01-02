@@ -1,4 +1,5 @@
 import { callHref } from "@/lib/call-topics";
+import { contactSms } from "@/lib/shop-paths";
 import { brandImage } from "@/lib/brand";
 import { orgRef, websiteRef } from "@/lib/schema";
 import Link from "next/link";
@@ -92,7 +93,7 @@ export default function PlatformPage() {
             <div className="sg-label">A missed call during an install</div>
             <h2>{p.problem.title}</h2>
             <p>{p.problem.body}</p>
-            <a href={site.smsHref} className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-rust">
+            <a href={contactSms("/platform")} className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-rust">
               <IconMessage className="h-5 w-5" /> Text us about your setup
             </a>
           </div>
@@ -159,7 +160,12 @@ export default function PlatformPage() {
         </Container>
       </section>
 
-      <CtaBand title="How visible is your shop on Google Maps?" cta="Get my free Maps audit" subtitle="Check your local visibility for free. For questions about connecting your shop’s calls and forms, text us." />
+      <CtaBand
+        servicePath="/platform"
+        title="How visible is your shop on Google Maps?"
+        cta="Get my free Maps audit"
+        subtitle="Check your local visibility for free. For questions about connecting your shop’s calls and forms, text us."
+      />
     </>
   );
 }

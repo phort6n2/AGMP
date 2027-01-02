@@ -139,7 +139,12 @@ export default function Page() {
           </div>
         </div>
       </section>
-      <CtaBand title="Can nearby drivers find your shop?" cta="Get my free Maps audit" subtitle="Start with the first step in a driver’s search. Check where your shop appears on Google Maps." />
+      <CtaBand
+        servicePath={engine}
+        title="Can nearby drivers find your shop?"
+        cta="Get my free Maps audit"
+        subtitle="Start with the first step in a driver’s search. Check where your shop appears on Google Maps."
+      />
     </>
   );
 }
