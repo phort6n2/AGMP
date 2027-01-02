@@ -9,13 +9,13 @@ import { checkup, engine, paths } from "@/lib/shop-paths";
 export const metadata: Metadata = {
   title: "Services: SEO, Google Ads, Web Design & Directory",
   description:
-    "Auto glass marketing services: Local SEO, Google Ads, web design and a Windshield Repair HQ listing, with a shop portal for every lead.",
+    "Auto glass marketing services: Local SEO, Google Ads, web design and a Windshield Repair HQ listing, with a shop portal for connected leads.",
   alternates: { canonical: "/services" },
   openGraph: {
     images: [brandImage],
     title: "Services | Auto Glass Marketing Pros",
     description:
-      "Local SEO, Google Ads, web design and a Windshield Repair HQ listing, with a shop portal for every lead.",
+      "Local SEO, Google Ads, web design and a Windshield Repair HQ listing, with a shop portal for connected leads.",
     url: `${site.url}/services`,
     type: "website",
   },
@@ -53,7 +53,7 @@ export default function ServicesPage() {
         copy="A mobile repair route and a replacement bay need different calls. Choose the part of your marketing that needs work or take the quick self-check below."
         query="mobile repair or in-shop replacement?"
         primary={checkup}
-        cta="Check my shop"
+        cta="Take the self-check"
         href={engine}
         secondary="Explore the Leads Engine"
       />

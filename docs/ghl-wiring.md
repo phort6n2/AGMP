@@ -38,8 +38,7 @@ preference:
 2. **Zapier**: MWA "New Lead" → GHL "Create/Update Contact". Map the utm fields (below).
 3. **Inbound webhook**: point MWA's webhook at a GHL workflow's Inbound Webhook trigger.
 
-Do this for **both** widgets — `925479` (GBP audit) and `f20501` (AI Visibility modal),
-plus `9ac9e4` (inline AI Visibility) if you want it treated separately.
+Check all three placements. Route `925479` to the Business Profile audit. Both `f20501` (modal) and `9ac9e4` (inline) belong to AI Visibility. Verify routing with offline fixtures before any live change.
 
 ### Field mapping
 

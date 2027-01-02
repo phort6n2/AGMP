@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { AuditPriority } from "@/components/AuditPriority";
 import { brandImage } from "@/lib/brand";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import type { Metadata } from "next";
@@ -32,16 +34,16 @@ const steps = [
   {
     n: "02",
     title: "Talk it through on a strategy call",
-    body: "A focused 30-minute phone call, not a video meeting, to walk through the findings and what they mean for your shop. No jargon, no pressure.",
+    body: "If you want to talk it through, spend 30 minutes with Matt on the phone. Bring questions about the jobs you want to book.",
   },
   {
     n: "03",
-    title: "Receive your custom growth plan",
+    title: "Discuss a plan for your shop",
     body: "A clear plan for Local SEO, Google Ads, or both, built around your market, your margins, and your calendar.",
   },
   {
     n: "04",
-    title: "Launch and keep score",
+    title: "If you hire us, track booked work",
     body: "We put it to work and keep score on the only number that matters: paying jobs on your calendar.",
   },
 ];
@@ -87,19 +89,18 @@ export default function AuditPage() {
                 Can local drivers{" "}
                 <span className="text-[#a44012]">find your shop?</span>
               </h1>
-              <p className="mt-4 hidden max-w-md text-xl leading-relaxed text-[#435166] sm:block">See where your shop ranks when drivers search Google Maps for auto glass repair in your service area.</p>
+              <p className="mt-4 max-w-md text-base leading-relaxed text-[#435166] sm:text-xl">We’ll check your Google Business Profile and show where you appear on Google Maps for nearby auto glass searches.</p>
+              <Suspense fallback={null}><AuditPriority /></Suspense>
+              <p className="mt-3 text-sm text-copy">Keep the free audit. A 30-minute call with Matt is optional.</p>
             </div>
 
             <div className="min-w-0">
               <div className="mb-4 text-sm text-copy">
-                <p>Can’t find your shop or load the search? Contact Matt for a free audit.</p>
+                <p>Prefer to ask Matt directly?</p>
                 <div className="mt-1 flex flex-wrap gap-x-5">
-                  <a
-                    href={site.smsHref}
-                    className="inline-flex min-h-11 items-center rounded-sm font-semibold text-rust underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust"
-                  >
-                    Text Matt
-                  </a>
+                  <Suspense fallback={<a className="inline-flex min-h-11 items-center font-semibold text-rust underline" href={site.smsHref}>Text Matt</a>}>
+                    <AuditPriority message />
+                  </Suspense>
                   <a
                     href={`mailto:${site.email}?subject=Free%20shop%20audit%20request`}
                     className="inline-flex min-h-11 items-center rounded-sm font-semibold text-rust underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust"

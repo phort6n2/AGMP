@@ -72,8 +72,8 @@ for (const strong of privacy.matchAll(/<strong\b[^>]*>/g)) {
   assert.match(strong[0], /className="text-shop"/, "privacy: provider name contrast");
 }
 
-assert.match(leadRoute, /const nurture = event\?\.kind === "audit" && event\.isTest !== true;/, "lead route: only non-test audits are eligible for nurture");
-assert.match(leadRoute, /nurture \? forwardToWebhook\(data, event!\) : Promise\.resolve\(false\)/, "lead route: nurture webhook is gated");
+assert.match(leadRoute, /if \(!event \|\| event\.kind === "audit"\) \{\s*const forwarded = event && !event\.isTest && glass\?\.forwarded && glass\.duplicate === false\s*\? await forwardToWebhook\(data, event\)\s*: false;/, "only a fresh non-test audit receipt permits follow-up");
+assert.equal(leadRoute.match(/await forwardToWebhook\(/g)?.length, 1, "one guarded follow-up call");
 assert.match(leadRoute, /forwardToGlassLeads\(event\)/, "lead route: separate GlassLeads delivery");
 assert.match(privacyText, /When automated email follow-up is configured, only non-test audit submissions may be sent to it/, "privacy: limited audit follow-up");
 assert.match(privacyText, /Call-tap, text-tap, and form submission events can be used for measurement and routing as configured\. These events and test audits are excluded from that automated follow-up/, "privacy: distinguishes routing from nurture");

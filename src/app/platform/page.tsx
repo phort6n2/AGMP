@@ -105,10 +105,10 @@ export default function PlatformPage() {
                 </a>
               </div>
             </div>
-            <Mockup
-              kind="portal"
-              caption="Illustrative: the Leads tab with demo leads."
-            />
+            <div className="min-w-0">
+              <Mockup kind="portal" caption="Illustrative: the Leads tab with demo leads." />
+              <p className="mx-auto mt-2 max-w-sm text-center text-sm text-copy">A missed call stays an inquiry until your team calls back, confirms a time and marks the job booked.</p>
+            </div>
           </div>
         </Container>
       </section>

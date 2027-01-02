@@ -61,7 +61,15 @@ const mobile = readFileSync(new URL("../src/components/MobileCtaBar.tsx", import
 assert.match(mobile, /pathname === "\/rank" \|\| pathname === "\/rank\/"/);
 assert.match(mobile, /href=\{rankAuditHref\(query\)\}/);
 
-const prelude = visual.match(/^}\) \{\n([^]*?)\n  return \(/m)?.[1];
+const shared = readFileSync(new URL("../src/components/AuditLink.tsx", import.meta.url), "utf8");
+assert.match(shared, /rankAuditHref\(query\)/);
+assert.match(shared, /pathname === "\/rank" \|\| pathname === "\/rank\/"/);
+for (const [name, count] of [["Navbar", 2], ["Footer", 1]]) {
+  const source = readFileSync(new URL(`../src/components/${name}.tsx`, import.meta.url), "utf8");
+  assert.equal(source.match(/<AuditLink\b/g)?.length, count);
+  assert.doesNotMatch(source, /href="\/audit"/);
+}
+const prelude = visual.replaceAll("\r\n", "\n").match(/^}\) \{\n([^]*?)\n  return \(/m)?.[1];
 assert.ok(prelude, "missing visual fixture source");
 
 const fixture = `

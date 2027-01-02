@@ -45,7 +45,7 @@ export function MapExample() {
         ))}
       </svg>
       <div className="mapKey">{["Top 3","4–10","11+"].map((text,i)=><span key={text}><i style={{background:colors[i]}}/>{text}</span>)}</div>
-      <div role="status"><strong>{ranks.filter(n=>n<=3).length} of 100</strong> locations rank in the top three for {searches[chosen].toLowerCase()} in this example.</div>
+      <div role="status"><strong>{ranks.filter(n=>n<=3).length} of 100</strong> locations rank in the top three for {searches[chosen].toLowerCase()} in this example. Compare the same service across town before choosing an area to work on.</div>
     </figure>
   );
 }

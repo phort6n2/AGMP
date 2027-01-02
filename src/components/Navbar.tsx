@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { nav, site } from "@/lib/site";
-import { Button } from "./ui";
+import { AuditLink } from "./AuditLink";
 import { IconMessage } from "./Icons";
 
 export function Navbar() {
@@ -163,9 +163,9 @@ export function Navbar() {
             <IconMessage className="h-4 w-4 text-[#ff985f]" />
             Text us
           </a>
-          <Button href="/audit" size="md" withArrow>
+          <AuditLink size="md">
             Free Audit
-          </Button>
+          </AuditLink>
         </div>
 
         {/* Mobile toggle */}
@@ -263,9 +263,9 @@ export function Navbar() {
                 <IconMessage className="h-4 w-4 text-[#ff985f]" />
                 Text us at {site.phone}
               </a>
-              <Button href="/audit" size="lg" withArrow className="w-full">
+              <AuditLink size="lg" className="w-full">
                 Get Your Free Audit
-              </Button>
+              </AuditLink>
             </div>
           </div>
         </div>

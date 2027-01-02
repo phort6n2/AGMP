@@ -83,6 +83,7 @@ export default function Calculator() {
 
       <div className="jobResults" role="status" aria-atomic="true">
         <h2>Ad cost per booked job</h2>
+          <small>Ad spend only. Fees and job costs are separate.</small>
         <strong className={cost.length > 9 ? "longCost" : undefined}>{cost}</strong>
         <dl>
           <div>

@@ -16,7 +16,7 @@ test("framework preserves the four stage contract and owner paths", () => {
   );
   assert.equal(new Set(anchors).size, anchors.length, "stage anchors must be unique");
   assert.deepEqual(anchors, ["invisible", "visible", "growing", "dominant"]);
-  assert.match(page, /frameworkStages\.map\(\(stage\) => \(\s*<article\b[^>]*?\bid=\{stage\.name\.toLowerCase\(\)\}/);
+  assert.match(page, /frameworkStages\.map\(\(stage, index\) => \(\s*<article\b[^>]*?\bid=\{stage\.name\.toLowerCase\(\)\}/);
 
   for (const expected of [
     'href="/audit"',

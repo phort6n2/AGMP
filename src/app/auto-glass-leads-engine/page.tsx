@@ -1,3 +1,4 @@
+import { JobScene } from "@/components/ShopScenes";
 import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import { GuideHero } from "@/components/ShopGuide";
@@ -19,22 +20,22 @@ export const metadata = {
 const journey = [
   [
     "01",
-    "Find the right driver",
-    "Start with the jobs your team can take. Use Google Ads to reach people searching now, or build up visibility in local search and Maps for the neighborhoods you serve.",
+    "A driver finds your shop",
+    "They need a windshield replaced and want to know if you handle the camera behind the glass.",
     "/services",
     "Compare services",
   ],
   [
     "02",
-    "Make the quote easy",
-    "Match the page to the glass that broke. Let the driver call or send the vehicle details, location and a photo so the shop can check parts and availability.",
+    "Your team checks fit",
+    "The driver sends a photo, vehicle details and a ZIP code. Your team checks the glass and calibration needs.",
     "/services/web-design",
     "Explore shop websites",
   ],
   [
     "03",
-    "Follow up between jobs",
-    "See calls, texts and forms in your shop portal. Return missed calls, mark what booked and record the value so you can review your month with the team.",
+    "The shop confirms a time",
+    "Your team schedules the replacement in the bay and marks it booked. An unanswered call stays an inquiry.",
     "/platform",
     "See the shop portal",
   ],
@@ -73,12 +74,12 @@ export default function Page() {
         <div className="sg-wrap">
           <h2>From the first search to the schedule</h2>
           <p>
-            We start with your shop’s biggest gap. The services you choose feed the same shop
-            portal.
+            Follow one example from a driver’s search to a confirmed appointment.
           </p>
-          <div className="sg-steps">
+          <div className="sg-steps sg-journey">
             {journey.map(([n, name, body, href, link]) => (
               <article key={n}>
+                <JobScene stage={n} />
                 <div className="sg-label">{n}</div>
                 <h3>{name}</h3>
                 <p>{body}</p>

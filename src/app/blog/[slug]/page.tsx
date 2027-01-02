@@ -241,6 +241,7 @@ export default async function PostPage({
                 </div>
               )}
 
+              <FieldExample slug={post.slug} />
               {/* Contextual internal links — keeps topical relevance flowing to
                   the service and methodology pages this article supports. */}
               {(post.relatedService || post.relatedGuide) && (
@@ -331,5 +332,25 @@ export default async function PostPage({
 
       <CtaBand />
     </>
+  );
+}
+
+const examples = {
+  "rank-in-google-map-pack-auto-glass": ["Check the same search twice", "Try mobile chip repair from two neighborhoods on the same day. Record the search location, service and date. A strong result near the bay can hide a gap at the far end of your route.", "/services/google-maps", "Compare locations on a sample map"],
+  "google-ads-mistakes-auto-glass-shops": ["Which search fits the shop?", "Example search terms for a mobile installer. “Replace my windshield at work” is worth checking against your route. “Windshield glue kit” suggests a parts shopper. Read the search and review the outcome before excluding a term.", "/tools/auto-glass-lead-calculator#budget", "Work out a budget for booked jobs"],
+  "auto-glass-website-that-books-jobs": ["Test a passenger window quote", "On a phone, try to send a photo of the broken door glass, the year and model, which side broke and the ZIP code. Check whether the team has enough detail to look up the part.", "/tools/shop-checkup", "Check the path to a quote"],
+  "invisible-to-fully-booked-framework": ["Pick one stage to work on", "Invisible → Visible → Growing → Dominant. If the phone rings but the bay stays empty, check missed calls and follow-up before adding an advertising campaign.", "/framework", "See the four illustrated stages"],
+  "measure-auto-glass-marketing": ["Example monthly report", "In a sample month, 20 calls include four repeat callers. Of 16 unique inquiries, 12 fit the service area and six schedule work. At $600 in ads, that is $100 per booking. Record completed jobs separately.", "/tools/auto-glass-lead-calculator", "Check your own costs"],
+} as const;
+
+function FieldExample({ slug }: { slug: string }) {
+  if (!Object.hasOwn(examples, slug)) return null;
+  const [title, copy, href, link] = examples[slug as keyof typeof examples];
+  return (
+    <aside className="my-8 border-l-4 border-action bg-wash p-6">
+      <h2 className="font-display text-xl font-bold text-shop">{title}</h2>
+      <p className="my-3 leading-relaxed text-copy">{copy}</p>
+      <Link className="font-semibold text-rust underline" href={href}>{link} →</Link>
+    </aside>
   );
 }

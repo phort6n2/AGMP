@@ -37,7 +37,7 @@ export function CtaBand({
               </a>
             </div>
             <p className="mt-5 text-sm text-ink-200">
-              Month-to-month. No long-term contract.
+              {href === "#ai-audit" ? "Included with Local SEO. You can try the check for free." : "The free audit covers your Google Business Profile and local Maps rankings."}
             </p>
           </div>
         </div>

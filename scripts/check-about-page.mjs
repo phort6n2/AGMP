@@ -40,7 +40,7 @@ test("the founder describes the same first step as the audit page", () => {
   const auditSteps = auditSource.match(/const steps = \[([\s\S]*?)^\];/m)?.[1];
   assert.ok(auditSteps, "missing audit steps");
   assert.match(auditSteps, /^\s*\{\s*n: "01",\s*title: "Get your free marketing audit",\s*body: "We check your Google Business Profile and local map rankings to see where nearby drivers can find your shop\.",\s*\},\s*\{\s*n: "02",\s*title: "Talk it through on a strategy call"/);
-  assert.match(auditSteps, /n: "03",\s*title: "Receive your custom growth plan"/);
+  assert.match(auditSteps, /n: "03",\s*title: "Discuss a plan for your shop"/);
 
   const founder = source.match(/<Eyebrow>Founder-led<\/Eyebrow>[\s\S]*?<\/section>/)?.[0];
   assert.ok(founder, "missing founder section");

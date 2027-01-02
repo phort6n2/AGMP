@@ -1,0 +1,38 @@
+.example, .scene {
+  color: white;
+  background: #101f36;
+  overflow: hidden;
+  border-radius: 8px;
+  margin: 0;
+  width: 100%;
+}
+.example svg, .scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-inter), sans-serif;
+}
+.example figcaption {
+  padding: clamp(16px, 2.2vw, 28px);
+  font-size: 16px;
+  color: #dcecf6;
+  line-height: 1.5;
+}
+.example span {
+  display: block;
+  font-size: 12px;
+  letter-spacing: .1em;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #ff965e;
+}
+.example strong {
+  display: block;
+  font: 700 clamp(19px, 2vw, 24px)/1.25 var(--font-display), sans-serif;
+  color: white;
+  margin: 6px 0 10px;
+}
+.scene {margin-bottom: 18px}
+@media(max-width: 639px) {
+  .example figcaption {font-size: 15px}
+}

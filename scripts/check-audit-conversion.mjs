@@ -7,6 +7,7 @@ import * as attribution from "../src/lib/lead-attribution.ts";
 // Exercise the actual component's event handlers in a small synthetic DOM.
 // Replace only framework imports and provide no network-capable fetch.
 const source = readFileSync(new URL("../src/components/AuditConversion.tsx", import.meta.url), "utf8")
+  .replaceAll("\r\n", "\n")
   .replace(/^import \{[^\n]+\} from "react";\n/m, "")
   .replace(/^import \{[^\n]+\} from "next\/navigation";\n/m, "")
   .replace(/^import Clarity from "@microsoft\/clarity";\n/m, "")

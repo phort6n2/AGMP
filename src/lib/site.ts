@@ -83,13 +83,13 @@ export const nav: NavItem[] = [
       {
         label: "Your Shop Portal",
         href: "/platform",
-        desc: "Every lead and report on your phone",
+        desc: "Connected leads and reports",
       },
     ],
   },
   { label: "Framework", href: "/framework" },
   { label: "About", href: "/about" },
-  { label: "Reviews", href: "/reviews" },
+  { label: "Our work", href: "/reviews" },
   { label: "Resources", href: "/blog" },
   // "Free Audit" is intentionally absent — the navbar renders it as a CTA
   // button beside the nav, so listing it here duplicated the link.
@@ -121,7 +121,7 @@ export const services: Service[] = [
     short: "Search ads in your own account",
     icon: "target",
     tagline: "Built in your own Google Ads account, checked daily.",
-    summary: "We build your campaigns in your own Google Ads account to one standard: calls count only after 60 seconds, settings that waste money are switched off at launch, and the account is checked every day. Calls to your tracking number are recorded and coached, and we send your booked jobs back to Google so it learns which clicks became paying work.",
+    summary: "We build your campaigns in your own Google Ads account to one standard: calls count only after 60 seconds, settings that waste money are switched off at launch, and the account is checked every day. Where enabled, eligible recorded calls receive coaching. Your team can review which inquiries became bookings.",
   },
   {
     slug: "web-design",
@@ -129,7 +129,7 @@ export const services: Service[] = [
     short: "A site built from your material",
     icon: "layout",
     tagline: "Your photos, warranty and reviews, on your own domain.",
-    summary: "We build and host a site with a page for each service you sell and each town you serve, made from your own photos, your warranty and your real Google reviews. Every page has click-to-call and a quote form that takes a damage photo, and every lead lands in your shop portal.",
+    summary: "We build and host a site with a page for each service you sell and each town you serve, made from your own photos, your warranty and your real Google reviews. Every page has click-to-call and a quote form that takes a damage photo, and connected forms send inquiries to your shop portal.",
   },
   {
     slug: "directory",

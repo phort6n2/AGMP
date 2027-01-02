@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { brandImage } from "@/lib/brand";
 import { orgRef } from "@/lib/schema";
 import type { Metadata } from "next";
@@ -233,7 +234,7 @@ export default function FrameworkPage() {
           />
 
           <div className="mt-14 space-y-6">
-            {frameworkStages.map((stage) => (
+            {frameworkStages.map((stage, index) => (
               <article
                 key={stage.n}
                 id={stage.name.toLowerCase()}
@@ -315,6 +316,10 @@ export default function FrameworkPage() {
                         </span>
                       ))}
                     </div>
+                      <Link className="mt-4 inline-block font-semibold text-rust underline underline-offset-4"
+                        href={["/services/google-maps", "/tools/shop-checkup", "/tools/auto-glass-lead-calculator", "/blog/measure-auto-glass-marketing"][index]}>
+                        {["See an example ranking map", "Check where drivers drop out", "Compare job costs", "Review a month of bookings"][index]} →
+                      </Link>
                   </div>
                 </div>
               </article>

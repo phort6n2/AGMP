@@ -46,7 +46,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       "A map of where you rank, every week",
       "Traffic figures from your own Google accounts",
       "A monthly count of AI answers naming you",
-      "Every article listed within a day of publishing"
+      "Published articles appear in your portal within a day"
     ],
     "problem": {
       "title": "Drivers pick a glass shop before they call",
@@ -79,7 +79,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       "intro": "Here is what you see, and when.",
       "daily": [
         "New articles appear in your Work done feed within a day of going live.",
-        "New leads reach you by email and phone alert, text alerts available."
+        "Choose alerts for connected lead sources during setup."
       ],
       "weekly": [
         "A fresh rank map for each of your 4 searches.",
@@ -106,7 +106,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "title": "A Work done feed",
-        "body": "Every article is listed within a day of going live, along with map scans, city pages written and site updates."
+        "body": "Your portal lists each new article within a day of publication, along with map scans, city pages written and site updates."
       },
       {
         "anchor": "google-search",
@@ -191,7 +191,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "q": "Is there a contract, and what do I keep if I leave?",
-        "a": "No long-term contract. It's month-to-month, so the work has to earn the next month. If you leave, you keep it all: the articles on your site, your listings and profiles, and the links built to your shop."
+        "a": "Your agreement sets the service period and cancellation terms. Before you sign, review access to your site, profiles and published work."
       }
     ],
     "alwaysOn": {
@@ -257,13 +257,13 @@ export const servicesContent: Record<string, ServiceContent> = {
     "name": "Google Ads",
     "icon": "target",
     "eyebrow": "Google Ads",
-    "metaDescription": "Google Ads for auto glass shops, built in your own account. Calls to your tracking number recorded and coached. Landing page included.",
+    "metaDescription": "Google Ads for auto glass shops, built in your own account. Coaching on eligible recorded calls. Landing page included.",
     "hero": "Google Ads for auto glass shops, built in your own account",
-    "heroSub": "We set up your ads so Google only counts real calls, quote requests and booked jobs, not hang-ups or wrong numbers. You get a landing page built for the click, calls to your tracking number recorded and coached, and every new lead in your shop portal.",
+    "heroSub": "We set up your ads so Google only counts real calls, quote requests and booked jobs, not hang-ups or wrong numbers. You get a landing page built for the click, coaching on eligible recorded calls and a portal for connected lead sources.",
     "outcomes": [
       "Ads aimed at people physically in your area",
       "A landing page we build and host",
-      "Calls to your tracking number recorded and coached",
+      "Coaching on eligible recorded calls",
       "A monthly report using Google's own figures"
     ],
     "problem": {
@@ -277,8 +277,8 @@ export const servicesContent: Record<string, ServiceContent> = {
         "why": "Google learns from real glass enquiries, not hang-ups and wrong numbers."
       },
       {
-        "title": "Calls recorded, scored and coached",
-        "what": "Every new client gets a tracking number, and calls to it are recorded, transcribed and scored out of 100 with a short note: praise first, then at most one thing to try next time.",
+        "title": "Coaching for eligible calls",
+        "what": "When recording is enabled, eligible tracking calls can be transcribed and scored. Review the coaching note with the person answering the phone.",
         "why": "You hear how your phone gets answered while you're out in the bay, without sitting through hours of recordings."
       },
       {
@@ -297,7 +297,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       "daily": [
         "We check spend, leads counted, disapproved ads, budget limits and call recording.",
         "Each morning we look for budgets that aren't spending.",
-        "New leads reach you by email and phone alert, text alerts available."
+        "Choose alerts for connected lead sources during setup."
       ],
       "weekly": [
         "We read your ads for anything your shop doesn't offer or promise.",
@@ -348,13 +348,13 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "title": "Shop portal and monthly report",
-        "body": "Every new lead lands in your shop portal with email and phone alerts, and your monthly report sits there too, built from Google's own figures."
+        "body": "Your portal brings together connected lead sources and monthly reporting. Alerts depend on your settings."
       }
     ],
     "steps": [
       {
         "title": "Free audit",
-        "body": "We look at your market and any account you run now. You get a recommended ad budget for your area."
+        "body": "The free check covers your Google Business Profile and local Maps rankings. On a follow-up call, we can discuss your market, budget and any account you choose to share."
       },
       {
         "title": "Build in your account",
@@ -380,7 +380,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "q": "Why not send ads to my homepage?",
-        "a": "Your homepage talks to everyone: drivers, fleets, job seekers. The landing page talks to one driver who needs glass work and gives them two things to do: call you, or send a quote request with a photo of the damage. It carries your tracking number, so the calls it brings in are recorded and counted."
+        "a": "Your homepage talks to everyone: drivers, fleets, job seekers. The landing page talks to one driver who needs glass work and gives them two things to do: call you, or send a quote request with a photo of the damage. It carries your tracking number, so you can review tracked calls and check the results when recording is enabled."
       },
       {
         "q": "What happens to the landing page if I cancel?",
@@ -388,7 +388,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "q": "How much should I budget for ads?",
-        "a": "It depends on your market, so we don't put a number on this page. The free audit looks at your area and recommends a budget. One rule we hold to: your daily budget is at least twice the target cost we set for a lead, so Google has room to learn."
+        "a": "Start with the number of jobs you can take and what each leaves after costs. We can discuss a budget on a follow-up call. Separate ad spend from management and setup fees."
       },
       {
         "q": "Whose account do the ads run in?",
@@ -396,11 +396,11 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "q": "How will I know it's working?",
-        "a": "Every new lead shows up in your shop portal, with forms, calls and texts in one list. You mark the jobs you booked and what they were worth. The monthly report puts Google's own figures next to those booked jobs, and you can play your recorded calls and read their scores."
+        "a": "Your portal shows connected forms, tracking calls and texts. You mark the jobs you booked and what they were worth. The monthly report puts Google's own figures next to those booked jobs, and you can play your recorded calls and read their scores."
       },
       {
         "q": "Do you record my calls?",
-        "a": "Calls to your tracking number are recorded and transcribed. Each one gets a score and a short coaching note, so you hear how the phone was answered and get one thing to try next time. Booked calls are never scored under 80, and calls that only ask a question aren't graded as sales calls."
+        "a": "Depending on your setup, eligible recorded calls can receive a score and a coaching note. Compare the call with the outcome your team recorded."
       },
       {
         "q": "What do I have to do?",
@@ -408,7 +408,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "q": "Is there a long contract?",
-        "a": "No. Google Ads management is month-to-month."
+        "a": "Your agreement specifies the term and cancellation process. Ask us to walk through both before you sign."
       }
     ]
   },
@@ -417,14 +417,14 @@ export const servicesContent: Record<string, ServiceContent> = {
     "name": "Web Design",
     "icon": "layout",
     "eyebrow": "Web Design",
-    "metaDescription": "Web design for auto glass shops: sites built from your real photos, reviews and warranty, a quote form on every page, every lead in your portal.",
+    "metaDescription": "Web design for auto glass shops: sites built from your real photos, reviews and warranty, a quote form on every page, connected leads in your portal.",
     "hero": "Web design for auto glass shops, built for calls and quote requests",
-    "heroSub": "We build your site from your own photos, warranty, Google reviews, colors and logo, with click-to-call and a quote form on every page. Every lead lands in your shop portal with email and phone alerts, and text alerts are available.",
+    "heroSub": "We build your site from your own photos, warranty, Google reviews, colors and logo, with click-to-call and a quote form on every page. Your connected forms send requests to the portal with the alerts you enable.",
     "outcomes": [
       "A site built from your real shop",
       "A quote form that takes a damage photo",
       "A page for every service and town",
-      "Every lead in your shop portal, with alerts"
+      "Connected forms and configurable alerts"
     ],
     "problem": {
       "title": "Drivers with cracked glass want answers, then your number",
@@ -447,15 +447,15 @@ export const servicesContent: Record<string, ServiceContent> = {
         "why": "Each page is about one service or one town, the way drivers search, and a town page with too little local detail stays out of Google until it has some."
       },
       {
-        "title": "Every lead in your portal",
-        "what": "Every quote request from the site lands in your shop portal with email and phone alerts, and we can forward it into the customer system you already use (your CRM).",
+        "title": "Connected lead sources in your portal",
+        "what": "Connected quote forms send requests to your portal. We can discuss alerts and forwarding to your customer system during setup.",
         "why": "The vehicle, ZIP or postal code and damage photo are on the lead before you call back, in the same list as the rest of your leads."
       }
     ],
     "rhythm": {
       "intro": "Once your site is live, this is what you see and what we keep doing.",
       "daily": [
-        "New quote requests land in your shop portal with email and phone alerts.",
+        "Review connected requests and choose alerts in your portal.",
         "Each lead shows the vehicle, ZIP or postal code, and the damage photo.",
         "Mark a job booked from the alert email and add what it was worth."
       ],
@@ -522,7 +522,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "title": "Leads reach your portal",
-        "body": "Quote requests land in your shop portal with email and phone alerts, and text alerts are available. If you use a CRM, we set up forwarding into it."
+        "body": "Set up the alerts you need for connected forms. Ask about forwarding requests to your existing customer system."
       }
     ],
     "faqs": [
@@ -556,7 +556,7 @@ export const servicesContent: Record<string, ServiceContent> = {
       },
       {
         "q": "How do leads reach me?",
-        "a": "Every quote request lands in your shop portal, which works in your phone's browser and goes on your home screen in one step. You get email and phone alerts, and text alerts are available. The email alert has buttons to call, text back, and mark whether the job booked."
+        "a": "Connected requests appear in the portal in your phone browser. Choose alerts during setup. Your team records which requests turn into bookings."
       },
       {
         "q": "What about insurance and my state's rules?",

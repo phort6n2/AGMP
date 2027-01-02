@@ -1,3 +1,4 @@
+import { ShopExample } from "@/components/ShopScenes";
 import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import { DirectoryLinks, GuideHero } from "@/components/ShopGuide";
@@ -38,7 +39,7 @@ export default function Page() {
           ],
         })}
       />
-      <GuideHero
+      <GuideHero example={<ShopExample kind="walkthrough" />}
         label="Case study / Our own directory"
         title="Inside Windshield Repair HQ"
         copy="A driver with a cracked windshield needs a shop nearby. An independent shop needs that driver to reach the right desk. We built and operate Windshield Repair HQ to connect the two."
