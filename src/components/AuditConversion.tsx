@@ -76,6 +76,8 @@ export function AuditConversion() {
       if (LEAD_INTAKE_READY && !accept(window.location.pathname + ":" + key, performance.now())) return;
       try {
         Clarity.event("audit_submitted");
+        if (key === "9ac9e4") Clarity.event("ai_audit_submitted");
+        if (key === "925479") Clarity.event("maps_audit_submitted");
         if (key) Clarity.setTag("widget", key);
         Clarity.upgrade("audit_submitted");
       } catch {
