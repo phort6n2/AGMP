@@ -158,7 +158,7 @@ export default async function ServiceDetailPage({
       />
 
       <RelatedServices current={item.slug} />
-      <CtaBand />
+      <CtaBand servicePath={"/services/" + slug} />
     </>
   );
 }

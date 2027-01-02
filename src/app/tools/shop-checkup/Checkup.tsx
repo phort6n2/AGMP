@@ -21,14 +21,14 @@ const checks = [
   [
     "Do drivers know which jobs require a shop visit?",
     "Label each service as mobile, in-shop or both. Explain where calibration takes place before the driver asks for a quote.",
-    "/services/ai-search",
-    "Make service details consistent",
+    "/blog/mobile-auto-glass-marketing",
+    "Explain where your van travels",
   ],
   [
     "Are your phone, hours and service area correct on Maps?",
     "Compare your Google listing with your website. Fix conflicting numbers, holiday hours and towns you no longer serve.",
-    "/services/google-maps",
-    "Review your local presence",
+    "/audit",
+    "Get my free Maps audit",
   ],
   [
     "Can you find your listing on Windshield Repair HQ?",
@@ -104,13 +104,17 @@ export default function Checkup() {
               <h3>{title}</h3>
               <p>{next ? next[1] : message}</p>
             </div>
+            {next && (
+              <Link className="sg-button my-4" href={next[2]}>{next[3]} →</Link>
+            )}
             <div className="sg-links">
-              {gaps.map(([, , href, label]) => (
+              {gaps.length > 1 && <strong>Other fixes</strong>}
+              {gaps.slice(1).map(([, , href, label]) => (
                 <Link key={href} href={href}>
                   {label}
                 </Link>
               ))}
-              <Link href="/audit">Get a free marketing audit</Link>
+              {!next && <Link href="/services">Compare marketing services</Link>}
             </div>
             <button
               type="button"

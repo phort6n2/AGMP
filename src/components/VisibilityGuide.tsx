@@ -131,7 +131,7 @@ export function VisibilityGuide({ slug }: { slug: Topic }) {
       <FaqSection title={ai ? "AI visibility FAQ" : "Google Maps FAQ"} faqs={faqs} />
       <PlatformBand title={platformTeaser.title} body={platformTeaser.body} cta={platformTeaser.cta} />
       <RelatedServices current={slug} />
-      {ai ? <CtaBand title="Does AI recommend your shop?" subtitle="Start with the free AI visibility check and see what AI says about your business today." href="#ai-audit" cta="Check My AI Visibility" /> : <CtaBand />}
+      {ai ? <CtaBand servicePath={path} title="Does AI recommend your shop?" subtitle="Start with the free AI visibility check and see what AI says about your business today." href="#ai-audit" cta="Check My AI Visibility" /> : <CtaBand servicePath={path} />}
     </>
   );
 }

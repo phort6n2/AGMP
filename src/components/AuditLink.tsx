@@ -26,5 +26,11 @@ export function AuditLink(props: Props) {
   if (pathname === "/rank" || pathname === "/rank/") {
     return <Suspense fallback={null}><DirectoryLink {...props} /></Suspense>;
   }
+  if (pathname.startsWith("/services/")) {
+    if (props.size && pathname.replace(/\/$/, "") === "/services/ai-search") {
+      return <Destination {...props} href="#ai-audit">Free AI audit</Destination>;
+    }
+    return <Destination {...props} href="/audit">Free Maps audit</Destination>;
+  }
   return <Destination {...props} href="/audit" />;
 }
