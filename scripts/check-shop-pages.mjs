@@ -82,6 +82,15 @@ test("all six service details share the hero, highlights and cross-navigation", 
     const doc = html(path);
     assert.match(doc, /class="[^"]*sg-service-hero/);
     assert.match(doc, /class="sg-outcomes"/);
+    assert.equal((doc.match(/class="service-scene"/g) ?? []).length, 1, path);
+    const flow = ["sg-service-hero", "service-problem", 'id="scope"', "service-offer", "service-road", 'id="service-faq"', "brand-close", "sg-service-strip"];
+    const offsets = flow.map(marker => doc.indexOf(marker));
+    assert.ok(offsets.every((offset, i) => offset >= 0 && (!i || offset > offsets[i-1])), path);
+    if (path === "/services/google-maps") assert.match(doc, /class="mapQueries"/);
+    const hero = doc.match(/<section class="[^"]*sg-service-hero[^"]*">[\s\S]*?<\/section>/)?.[0];
+    const goal = path === "/services/ai-search" ? "#ai-audit"
+      : ["/services/local-seo", "/services/google-maps"].includes(path) ? "/audit" : "/contact-us#request-call";
+    assert.equal(links(hero)[0], goal, path);
     const section = doc.match(/<section class="shop-guide sg-related">([\s\S]*?)<\/section>/);
     assert.ok(section, path);
     const peers = pages.filter(p => p.startsWith("/services/") && p !== path);

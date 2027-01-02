@@ -1,3 +1,4 @@
+import { ServiceScene, stories } from "./ServiceScene";
 import { ShopExample } from "@/components/ShopScenes";
 import Image from "next/image";
 import { MapExample } from "./MapExample";
@@ -25,7 +26,6 @@ export function GuideHero({
   example,
   outcomes,
   service = false,
-  topic,
 }: {
   scene?: "shop" | "map" | "job" | "rankings" | "repair" | "mobile";
   label: string;
@@ -40,7 +40,6 @@ export function GuideHero({
   example?: ReactNode;
   outcomes?: readonly string[];
   service?: boolean;
-  topic?: string;
 }) {
   return (
     <section className={`${scene === "rankings" ? "shop-guide sg-hero sg-rankings" : "shop-guide sg-hero sg-photo"}${service ? " sg-service-hero" : ""}${panel ? " sg-form-hero" : ""}`}>
@@ -55,14 +54,6 @@ export function GuideHero({
               {cta} →
             </Link>
             <Link href={href}>{secondary}</Link>
-            {topic && (
-              <div className="flex w-full flex-wrap items-center gap-x-5 text-sm">
-                <a href={topicSms(topic)}>Text Matt about {topic}</a>
-                <a href={"mailto:" + site.email + "?subject=" + encodeURIComponent("Shop question about " + topic)}>
-                  Email Matt<span className="sr-only"> about {topic}</span>
-                </a>
-              </div>
-            )}
           </div>
           {service && outcomes && (
             <nav aria-label="On this service page" className="mt-4 flex flex-wrap gap-x-5 border-t border-rule text-sm font-semibold text-rust underline underline-offset-4">
@@ -107,6 +98,8 @@ export function GuideHero({
 
 export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readonly string[] }) {
   const ai = item.slug === "ai-search";
+  const story = stories[item.slug];
+  const audit = item.slug === "google-maps" || item.slug === "local-seo";
   return (
     <>
       <GuideHero
@@ -119,24 +112,75 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
           "web-design": "repair",
         } as const)[item.slug]}
         service
-        label={ai ? "AI visibility · Included with Local SEO" : item.name}
-        title={item.title}
+        label={ai ? "AI visibility · Included with Local SEO" : item.title}
+        title={story.hook}
         copy={ai ? "When drivers ask ChatGPT or Google’s AI answers which auto glass shop to call, does your name come up? Check your visibility for free, then see how we help you improve it." : item.intro}
-        primary={ai ? "#ai-audit" : "/audit"}
-        cta={ai ? "Check my AI visibility" : "Get my free Maps audit"}
-        topic={serviceTopic(item)}
+        primary={ai ? "#ai-audit" : audit ? "/audit" : "/contact-us#request-call"}
+        cta={audit ? "Get my free Maps audit" : story.action}
         panel={ai ? (
           <div id="ai-audit" className="sg-audit-panel" data-clarity-mask="true">
             <MyWebAuditWidget widgetKey="9ac9e4" badge="Free check" loadingLabel="Loading your AI visibility check…" minHeight={300} compact />
           </div>
         ) : undefined}
-        example={item.slug !== "google-maps" && item.slug !== "ai-search"
-          ? <ShopExample kind={item.slug} /> : undefined}
+        example={ai ? undefined : <ServiceScene kind={item.slug} />}
         outcomes={outcomes}
         query={item.search}
         secondary={item.action}
         href={item.tool}
       />
+    </>
+  );
+}
+
+export function ServiceProblem({ item, problem }: { item: Path; problem: { title: string; body: string } }) {
+  return (
+    <section className="shop-guide service-problem">
+      <div className="sg-wrap sg-split">
+        <div>
+          <div className="sg-label">From the driver’s seat</div>
+          <h2>{problem.title}</h2>
+          <p>{problem.body}</p>
+          <a href="#scope">See what we change →</a>
+        </div>
+        {item.slug === "google-maps" ? <MapExample /> : item.slug === "ai-search"
+          ? <ServiceScene kind={item.slug} /> : <ShopExample kind={item.slug} />}
+      </div>
+    </section>
+  );
+}
+
+export function ServiceOffer({ item }: { item: Path }) {
+  const topic = serviceTopic(item);
+  const story = stories[item.slug];
+  return (
+    <section className="shop-guide service-offer">
+      <div className="sg-wrap sg-split">
+        <div>
+          <div className="sg-label">Talk with Matt</div>
+          <h2>{story.ask}</h2>
+          <p>{story.next}</p>
+        </div>
+        <div className="sg-actions">
+          <Link className="sg-button" href={item.slug === "ai-search" ? "#ai-audit" : item.slug === "google-maps" ? "/audit" : "/contact-us#request-call"}>
+            {story.action} →
+          </Link>
+            {topic && (
+              <div className="flex w-full flex-wrap items-center gap-x-5 text-sm">
+                <a href={topicSms(topic)}>Text Matt about {topic}</a>
+                <a href={"mailto:" + site.email + "?subject=" + encodeURIComponent("Shop question about " + topic)}>
+                  Email Matt<span className="sr-only"> about {topic}</span>
+                </a>
+              </div>
+            )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ServiceResources({ item }: { item: Path }) {
+  const ai = item.slug === "ai-search";
+  return (
       <section className="shop-guide sg-strip sg-service-strip">
         <div className="sg-wrap sg-split">
           {ai ? <ShopExample kind="ai" /> : <div>
@@ -161,7 +205,6 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
           )}
         </div>
       </section>
-    </>
   );
 }
 

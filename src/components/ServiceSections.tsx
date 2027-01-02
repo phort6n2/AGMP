@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Container, Eyebrow } from "./ui";
 import { IconArrow, IconCheck, IconClock } from "./Icons";
+import { IconMap, IconTarget, IconLayout, IconList, IconPhone, IconSearch, IconMessage, IconShield, IconChart } from "./Icons";
 import { Mockup, type MockupKind } from "./Mockups";
 
 /**
@@ -157,10 +158,21 @@ export function IncludedGrid({
   );
 }
 
+const routeIcons = {
+  "google-ads": [IconSearch, IconTarget, IconLayout, IconChart],
+  "web-design": [IconList, IconLayout, IconMap, IconMessage],
+  "local-seo": [IconLayout, IconSearch, IconShield, IconChart],
+  "google-maps": [IconMap, IconSearch, IconPhone],
+  "ai-search": [IconMessage, IconList, IconSearch],
+  directory: [IconLayout, IconSearch, IconPhone, IconList],
+};
+
 export function StepsSection({
   steps,
+  service,
   title = "How it works",
 }: {
+  service?: keyof typeof routeIcons;
   steps: { title: string; body: string }[];
   title?: string;
 }) {
@@ -173,10 +185,13 @@ export function StepsSection({
             {title}
           </h2>
         </div>
-        <div className={`mt-10 grid gap-6 md:grid-cols-2 ${steps.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
-          {steps.map((step, i) => (
+        <div className={`mt-10 grid gap-6 md:grid-cols-2 ${steps.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"} ${service ? "service-road" : ""}`}>
+          {steps.map((step, i) => {
+            const Icon = service && routeIcons[service][i];
+            return (
             <div key={step.title} className="relative border-t border-[#101f36]/20 pt-5 before:absolute before:-top-px before:left-0 before:h-0.5 before:w-12 before:bg-[#ff783b]">
               <span className="font-display text-3xl font-extrabold text-[#9f3b0c]">
+                {Icon && <Icon className="h-7 w-7" />}
                 0{i + 1}
               </span>
               <h3 className="mt-2 font-display text-lg font-bold text-[#101f36]">
@@ -184,7 +199,7 @@ export function StepsSection({
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-500">{step.body}</p>
             </div>
-          ))}
+          );})}
         </div>
       </Container>
     </section>
