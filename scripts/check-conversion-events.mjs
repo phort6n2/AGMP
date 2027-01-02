@@ -57,6 +57,7 @@ test("one start per widget mount, no field data, unrelated inputs ignored", () =
 
 test("count draft opens and agency taps, never draft text or completed bookings", () => {
   const f = fixture();
+  assert.equal(f.listeners.get("click")[1], true, "observe before Next Link prevents the default action");
   for (const href of ["/contact-us#request-call", "mailto:example@example.test?body=private",
     "sms:+18555550100?&body=private", "tel:8555550100", "tel:8555550199"]) {
     f.fire("click", new Element("request-call", href));

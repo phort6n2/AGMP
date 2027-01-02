@@ -63,10 +63,12 @@ export function ClarityAnalytics() {
       } else if (href.startsWith("mailto:")) record("email_tap");
     };
     document.addEventListener("input", onInput, true);
-    document.addEventListener("click", onClick);
+    // Next Link cancels the browser default while routing internally.
+    // Observe the user's intent before React handles that navigation.
+    document.addEventListener("click", onClick, true);
     return () => {
       document.removeEventListener("input", onInput, true);
-      document.removeEventListener("click", onClick);
+      document.removeEventListener("click", onClick, true);
     };
   }, []);
 
