@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculate, example } from "../src/lib/lead-calculator.ts";
+import { calculate, example, budgetExample } from "../src/lib/lead-calculator.ts";
+
+test("the budget guide opens with its published inputs and costs", () => {
+  assert.deepEqual(budgetExample, { spend: "360", leads: "20", booked: "8" });
+  const result = calculate(budgetExample);
+  assert.equal(result.perLead, 18);
+  assert.equal(result.perJob, 45);
+  assert.equal(result.rate, 0.4);
+});
 
 test("the worked example includes one more booking at the same spend", () => {
   assert.deepEqual(calculate(example), {

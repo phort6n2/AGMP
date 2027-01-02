@@ -2,6 +2,8 @@ export type ShopInputs = { spend: string; leads: string; booked: string };
 
 export const example: ShopInputs = { spend: "2400", leads: "60", booked: "24" };
 
+export const budgetExample: ShopInputs = { spend: "360", leads: "20", booked: "8" };
+
 function parse(value: string, money = false) {
   const raw = value.trim();
   if (!raw) return null;

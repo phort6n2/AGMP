@@ -138,7 +138,7 @@ export default async function ServiceDetailPage({
       {s.aiVisibility && <AiVisibility copy={s.aiVisibility} anchor={slug === "local-seo" ? "ai-search" : undefined} />}
       {s.alwaysOn && <AlwaysOn copy={s.alwaysOn} />}
       {slug === "google-ads" && <AdsLandingPage />}
-      {s.proof && <DirectoryProof copy={s.proof} />}
+      {s.proof && <DirectoryProof placement="directory-proof" copy={s.proof} />}
 
       <RhythmSection rhythm={s.rhythm} mockups={s.mockups} />
 

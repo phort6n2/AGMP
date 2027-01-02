@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { calculate, example, type ShopInputs } from "@/lib/lead-calculator";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { calculate, budgetExample, example, type ShopInputs } from "@/lib/lead-calculator";
 
 const fields = [
   ["spend", "Ad spend", "decimal"],
@@ -25,12 +26,21 @@ function percent(rate: number | null) {
 }
 
 export default function Calculator() {
-  const [values, setValues] = useState<ShopInputs>(example);
+  return <Suspense fallback={<Inputs initial={example} />}><SelectedExample /></Suspense>;
+}
+
+function SelectedExample() {
+  const budget = useSearchParams().get("example") === "ad-budget";
+  return <Inputs key={budget ? "budget" : "standard"} initial={budget ? budgetExample : example} />;
+}
+
+function Inputs({ initial }: { initial: ShopInputs }) {
+  const [values, setValues] = useState<ShopInputs>(initial);
   const [first, setFirst] = useState<ShopInputs | null>(null);
   const baseline = first && calculate(first);
   const result = calculate(values);
   const cost = money(result.perJob ?? null);
-  const isExample = fields.every(([key]) => values[key] === example[key]);
+  const isExample = fields.every(([key]) => values[key] === initial[key]);
 
   return (
     <section
@@ -40,12 +50,12 @@ export default function Calculator() {
     >
       <div className="jobInputs">
         <div className="jobHeading">
-          <h2>{first ? "Campaign B" : isExample ? "Example month" : "Your numbers"}</h2>
+          <h2>{first ? "Campaign B" : isExample ? (initial === budgetExample ? "Ad budget example" : "Example month") : "Your numbers"}</h2>
           <button
             type="button"
             onClick={() => {
               setFirst(null);
-              setValues(example);
+              setValues(initial);
             }}
           >
             Reset example

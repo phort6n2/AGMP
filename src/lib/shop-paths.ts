@@ -98,11 +98,15 @@ export function contactSms(pathname: string) {
   return site.smsHref;
 }
 
-export function directoryLink(path: "/directory" | "/directory/search" | "/directory/claim") {
+export function directoryLink(
+  path: "/" | "/directory" | "/directory/search" | "/directory/claim",
+  placement: "reviews-proof" | "directory-proof" | "directory-body" | "case-study-hero" | "case-study-body",
+) {
   const url = new URL(path, site.directory.url);
   url.searchParams.set("utm_source", "agmp");
   url.searchParams.set("utm_medium", "referral");
   url.searchParams.set("utm_campaign", "shop-directory");
+  url.searchParams.set("utm_content", placement);
   if (path === "/directory/claim") url.searchParams.set("source", "agmp-shop-directory");
   return url.href;
 }

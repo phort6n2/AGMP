@@ -107,7 +107,7 @@ export default function LeadCalculatorPage() {
           <details>
             <summary>How the calculator works</summary>
             <p>
-              In the example, $2,400 in ad spend divided by 60 leads is $40 per lead. Booking 24 of
+              In the standard example, $2,400 in ad spend divided by 60 leads is $40 per lead. Booking 24 of
               those 60 leads gives a 40% booking rate. Divide $2,400 by 24 jobs and the ad cost is
               $100 per booked job. At 25 bookings, it’s $96.
             </p>

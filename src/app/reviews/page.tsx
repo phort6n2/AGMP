@@ -177,7 +177,7 @@ export default function ReviewsPage() {
         </Container>
       </section>
 
-      <DirectoryProof />
+      <DirectoryProof placement="reviews-proof" />
 
       <section className="py-16">
         <Container>

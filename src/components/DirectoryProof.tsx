@@ -1,6 +1,7 @@
 import { Container, Eyebrow } from "./ui";
 import { IconArrow, IconCheck } from "./Icons";
 import { Mockup } from "./Mockups";
+import { directoryLink } from "@/lib/shop-paths";
 import { site } from "@/lib/site";
 import { servicesContent } from "@/lib/services-content";
 
@@ -17,8 +18,10 @@ export type DirectoryProofCopy = {
  * figures: only what the directory visibly shows.
  */
 export function DirectoryProof({
+  placement,
   copy = servicesContent.directory.proof!,
 }: {
+  placement: "reviews-proof" | "directory-proof";
   copy?: DirectoryProofCopy;
 }) {
   return (
@@ -45,7 +48,7 @@ export function DirectoryProof({
                 ))}
               </ul>
               <a
-                href={site.directory.url}
+                href={directoryLink("/", placement)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group mt-8 inline-flex items-center gap-2 rounded-[7px] bg-[#ff783b] px-5 py-3.5 text-sm font-bold text-[#101f36] transition-colors hover:bg-[#ff945e]"

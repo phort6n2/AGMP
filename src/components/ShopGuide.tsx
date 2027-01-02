@@ -144,7 +144,7 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
             <p>{item.example}</p>
           </div>}
           {item.slug === "directory" ? (
-            <DirectoryLinks />
+            <DirectoryLinks placement="directory-body" />
           ) : (
             <div className="sg-links">
               {item.slug === "local-seo" && (
@@ -165,12 +165,12 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
   );
 }
 
-export function DirectoryLinks() {
+export function DirectoryLinks({ placement }: { placement: "directory-body" | "case-study-body" }) {
   return (
     <div className="sg-links">
-      <a href={directoryLink("/directory")}>Browse cities on Windshield Repair HQ</a>
-      <a href={directoryLink("/directory/search")}>Find your listing</a>
-      <a href={directoryLink("/directory/claim")}>Claim your shop</a>
+      <a href={directoryLink("/directory", placement)}>Browse cities on Windshield Repair HQ</a>
+      <a href={directoryLink("/directory/search", placement)}>Find your listing</a>
+      <a href={directoryLink("/directory/claim", placement)}>Claim your shop</a>
     </div>
   );
 }
