@@ -23,7 +23,7 @@ for (const required of [
   'category: post.category',
   'twitter: {',
   'import { brandImage } from "@/lib/brand"',
-  'const image = post.image ? { url: post.image, alt: post.title } : brandImage;',
+  'const image = post.image && !post.image.endsWith(".svg") ? { url: post.image, alt: post.title } : brandImage;',
   'publishedTime: post.date || undefined',
   'datePublished: post.date || undefined',
   'dateModified: post.date || undefined',
