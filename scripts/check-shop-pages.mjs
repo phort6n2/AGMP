@@ -91,6 +91,7 @@ test("all six service details share the hero, highlights and cross-navigation", 
     const goal = path === "/services/ai-search" ? "#ai-audit"
       : ["/services/local-seo", "/services/google-maps"].includes(path) ? "/audit" : "/contact-us#request-call";
     assert.equal(links(hero)[0], goal, path);
+    assert.equal(links(doc.slice(doc.indexOf("data-mobile-actions")))[1], goal, path);
     const section = doc.match(/<section class="shop-guide sg-related">([\s\S]*?)<\/section>/);
     assert.ok(section, path);
     const peers = pages.filter(p => p.startsWith("/services/") && p !== path);
