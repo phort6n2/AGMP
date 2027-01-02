@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { paths, checkup, calculator, engine, caseStudy } from "@/lib/shop-paths";
 import { site } from "@/lib/site";
 import { IconMessage } from "./Icons";
+import { AuditLink } from "./AuditLink";
 
 const cols = [
   {
@@ -81,12 +82,14 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.href + l.label}>
-                    <Link
+                    {l.href === "/audit" ? (
+                      <AuditLink className="text-sm text-ink-300 transition-colors hover:text-white">{l.label}</AuditLink>
+                    ) : <Link
                       href={l.href}
                       className="text-sm text-ink-300 transition-colors hover:text-white"
                     >
                       {l.label}
-                    </Link>
+                    </Link>}
                   </li>
                 ))}
               </ul>
