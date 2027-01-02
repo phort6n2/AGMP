@@ -167,7 +167,7 @@ export default function Home() {
           <div>
             <p>Your portal puts calls and quote requests in one place. Mark the jobs you book and enter their value to see monthly totals for bookings and revenue.</p>
             <div className="actions">
-              <Link href="/reviews">How we measure results</Link>
+              <Link href="/reviews">See a sample audit</Link>
               <Link href="/framework">Our ClearPath Framework</Link>
             </div>
           </div>
@@ -216,6 +216,7 @@ export default function Home() {
             <p>{answer}</p>
           </details>
         ))}
+        <p><Link className="text-rust underline" href="/tools/auto-glass-lead-calculator#budget">Plan a budget for the jobs you want →</Link></p>
       </section>
 
       <section className="pale">
@@ -223,7 +224,7 @@ export default function Home() {
           <div>
             <small>Free marketing audit</small>
             <h2>Where are you losing calls?</h2>
-            <p>Start with a free check of your Google Business Profile, local visibility, reviews and website. Then you can walk through the findings with me and decide what to fix first.</p>
+            <p>See where your shop appears on Google Maps with a free Google Business Profile audit. If you’d like, we can talk through the findings and decide what to fix first.</p>
             <Link className="primary" href="/audit">Get my free shop audit →</Link>
           </div>
           <div className="contact">

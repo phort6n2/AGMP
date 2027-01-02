@@ -53,7 +53,7 @@ export default function ServicesPage() {
         copy="A mobile repair route and a replacement bay need different calls. Choose the part of your marketing that needs work or take the quick self-check below."
         query="mobile repair or in-shop replacement?"
         primary={checkup}
-        cta="Check my shop"
+        cta="Take the self-check"
         href={engine}
         secondary="Explore the Leads Engine"
       />

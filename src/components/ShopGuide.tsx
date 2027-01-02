@@ -1,3 +1,4 @@
+import { ShopExample } from "@/components/ShopScenes";
 import Image from "next/image";
 import { MapExample } from "./MapExample";
 import { MyWebAuditWidget } from "./MyWebAuditWidget";
@@ -21,6 +22,7 @@ export function GuideHero({
   primary = "/audit",
   cta = "Get my free audit",
   panel,
+  example,
   outcomes,
   service = false,
 }: {
@@ -34,6 +36,7 @@ export function GuideHero({
   primary?: string;
   cta?: string;
   panel?: ReactNode;
+  example?: ReactNode;
   outcomes?: readonly string[];
   service?: boolean;
 }) {
@@ -51,8 +54,15 @@ export function GuideHero({
             </Link>
             <Link href={href}>{secondary}</Link>
           </div>
+          {service && outcomes && (
+            <nav aria-label="On this service page" className="mt-4 flex flex-wrap gap-x-5 border-t border-rule text-sm font-semibold text-rust underline underline-offset-4">
+              <a className="py-3" href="#scope">Overview</a>
+              {scene !== "rankings" && !panel && <a className="py-3" href="#details">What you get</a>}
+              <a className="py-3" href="#service-faq">Questions</a>
+            </nav>
+          )}
         </div>
-        {panel ?? (scene === "rankings" ? (
+        {panel ?? example ?? (scene === "rankings" ? (
           <MapExample />
         ) : (
           <figure className="workPhoto">
@@ -109,6 +119,8 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
             <MyWebAuditWidget widgetKey="9ac9e4" badge="Free check" loadingLabel="Loading your AI visibility check…" minHeight={300} compact />
           </div>
         ) : undefined}
+        example={item.slug !== "google-maps" && item.slug !== "ai-search"
+          ? <ShopExample kind={item.slug} /> : undefined}
         outcomes={outcomes}
         query={item.search}
         secondary={item.action}
@@ -116,10 +128,10 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
       />
       <section className="shop-guide sg-strip sg-service-strip">
         <div className="sg-wrap sg-split">
-          <div>
+          {ai ? <ShopExample kind="ai" /> : <div>
             <div className="sg-label">Try this at your shop</div>
             <p>{item.example}</p>
-          </div>
+          </div>}
           {item.slug === "directory" ? (
             <DirectoryLinks />
           ) : (
@@ -130,6 +142,7 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
                   <Link href="/services/ai-search">AI search visibility</Link>
                 </>
               )}
+              {item.slug === "google-ads" && <Link href="/tools/auto-glass-lead-calculator#budget">Plan a budget by job type</Link>}
               <Link href={engine}>See the Auto Glass Leads Engine</Link>
               <a href={site.smsHref}>Text Matt about {item.name}</a>
             </div>
@@ -161,7 +174,7 @@ export function ServiceMenu() {
             <Link key={item.slug} href={"/services/" + item.slug}>
               <span>0{i + 1}</span>
               <strong>{item.name}</strong>
-              <span>{item.need}</span>
+              <span>{item.need}<small className="mt-1 block text-sm text-rust">{({ "google-ads": "Search terms and landing pages", "local-seo": "Pages for your service area", "google-maps": "Weekly visibility grid", "web-design": "Mobile quote form", "ai-search": "AI answer check", directory: "Shop profile" })[item.slug]}</small></span>
               <b aria-hidden="true">↗</b>
             </Link>
           ))}

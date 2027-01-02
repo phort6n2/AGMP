@@ -111,51 +111,8 @@ export default function AboutPage() {
         <Button href="/audit" size="lg" withArrow>
           Start with a free shop audit
         </Button>
+        <Link className="mx-auto mt-3 block w-fit py-2 font-semibold text-rust underline" href="/reviews#sample">See a sample Maps audit</Link>
       </PageHeader>
-
-      <section className="py-16 sm:py-20">
-        <Container>
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            <div>
-              <Eyebrow>Why the agency exists</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-shop sm:text-4xl">
-                Good shops should be easier to find and{" "}
-                <span className="text-gradient">easier to choose.</span>
-              </h2>
-              <p className="mt-5 text-lg leading-relaxed text-copy">
-                Independent shops compete with larger brands for the same local
-                searches. A strong technician and a fair quote only help when a
-                driver can find the shop, understand the service and reach a real
-                person without friction.
-              </p>
-              <p className="mt-4 text-lg leading-relaxed text-copy">
-                AGMP connects those steps. The goal is a clear path from search
-                to inquiry, with reporting that shows what we can verify and what
-                still needs to be measured.
-              </p>
-            </div>
-
-            <div className="glass-card rounded-xl p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rust">
-                What the work stays tied to
-              </p>
-              <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                {[
-                  ["The right jobs", "Services the shop wants and can fulfill"],
-                  ["The right market", "Real cities, routes and service limits"],
-                  ["Real inquiries", "Calls and forms, kept distinct"],
-                  ["Named evidence", "Source, window and owner-marked outcomes"],
-                ].map(([title, body]) => (
-                  <div key={title} className="rounded-xl border border-rule bg-wash p-5">
-                    <h3 className="font-display text-lg font-bold text-shop">{title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-copy">{body}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Container>
-      </section>
 
       <section className="py-16 sm:py-20">
         <Container>
@@ -214,6 +171,52 @@ export default function AboutPage() {
           </div>
         </Container>
       </section>
+
+      <section className="py-16 sm:py-20">
+        <Container>
+          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+            <div>
+              <Eyebrow>Why the agency exists</Eyebrow>
+              <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-shop sm:text-4xl">
+                Good shops should be easier to find and{" "}
+                <span className="text-gradient">easier to choose.</span>
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-copy">
+                Independent shops compete with larger brands for the same local
+                searches. A strong technician and a fair quote only help when a
+                driver can find the shop, understand the service and reach a real
+                person without friction.
+              </p>
+              <p className="mt-4 text-lg leading-relaxed text-copy">
+                AGMP connects those steps. The goal is a clear path from search
+                to inquiry, with reporting that shows what we can verify and what
+                still needs to be measured.
+              </p>
+            </div>
+
+            <div className="glass-card rounded-xl p-8">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rust">
+                What the work stays tied to
+              </p>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                {[
+                  ["The right jobs", "Services the shop wants and can fulfill"],
+                  ["The right market", "Real cities, routes and service limits"],
+                  ["Real inquiries", "Calls and forms, kept distinct"],
+                  ["Named evidence", "Source, window and owner-marked outcomes"],
+                ].map(([title, body]) => (
+                  <div key={title} className="rounded-xl border border-rule bg-wash p-5">
+                    <h3 className="font-display text-lg font-bold text-shop">{title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-copy">{body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+
 
       <section className="py-16 sm:py-20">
         <Container>

@@ -13,13 +13,13 @@ import { shopTypes, site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Results & Verifiable Proof",
   description:
-    "See the proof behind Auto Glass Marketing Pros: an inspectable national shop directory, transparent measurement, and month-to-month accountability.",
+    "See the proof behind Auto Glass Marketing Pros: a sample Maps audit, our national directory and how we measure booked jobs.",
   alternates: { canonical: "/reviews" },
   openGraph: {
     images: [brandImage],
     title: "Results & Verifiable Proof | Auto Glass Marketing Pros",
     description:
-      "Why auto glass shops trust AGMP: honest communication, deep industry focus, and month-to-month accountability.",
+      "Why auto glass shops trust AGMP: our sample Maps audit, owned directory and approach to tracking booked jobs.",
     url: `${site.url}/reviews`,
     type: "website",
   },
@@ -86,24 +86,38 @@ export default function ReviewsPage() {
         eyebrow="Results & proof"
         title={
           <>
-            How we measure{" "}
-            <span className="text-gradient">booked work.</span>
+            What a shop audit{" "}
+            <span className="text-gradient">can show.</span>
           </>
         }
-        subtitle="We're building our client-results library the honest way. Until a shop gives us permission to publish its name and numbers, we will show what is verifiable and be precise about what is not."
+        subtitle="Start with a sample Maps audit, then explore Windshield Repair HQ, the directory we built and run."
       >
         <Button href="/audit" size="lg" withArrow>
           Audit my shop
         </Button>
       </PageHeader>
 
-      <section className="pb-6">
+      <section id="sample" className="scroll-mt-24 pb-6">
         <Container>
-          <div className="mx-auto max-w-3xl rounded-xl border border-rule bg-[#ffebdc] px-6 py-5 text-center">
-            <p className="text-sm leading-relaxed text-copy">
-              <span className="font-semibold text-shop">No borrowed stars. No anonymous success quotes.</span>{" "}
-              A published client result must meet the evidence standard below and have the shop&apos;s permission.
-            </p>
+          <div className="grid items-center gap-7 rounded-xl bg-shop p-6 text-white sm:p-10 md:grid-cols-2">
+            <div>
+              <p className="text-sm font-bold text-[#ff965e]">Sample audit · January 2027</p>
+              <h2 className="mt-3 font-display text-3xl font-bold">Can drivers find you across town?</h2>
+              <p className="mt-4 leading-relaxed">In this fictional example, a shop shows up near its bay but drops out of the first three Maps results around the industrial park.</p>
+              <p className="mt-3 leading-relaxed">First check whether the profile lists mobile chip repair and the website explains where the van travels.</p>
+              <Link href="/services/google-maps" className="mt-5 inline-block font-semibold text-[#ff965e] underline">Explore the interactive map →</Link>
+            </div>
+            <div className="rounded-lg bg-white p-5 text-shop">
+              <h3 className="font-bold">Mobile chip repair · Sample positions</h3>
+              <dl className="mt-4 divide-y divide-rule">
+                {[["Near the shop", "2"], ["Across the river", "5"], ["Industrial park", "11"]].map(([area, rank]) => (
+                  <div className="flex items-center justify-between gap-3 py-3" key={area}>
+                    <dt>{area}</dt><dd className="font-display text-2xl font-bold text-rust">#{rank}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 text-sm text-copy">Illustration only. These invented positions show how results can vary by location. They do not measure leads or bookings.</p>
+            </div>
           </div>
         </Container>
       </section>
@@ -220,7 +234,7 @@ export default function ReviewsPage() {
 
       <CtaBand
         title="Want a baseline you can measure?"
-        subtitle="Start with a free shop audit. We'll show you the search, conversion, and tracking gaps before we ask you to buy anything."
+        subtitle="Start with a free Google Business Profile and local Maps check. Ask Matt about reviewing your quote process or tracking on a follow-up call."
       />
     </>
   );

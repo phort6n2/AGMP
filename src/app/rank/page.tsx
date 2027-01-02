@@ -56,20 +56,17 @@ export default async function RankPage({
       {/* ---------- Hero ---------- */}
       <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36">
         <Container className="relative">
-          <div className="grid min-w-0 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-center">
+          <div className="grid min-w-0 gap-6 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-center">
             <div className="min-w-0">
               <Eyebrow>From {site.directory.name}</Eyebrow>
 
               <h1 className="brand-title mt-4">
-                A directory listing is{" "}
-                <span className="text-gradient">one place drivers can find a shop</span>
+                Where else can drivers{" "}
+                <span className="text-gradient">find your shop?</span>
               </h1>
 
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-copy">
-                On {site.directory.name}, a listing
-                shows where drivers can find a shop on that site. Google Maps,
-                organic search, paid search and AI answers each need their own
-                evidence.
+                Your position on {site.directory.name} tells you where you appear in the directory. Check Google Maps separately to see what nearby drivers find.
               </p>
 
               <ul className="mt-7 space-y-3">

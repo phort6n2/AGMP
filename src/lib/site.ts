@@ -89,7 +89,7 @@ export const nav: NavItem[] = [
   },
   { label: "Framework", href: "/framework" },
   { label: "About", href: "/about" },
-  { label: "Reviews", href: "/reviews" },
+  { label: "Our work", href: "/reviews" },
   { label: "Resources", href: "/blog" },
   // "Free Audit" is intentionally absent — the navbar renders it as a CTA
   // button beside the nav, so listing it here duplicated the link.

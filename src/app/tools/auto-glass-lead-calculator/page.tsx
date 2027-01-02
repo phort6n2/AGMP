@@ -97,6 +97,13 @@ export default function LeadCalculatorPage() {
             can split the ad spend. Compare each result with what’s left after glass, labor, travel
             and calibration. A lower cost per lead can still mean a higher cost per job.
           </p>
+          <section id="budget" className="scroll-mt-24">
+            <h2>How much should an auto glass shop budget for ads?</h2>
+            <p>Start with open appointments. Multiply the extra jobs you can handle by the ad cost per booking you can afford. Then check what each job leaves after parts, labor, travel and calibration.</p>
+            <p><strong>Example month with invented numbers</strong> · At $600 in ad spend, 12 booked mobile chip repairs cost $50 each. Six booked replacements cost $100 each for the same spend.</p>
+            <p>If a chip repair leaves $60 after direct costs, only $10 remains after advertising. A replacement that leaves $180 has $80 remaining. These figures still have to cover overhead, management and profit. Count actual completed work before deciding whether to spend more.</p>
+            <p>Keep three lines in your plan. Media spend goes to the ad platform. Management pays for running the campaign. One-time costs can include a landing page or tracking setup. Check your agreement for what applies.</p>
+          </section>
           <details>
             <summary>How the calculator works</summary>
             <p>

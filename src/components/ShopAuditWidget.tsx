@@ -71,7 +71,7 @@ export function ShopAuditWidget() {
     <div className="rounded-xl border border-[#cfd6de] bg-white p-4 shadow-[0_12px_35px_#2639540d] sm:p-7" data-clarity-mask="true">
       <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">Find your Google listing</h2>
       <p className="mt-1.5 mb-4 text-sm leading-relaxed text-[#435166]">
-        Type your shop name and choose your location.
+        Type your shop name and choose your location. For the primary keyword, try “windshield replacement” or the service you want to book.
       </p>
       <div className="min-h-80 sm:min-h-96">
         <div ref={host} id="mwa-key-925479" data-key="925479" className="mwa-widget-container w-full" />
@@ -81,6 +81,7 @@ export function ShopAuditWidget() {
           </p>
         )}
       </div>
+      <p className="mt-3 text-sm text-copy">Can’t find your listing? Use the text or email links above for help.</p>
     </div>
   );
 }

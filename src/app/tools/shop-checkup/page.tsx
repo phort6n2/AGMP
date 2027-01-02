@@ -1,3 +1,4 @@
+import { ShopExample } from "@/components/ShopScenes";
 import { brandImage } from "@/lib/brand";
 import { GuideHero } from "@/components/ShopGuide";
 import { checkup } from "@/lib/shop-paths";
@@ -38,7 +39,7 @@ export default function Page() {
           ],
         })}
       />
-      <GuideHero
+      <GuideHero example={<ShopExample kind="check" />}
         label="Free shop tool"
         title="Where are you losing glass jobs?"
         copy={description}

@@ -27,7 +27,7 @@ export function TopFeatures({
   features: Feature[];
 }) {
   return (
-    <section className="bg-white py-14 sm:py-20">
+    <section id="scope" className="scroll-mt-24 bg-white py-14 sm:py-20">
       <Container>
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow>{eyebrow}</Eyebrow>
@@ -136,7 +136,7 @@ export function IncludedGrid({
   items: { title: string; body: string; anchor?: string }[];
 }) {
   return (
-    <section className="border-y border-[#101f36]/10 bg-[#fcfaf5] py-14 sm:py-20">
+    <section id="details" className="scroll-mt-24 border-y border-[#101f36]/10 bg-[#fcfaf5] py-14 sm:py-20">
       <Container>
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow>Everything included</Eyebrow>
@@ -144,17 +144,12 @@ export function IncludedGrid({
             {title}
           </h2>
         </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto mt-8 max-w-3xl divide-y divide-rule border-y border-rule">
           {items.map((f) => (
-            <div key={f.title} id={f.anchor} className="flex scroll-mt-28 gap-3 rounded-2xl border border-[#101f36]/10 bg-white p-5">
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ffede3] text-[#9f3b0c]">
-                <IconCheck className="h-3.5 w-3.5" />
-              </span>
-              <div>
-                <h3 className="font-semibold text-[#101f36]">{f.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink-500">{f.body}</p>
-              </div>
-            </div>
+            <details key={f.title} id={f.anchor} className="scroll-mt-28">
+              <summary className="cursor-pointer py-4 font-semibold text-shop marker:text-rust">{f.title}</summary>
+              <p className="pb-5 leading-relaxed text-copy">{f.body}</p>
+            </details>
           ))}
         </div>
       </Container>
@@ -204,7 +199,7 @@ export function FaqSection({
   faqs: { q: string; a: string }[];
 }) {
   return (
-    <section className="border-y border-[#101f36]/10 bg-[#fcfaf5] py-14 sm:py-20">
+    <section id="service-faq" className="scroll-mt-24 border-y border-[#101f36]/10 bg-[#fcfaf5] py-14 sm:py-20">
       <Container>
         <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>

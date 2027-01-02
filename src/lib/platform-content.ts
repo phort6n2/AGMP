@@ -184,7 +184,7 @@ export const servicesIndex: {
       "\"Ring these back\": missed calls nobody returned",
       "A monthly report: what we did, what's next",
       "Mark jobs booked and see what they were worth",
-      "Month-to-month terms"
+      "Scope and terms in your agreement"
     ]
   }
 };

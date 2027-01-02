@@ -1,3 +1,4 @@
+import { ShopExample } from "@/components/ShopScenes";
 import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -42,7 +43,7 @@ export default async function BlogPage() {
           {"@type":"CollectionPage", name:"Auto glass marketing resources", url:site.url+"/blog", publisher:orgRef},
         ],
       })}/>
-      <GuideHero scene="repair" label="Free tools and field guides" title="Auto glass marketing resources"
+      <GuideHero example={<ShopExample kind="tools" />} scene="repair" label="Free tools and field guides" title="Auto glass marketing resources"
         copy="Compare the cost of booking a chip repair with a replacement. Check your quote process. Or pick a guide for the problem you’re working on today."
         query="what does a booked job cost?" primary={calculator} cta="Open the calculator" href={checkup} secondary="Check my shop"/>
       <section className="shop-guide sg-strip">

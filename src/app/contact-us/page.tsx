@@ -1,7 +1,8 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
-import { Container, Button, Eyebrow } from "@/components/ui";
+import { Container, Eyebrow } from "@/components/ui";
 import { IconArrow, IconMail, IconMessage, IconSearch } from "@/components/Icons";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import { site } from "@/lib/site";
@@ -79,15 +80,18 @@ export default function ContactPage() {
         eyebrow="Contact AGMP"
         title={
           <>
-            Talk to someone who knows the{" "}
-            <span className="text-gradient">auto glass business.</span>
+            Talk to <span className="text-gradient">Matt Lubbes.</span>
           </>
         }
-        subtitle="Start with a free audit, text Matt directly or send an email."
+        subtitle="Tell me your shop name, city and the kind of job you want more of."
       >
-        <Button href="/audit" size="lg" className="scroll-my-24" withArrow>
-          Start Your Free Audit
-        </Button>
+        <div className="mx-auto flex max-w-xl flex-col items-center justify-center gap-4 sm:flex-row">
+          <Image src="/founder.webp" width={100} height={100} alt="Matt Lubbes" className="rounded-full" />
+          <div className="min-w-0 max-w-full sm:text-left">
+            <a href={site.smsHref} className="inline-block scroll-my-24 rounded-md bg-action px-5 py-3 font-semibold text-shop">Text Matt at {site.phone}</a>
+            <a href={"mailto:" + site.email} className="block scroll-my-24 py-3 font-semibold text-rust underline [overflow-wrap:anywhere]">{site.email}</a>
+          </div>
+        </div>
       </PageHeader>
 
       <section className="pb-16 sm:pb-20">

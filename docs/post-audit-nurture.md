@@ -164,7 +164,7 @@ triggers). **This loop is the reason the two-site setup is worth building.**
 |---|---|
 | Came from WRHQ with a rank (`utm_source=windshieldrepairhq`) | Lead every message with rank. It's concrete and it's the reason they engaged. |
 | Came from AGMP directly (no rank) | Lead with the audit finding instead. Don't reference a rank you don't have. |
-| Submitted the **AI Visibility** audit (`f20501`) | Different anxiety — lead with AI. "ChatGPT doesn't mention {{shop_name}} when someone asks for a shop in {{city}}." |
+| Submitted the **AI Visibility** audit (modal `f20501` or inline `9ac9e4`) | Lead with the driver question from the report. Only describe an omission if the results show it. Keep both distinct from the Maps audit (`925479`). |
 | Opened but never replied | Stop after Day 14. Move to the Day 30+ rank-trigger loop. |
 | Replied at any point | **Exit the sequence immediately.** Nothing kills trust faster than an automated message after a real conversation started. |
 

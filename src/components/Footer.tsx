@@ -22,7 +22,7 @@ const cols = [
       { label: "The Framework", href: "/framework" },
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact-us" },
-      { label: "Reviews", href: "/reviews" },
+      { label: "Our work", href: "/reviews" },
       { label: "Resources", href: "/blog" },
       { label: "Directory case study", href: caseStudy },
       { label: "Lead calculator", href: calculator },
