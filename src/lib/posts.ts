@@ -16,6 +16,7 @@ export type Post = {
 };
 
 export type Block =
+  | { type: "source"; href: string; text: string }
   | { type: "p"; text: string }
   | { type: "h2"; text: string }
   | { type: "ul"; items: string[] }
@@ -134,54 +135,32 @@ export const posts: Post[] = [
     slug: "rank-in-google-map-pack-auto-glass",
     title: "How Auto Glass Shops Can Rank in the Google Map Pack",
     excerpt:
-      "The Map Pack is where most auto glass jobs are won or lost. Here's a practical playbook for competing for a top-3 spot and holding your position.",
+      "Check your Google Business Profile, ask for honest reviews and compare results where your drivers actually search.",
     category: "Local SEO",
     date: "2026-06-18",
     updated: "2027-01-01",
-    readingTime: "6 min read",
-    relatedService: { slug: "local-seo", anchor: "auto glass Local SEO service" },
+    readingTime: "3 min read",
+    relatedService: { slug: "local-seo", anchor: "See what Local SEO includes" },
     body: [
-      {
-        type: "p",
-        text: "When a driver cracks a windshield, they rarely scroll. They pull up Google, search 'windshield replacement near me,' and call one of the first three shops that appear in the map. That block of three results (the Map Pack) is the single most valuable piece of real estate in local auto glass marketing.",
-      },
-      {
-        type: "p",
-        text: "The good news: ranking there is a process, not a mystery. Here's how we approach it for shops.",
-      },
-      { type: "h2", text: "1. Nail your Google Business Profile" },
-      {
-        type: "p",
-        text: "Your Business Profile is the foundation of Map Pack rankings. Most shops leave easy wins on the table here.",
-      },
-      {
-        type: "ul",
-        items: [
-          "Choose the most specific primary category (Auto Glass Shop) and add relevant secondary categories.",
-          "List every service you offer: chip repair, full replacement, ADAS calibration, mobile service.",
-          "Add real photos of your shop, techs, and completed work. Fresh photos signal an active business.",
-          "Keep your name, address, and phone identical everywhere online.",
-        ],
-      },
-      { type: "h2", text: "2. Make reviews a system, not an afterthought" },
-      {
-        type: "p",
-        text: "Review quantity, quality, and recency are among the strongest Map Pack ranking factors, and the biggest trust signal for the driver deciding who to call. Build a simple, repeatable way to ask every happy customer for a review, ideally with a text link they can tap right after the job.",
-      },
-      {
-        type: "quote",
-        text: "A steady drip of new 5-star reviews can outrank a competitor with more total reviews that stopped collecting them a year ago.",
-      },
-      { type: "h2", text: "3. Build service-area relevance" },
-      {
-        type: "p",
-        text: "Google wants to show the most relevant shop for each searcher's location. Dedicated pages for the towns and services you cover (especially important for mobile-only shops) tell Google exactly where you're relevant.",
-      },
-      { type: "h2", text: "4. Tie it back to jobs" },
-      {
-        type: "p",
-        text: "Rankings are a means, not the goal. Track the calls your Map Pack presence generates so you know the work is translating into booked jobs. If you'd like a hand building this system for your shop, that's exactly what our Local SEO service does.",
-      },
+      { type: "p", text: "Your shop might be easy to find from the front counter and hard to find from the industrial park. The Map Pack is the group of local results Google shows for some searches. Start with a service you want to book and check it from the places your customers are likely to search." },
+      { type: "h2", text: "1. Check what a driver sees" },
+      { type: "p", text: "Google considers how well the shop matches the search, how far away it is and how well known it is. Better information can help a customer choose you. It cannot move your bay closer to the driver." },
+      { type: "source", href: "https://support.google.com/business/answer/7091?hl=en", text: "How Google determines local results" },
+      { type: "ul", items: [
+        "Choose the most specific category that describes your main business. List only services you actually perform or arrange.",
+        "Check the phone, website and hours. Use photos of your real work and make it clear which jobs need a shop visit.",
+        "If drivers visit a staffed storefront, check the address and map pin. If you only travel to customers and never serve them at your base, hide the address on your Google Business Profile and list your service area."
+      ] },
+      { type: "source", href: "https://support.google.com/business/answer/3038177?hl=en", text: "Google’s storefront and service area guidelines" },
+      { type: "h2", text: "2. Ask for honest reviews after each job" },
+      { type: "p", text: "Give every customer the same opportunity to review their experience, including anyone who raised a concern. Never use a satisfaction survey to decide who gets the review link. Leave out incentives and requests for a specific star rating." },
+      { type: "quote", text: "Example for a receipt — “Thank you for choosing our shop. Would you share an honest review of your visit? Your feedback helps us improve.”" },
+      { type: "source", href: "https://support.google.com/contributionpolicy/answer/7400114?hl=en", text: "Google Maps policy on reviews and fake engagement" },
+      { type: "h2", text: "3. Explain where your van goes" },
+      { type: "p", text: "List towns with the same offer together on your service area page. A separate page is useful when it answers a local question. If the van visits the industrial park on Thursdays, explain where it can park and how to reserve a stop. Confirm those details with dispatch first." },
+      { type: "h2", text: "4. Follow the inquiry to the schedule" },
+      { type: "p", text: "A tap on the call button does not tell you whether anyone answered. Review the inquiries your team can connect to the listing. Count each driver once per job, then check how many booked and how many completed the work. Keep unknown sources separate." },
+      { type: "source", href: "https://support.google.com/business/answer/9918094?hl=en", text: "What Business Profile performance measures" },
     ],
   },
   {

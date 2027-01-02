@@ -206,6 +206,12 @@ export default async function PostPage({
               ) : (
                 <div className="space-y-5">
                   {post.body?.map((block, i) => {
+                    if (block.type === "source")
+                      return (
+                        <a key={i} href={block.href} className="block w-fit border-l-2 border-action py-2 pl-4 text-sm font-semibold text-rust underline underline-offset-4">
+                          {block.text} ↗
+                        </a>
+                      );
                     if (block.type === "h2")
                       return (
                         <h2

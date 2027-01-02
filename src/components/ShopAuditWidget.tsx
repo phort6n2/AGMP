@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { KeywordHint } from "./AuditPriority";
+import { Suspense, useEffect, useRef, useState } from "react";
 
 // My Web Audit renders in an open shadow root. Limit overrides to the GBP
 // template. Keep vendor controls, listing selection, errors and consent intact.
@@ -71,7 +72,10 @@ export function ShopAuditWidget() {
     <div className="rounded-xl border border-[#cfd6de] bg-white p-4 shadow-[0_12px_35px_#2639540d] sm:p-7" data-clarity-mask="true">
       <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">Find your Google listing</h2>
       <p className="mt-1.5 mb-4 text-sm leading-relaxed text-[#435166]">
-        Type your shop name and choose your location. For the primary keyword, try “windshield replacement” or the service you want to book.
+        Type your shop name and choose your location.{" "}
+        <Suspense fallback="For the primary keyword, enter the service you want to book.">
+          <KeywordHint />
+        </Suspense>
       </p>
       <details className="mb-2 text-sm text-copy">
         <summary className="cursor-pointer py-3 font-semibold text-rust">Why these details?</summary>
