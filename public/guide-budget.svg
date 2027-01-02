@@ -3,12 +3,15 @@
   <path d="M0 186L480 79V270H0Z" fill="#e2edf2"/>
   <g stroke="#101f36" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(24 -3) scale(.9)">
     <path d="M76 61L94 81M108 45L115 69M52 89L79 97M394 197L418 182M400 215L430 215" stroke="#ff783b"/>
-    <g transform="rotate(-7 200 160)">\n    <rect x="124" y="66" width="151" height="192" rx="12" fill="white"/>
+    <g transform="rotate(-7 200 160)">
+    <rect x="124" y="66" width="151" height="192" rx="12" fill="white"/>
 <rect x="141" y="85" width="116" height="43" rx="5" fill="#b7dfec"/>
-<path d="M152 154H165M192 154H205M232 154H245M152 189H165M192 189H205M152 224H165M192 224H205"/>
-<rect x="226" y="177" width="24" height="58" rx="5" fill="#ff783b"/>\n    </g>
-<path fill="#fcfaf5" d="M274 116H369V228L352 217L337 228L322 217L307 228L290 217L274 228Z"/>
-<path d="M293 137H349M293 157H326"/>
-<circle cx="349" cy="214" r="34" fill="#ff783b"/>\n    <path d="M332 213L345 226L366 201"/>
+    <path d="M152 154H165M192 154H205M232 154H245M152 189H165M192 189H205M152 224H165M192 224H205"/>
+<rect x="226" y="177" width="24" height="58" rx="5" fill="#ff783b"/>
+    </g>
+    <path fill="#fcfaf5" d="M274 116H369V228L352 217L337 228L322 217L307 228L290 217L274 228Z"/>
+    <path d="M293 137H349M293 157H326"/>
+    <circle cx="349" cy="214" r="34" fill="#ff783b"/>
+    <path d="M332 213L345 226L366 201"/>
   </g>
-</svg>\n
+</svg>

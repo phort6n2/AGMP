@@ -129,6 +129,7 @@ test("the lead mapper accepts each supplied homepage job separately from attribu
 
 test("each shop guide links to a distinct published article", () => {
   const slugs = [...home.matchAll(/href="\/blog\/([^"]+)"/g)].map(m => m[1]);
-  assert.equal(new Set(slugs).size, 3);
+  assert.equal(slugs.length, 5);
+  assert.equal(new Set(slugs).size, slugs.length);
   for (const slug of slugs) assert.ok(getPost(slug), slug);
 });

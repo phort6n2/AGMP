@@ -37,7 +37,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getArticle(slug);
   if (!post) return {};
-  const image = post.image ? { url: post.image, alt: post.title } : brandImage;
+  const image = post.image && !post.image.endsWith(".svg") ? { url: post.image, alt: post.title } : brandImage;
   return {
     title: post.title,
     description: post.excerpt,
