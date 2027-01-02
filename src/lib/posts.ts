@@ -24,6 +24,172 @@ export type Block =
 
 export const posts: Post[] = [
   {
+    "slug": "auto-glass-missed-call-audit",
+    "title": "Ten missed calls at your auto glass shop. How many jobs did you lose?",
+    "excerpt": "A ten-minute call review can separate repeat callers, status checks and real quote requests that slipped through.",
+    "category": "Shop reporting",
+    "relatedService": {
+      "slug": "google-ads",
+      "anchor": "See how we track calls from Google Ads"
+    },
+    "body": [
+      {
+        "type": "p",
+        "text": "The phone rings while you’re helping a customer at the counter. It rings again while you’re looking up a piece of glass. By closing time, the phone system shows ten missed calls. Your first instinct might be to add another person to the front desk or cut back on ads. Before you do either, spend ten minutes finding out what happened to those calls."
+      },
+      {
+        "type": "h2",
+        "text": "Work through one day of calls"
+      },
+      {
+        "type": "p",
+        "text": "Here’s a fictional example. A shop sees ten missed calls on Tuesday. Three are repeat attempts by people already on the list. That leaves seven callers. Two are checking on vehicles the shop already has. The remaining five want quotes."
+      },
+      {
+        "type": "p",
+        "text": "Three drivers book after a callback. A fourth driver’s voicemail requests mobile service outside the shop’s territory. The last driver asked about a broken passenger window and never got a callback."
+      },
+      {
+        "type": "p",
+        "text": "That leaves one unanswered sales opportunity. You still don’t know whether the driver would have booked. Counting ten lost jobs would send you looking for a much bigger problem than the one the call log actually shows."
+      },
+      {
+        "type": "h2",
+        "text": "Build a list the front desk can use"
+      },
+      {
+        "type": "p",
+        "text": "Start with yesterday’s missed calls. Match each one to a customer conversation or work order in the system you already use. A phone number is a useful starting point. Check before combining records, especially when a household or a fleet has more than one vehicle."
+      },
+      {
+        "type": "ul",
+        "items": [
+          "What did the caller need? Separate new quotes, existing jobs, suppliers and unknowns.",
+          "Could you do the work? Note the service, area and timing that ruled a job in or out.",
+          "What happened next? Use booked, waiting on the shop, waiting on the driver, declined or unknown.",
+          "Who owns the next step, and when is it due? Give each open quote one person and one time."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Keep unanswered calls with no message in the unknown group. If the person later fills out a form, connect the two inquiries before you count another lead."
+      },
+      {
+        "type": "h2",
+        "text": "Give the callback a specific purpose"
+      },
+      {
+        "type": "p",
+        "text": "For that passenger window, the next conversation might start like this."
+      },
+      {
+        "type": "quote",
+        "text": "Hi, this is Alex from the glass shop. I’m returning your call about the broken passenger window. Is it the glass that rolls down, or the smaller fixed piece behind it?"
+      },
+      {
+        "type": "p",
+        "text": "That gives the driver an easy question to answer. Once you have the vehicle details, explain what you’ll check and when you’ll call back. Only offer a time you can keep."
+      },
+      {
+        "type": "h2",
+        "text": "Check the handoff before closing"
+      },
+      {
+        "type": "p",
+        "text": "Have one person open the list before the last shift leaves. If a quote is waiting on a parts supplier, assign the supplier follow-up and the customer update separately. Otherwise, everyone can do their part and the driver can still go all evening without hearing from you."
+      },
+      {
+        "type": "p",
+        "text": "At the end of the week, count eligible quote requests still waiting on the shop. If most land during lunch, try staggered phone coverage for a week. If they pile up during parts lookups, change who owns the return call. Run the same review again to see whether the change helped."
+      }
+    ],
+    "readingTime": "3 min read",
+    "date": "2027-01-02"
+  },
+  {
+    "slug": "car-door-glass-quote-page",
+    "title": "What to put on a car door glass quote page after a break-in",
+    "excerpt": "Help drivers identify the broken window, understand what the shop needs and request a quote without guessing at part names.",
+    "category": "Web Design",
+    "relatedService": {
+      "slug": "web-design",
+      "anchor": "Explore auto glass website design"
+    },
+    "body": [
+      {
+        "type": "p",
+        "text": "A driver walks out to a parking lot and finds broken glass on the rear seat. They search for a shop on their phone. The first page asks whether the windshield has a chip or a crack."
+      },
+      {
+        "type": "p",
+        "text": "Try that search for your own shop. If the driver has to back out of a windshield form to explain what happened, start your redesign with the first screen."
+      },
+      {
+        "type": "h2",
+        "text": "Let the driver point to the window"
+      },
+      {
+        "type": "p",
+        "text": "Use a simple side view of a car with separate choices for front door glass, rear door glass and the small fixed side window. Include a choice for “I’m not sure.” Some vehicles have more than one small fixed pane. Let the person who checks the part make the final identification."
+      },
+      {
+        "type": "p",
+        "text": "Ask which side is damaged. In a U.S. shop, “driver side” and “passenger side” are usually easier to answer than left and right. If your shop works on right-hand-drive vehicles, confirm the actual side during the call."
+      },
+      {
+        "type": "h2",
+        "text": "Give the page a headline the front desk can stand behind"
+      },
+      {
+        "type": "quote",
+        "text": "Broken side window? Tell us which window broke and where the vehicle is. We’ll check the part and explain your appointment options."
+      },
+      {
+        "type": "p",
+        "text": "Use that wording only if it matches your process. If the shop only handles door glass in the bay, say so before asking for a mobile service address. If you need to check stock, put that information beside the quote button."
+      },
+      {
+        "type": "h2",
+        "text": "Keep the first request short"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Year, make and model, with a way to continue if the exact trim is unknown.",
+          "Damaged window and side, including an option to describe it in plain language.",
+          "Service ZIP code if it affects availability.",
+          "A contact method the shop actually monitors."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "A useful button label is “Request a side window quote.” Save the part number, tint questions and any additional vehicle identification for the follow-up. A driver shouldn’t need to know the difference between a vent and a quarter window to reach the counter."
+      },
+      {
+        "type": "h2",
+        "text": "Answer the questions that come up on the phone"
+      },
+      {
+        "type": "p",
+        "text": "Ask your office staff what the last few callers wanted to know. Does the estimate include removing loose glass from the door? Can the shop check a window that won’t move? When will someone confirm part availability? Answer only for work your team performs, and distinguish anything that needs a separate inspection."
+      },
+      {
+        "type": "h2",
+        "text": "Run a parking lot test"
+      },
+      {
+        "type": "p",
+        "text": "Open the page on a phone with one hand. Imagine the small fixed pane behind the rear door is broken. Can you describe that damage without choosing windshield replacement? Can you tell if you need to drive to the shop? Is it clear whether you’re requesting a quote or reserving an appointment?"
+      },
+      {
+        "type": "p",
+        "text": "Walk a second person through the same test without coaching them. The first question they ask out loud is a good candidate for your next edit."
+      }
+    ],
+    "readingTime": "3 min read",
+    "date": "2027-01-02"
+  },
+  {
     slug: "windshield-replacement-leads",
     title: "How to win windshield replacement jobs with ADAS questions",
     category: "Replacement marketing",
