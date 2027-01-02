@@ -2,7 +2,7 @@ import { brandImage } from "@/lib/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
-import { site } from "@/lib/site";
+import { site, topicSms } from "@/lib/site";
 import Calculator from "./Calculator";
 import "./calculator.css";
 
@@ -118,17 +118,21 @@ export default function LeadCalculatorPage() {
             </p>
           </details>
           <div className="jobNext">
-            <h2>Where are you losing jobs?</h2>
+            <h2>What would make your next booking pay?</h2>
             <p>
               Start with the{" "}
               <Link href="/blog/google-ads-mistakes-auto-glass-shops">
                 five Google Ads mistakes
               </Link>{" "}
               or see how we <Link href="/services/google-ads">manage auto glass Google Ads</Link>.
-              For a look at how local drivers find your shop, start a free audit.
+            </p>
+            <p>
+              Want to talk through a campaign?{" "}
+              <a className="inline-flex min-h-11 items-center" href={topicSms("my Google Ads budget")}>Text Matt about your budget</a>.
+              Your numbers stay on this page.
             </p>
             <Link className="jobAudit" href="/audit">
-              Get my free shop audit →
+              Get my free Maps audit →
             </Link>
           </div>
         </section>

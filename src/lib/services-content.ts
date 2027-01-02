@@ -273,8 +273,8 @@ export const servicesContent: Record<string, ServiceContent> = {
     "topFeatures": [
       {
         "title": "Set up to count real work",
-        "what": "We set up your account so Google only counts four things as a lead: a quote form, a call from the ad, a call from your website and a booked job, with calls counted only after 60 seconds.",
-        "why": "Google learns from real glass enquiries, not hang-ups and wrong numbers."
+        "what": "We track quote forms, calls from ads and calls from your website. A 60-second call is a signal to review. Check the job and service area before counting a qualified lead.",
+        "why": "One local driver submits a form, calls and books a replacement. Count one qualified lead and one booking. Count completed work when the install is done."
       },
       {
         "title": "Coaching for eligible calls",
@@ -282,9 +282,9 @@ export const servicesContent: Record<string, ServiceContent> = {
         "why": "You hear how your phone gets answered while you're out in the bay, without sitting through hours of recordings."
       },
       {
-        "title": "Google learns from your booked jobs",
-        "what": "We send your booked jobs and what they were worth back to Google, and give it two lists, your past enquiries and your past customers, scrambled for privacy and refreshed daily.",
-        "why": "Google learns which clicks turned into paying work, looks for more drivers like your customers, and stops paying to win back people who already booked."
+        "title": "Connect ad clicks to bookings",
+        "what": "Where tracking and permissions allow, we send booking outcomes and values back to Google Ads.",
+        "why": "You can compare campaigns by cost per booked job, then check the shop records for cancellations and completed work."
       },
       {
         "title": "Stop paying for the wrong searches",

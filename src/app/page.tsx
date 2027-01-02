@@ -168,7 +168,7 @@ export default function Home() {
             <p>Your portal puts calls and quote requests in one place. Mark the jobs you book and enter their value to see monthly totals for bookings and revenue.</p>
             <div className="actions">
               <Link href="/reviews">See a sample audit</Link>
-              <Link href="/framework">Our ClearPath Framework</Link>
+              <Link href="/framework">Our Auto Glass Marketing Framework</Link>
             </div>
           </div>
         </div>

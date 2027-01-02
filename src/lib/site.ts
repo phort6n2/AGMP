@@ -1,3 +1,10 @@
+// Use only fixed page topics. Keep shop details and calculator inputs out of links.
+export function topicSms(topic: string) {
+  return site.smsHref.split("&body=")[0] + "&body=" + encodeURIComponent(
+    `Hi Matt, I’d like help with ${topic}. My shop and city are `
+  );
+}
+
 export const site = {
   name: "Auto Glass Marketing Pros",
   shortName: "AGMP",

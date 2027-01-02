@@ -136,13 +136,12 @@ export function AdsLandingPage() {
             </span>
             <div>
               <h3 className="font-display text-base font-bold text-[#101f36]">
-                Google grades the page too
+                Does the page match the search?
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#293c55]">
-                Google counts landing page experience in Quality Score, and
-                Quality Score affects what you pay per click and where your ad
-                shows. A page built for the search the driver typed is one Google
-                can match to the ad.
+                If a driver searches for mobile repair, show the towns you cover and how to request a visit.{" "}
+                <a className="font-semibold underline" href="https://support.google.com/google-ads/answer/6167118?hl=en">Google’s Quality Score</a>{" "}
+                helps diagnose landing page experience, ad relevance and expected click rate. Google doesn’t use the score itself in the auction.
               </p>
             </div>
           </div>

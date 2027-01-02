@@ -91,6 +91,28 @@ export default function AuditPage() {
               </h1>
               <p className="mt-4 max-w-md text-base leading-relaxed text-[#435166] sm:text-xl">We’ll check your Google Business Profile and show where you appear on Google Maps for nearby auto glass searches.</p>
               <Suspense fallback={null}><AuditPriority /></Suspense>
+              <details className="mt-4 max-w-md rounded-lg border border-rule bg-white text-sm">
+                <summary className="cursor-pointer px-4 py-3 font-bold text-rust">See a sample Maps audit</summary>
+                <figure className="bg-[#101f36] p-4 text-white">
+                  <figcaption>Mobile chip repair · Fictional example</figcaption>
+                  <svg aria-hidden="true" className="mt-3 w-full" viewBox="0 0 300 58" fill="none">
+                    <path stroke="#65748b" strokeWidth="2" d="M0 42L80 15H213L300 38M30 0L60 58M106 58L135 0M223 0L259 58M105 38H299"/>
+                    <path stroke="#ff965e" strokeWidth="3" strokeDasharray="5 4" d="M50 29Q105 2 150 29T250 29"/>
+                    {[2,5,11].map((rank,i) => (
+                      <g key={rank} transform={`translate(${50+i*100} 29)`}>
+                        <circle r="20" fill="#fcfaf5" stroke="#ff783b" strokeWidth="3"/>
+                        <text textAnchor="middle" y="5" fill="#101f36" fontSize="15" fontWeight="bold">#{rank}</text>
+                      </g>
+                    ))}
+                  </svg>
+                  <div className="grid grid-cols-3 text-center text-xs">
+                    <span>Near shop<span className="sr-only">, rank 2</span></span>
+                    <span>Across river<span className="sr-only">, rank 5</span></span>
+                    <span>Industrial park<span className="sr-only">, rank 11</span></span>
+                  </div>
+                  <p className="mt-4">Drivers near the industrial park may miss this shop. First check whether the listing mentions mobile repair and the website explains where the van travels.</p>
+                </figure>
+              </details>
               <p className="mt-3 text-sm text-copy">Keep the free audit. A 30-minute call with Matt is optional.</p>
             </div>
 

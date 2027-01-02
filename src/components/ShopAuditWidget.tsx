@@ -73,6 +73,10 @@ export function ShopAuditWidget() {
       <p className="mt-1.5 mb-4 text-sm leading-relaxed text-[#435166]">
         Type your shop name and choose your location. For the primary keyword, try “windshield replacement” or the service you want to book.
       </p>
+      <details className="mb-2 text-sm text-copy">
+        <summary className="cursor-pointer py-3 font-semibold text-rust">Why these details?</summary>
+        <p className="pb-3">The listing and website identify your shop. The keyword tells us which search to check. Your name, email and phone give us a way to follow up about the audit.</p>
+      </details>
       <div className="min-h-80 sm:min-h-96">
         <div ref={host} id="mwa-key-925479" data-key="925479" className="mwa-widget-container w-full" />
         {status !== "ready" && (
