@@ -37,7 +37,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getArticle(slug);
   if (!post) return {};
-  const image = post.image ? { url: post.image, alt: post.title } : brandImage;
+  const image = post.image && !post.image.endsWith(".svg") ? { url: post.image, alt: post.title } : brandImage;
   return {
     title: post.title,
     description: post.excerpt,
@@ -83,7 +83,7 @@ export default async function PostPage({
         datePublished: post.date || undefined,
         dateModified: post.date || undefined,
         articleSection: post.category,
-        image: post.image,
+        image: post.image?.startsWith("/") ? new URL(post.image, site.url).href : post.image,
         author: orgRef,
         publisher: orgRef,
         isPartOf: websiteRef,
@@ -190,7 +190,7 @@ export default async function PostPage({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={post.image}
-                  alt={post.title}
+                  alt={post.external ? post.title : ""}
                   className="mb-8 w-full rounded-xl border border-rule"
                 />
               )}
@@ -340,6 +340,9 @@ const examples = {
   "google-ads-mistakes-auto-glass-shops": ["Which search fits the shop?", "Example search terms for a mobile installer. “Replace my windshield at work” is worth checking against your route. “Windshield glue kit” suggests a parts shopper. Read the search and review the outcome before excluding a term.", "/tools/auto-glass-lead-calculator#budget", "Work out a budget for booked jobs"],
   "auto-glass-website-that-books-jobs": ["Test a passenger window quote", "On a phone, try to send a photo of the broken door glass, the year and model, which side broke and the ZIP code. Check whether the team has enough detail to look up the part.", "/tools/shop-checkup", "Check the path to a quote"],
   "invisible-to-fully-booked-framework": ["Pick one stage to work on", "Invisible → Visible → Growing → Dominant. If the phone rings but the bay stays empty, check missed calls and follow-up before adding an advertising campaign.", "/framework", "See the four illustrated stages"],
+  "windshield-replacement-leads": ["A quote worth following up", "A driver sends a form for a 2022 SUV, calls about the camera and confirms a bay visit. That’s one qualified inquiry and one booking. Record completion after the visit.", "/audit?job=windshield-adas", "Check my Maps visibility for replacements"],
+  "mobile-auto-glass-marketing": ["Try a route review", "Compare two towns for the same mobile search. Where can you take another stop this week, and can a driver there see when you visit?", "/audit?job=mobile-repair", "Check where drivers find my shop"],
+  "auto-glass-ad-budget": ["Try the example", "Enter $360 in ad spend, 20 qualified leads and eight bookings. The calculator shows media costs only. Add fees and check completed work separately.", "/tools/auto-glass-lead-calculator", "Calculate my cost per booking"],
   "measure-auto-glass-marketing": ["Example monthly report", "In a sample month, 20 calls include four repeat callers. Of 16 unique inquiries, 12 fit the service area and six schedule work. At $600 in ads, that is $100 per booking. Record completed jobs separately.", "/tools/auto-glass-lead-calculator", "Check your own costs"],
 } as const;
 

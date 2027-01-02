@@ -2,6 +2,7 @@ export type Post = {
   slug: string;
   title: string;
   excerpt: string;
+  image?: string;
   category: string;
   date: string;
   readingTime: string;
@@ -20,6 +21,85 @@ export type Block =
   | { type: "quote"; text: string };
 
 export const posts: Post[] = [
+  {
+    slug: "windshield-replacement-leads",
+    title: "How to win windshield replacement jobs with ADAS questions",
+    category: "Replacement marketing",
+    date: "2027-01-01",
+    readingTime: "2 min read",
+    image: "/guide-replacement.svg",
+    excerpt: "Show drivers who handles calibration, collect enough detail to quote and find out where replacement inquiries stall.",
+    relatedService: { slug: "web-design", anchor: "Build a replacement quote page" },
+    relatedGuide: { href: "/blog/auto-glass-ad-budget", anchor: "Set a budget for replacement jobs" },
+    body: [
+      { type: "p", text: "“Can you replace my windshield at work and handle the camera too?” A driver asking that question needs to know whether to arrange a ride, make two appointments or wait for a call. Answer that before asking for a phone number." },
+      { type: "h2", text: "Give replacement searches their own destination" },
+      { type: "p", text: "Open your ad on a planning screen and read its promise beside the first screen of the landing page. If the ad offers windshield replacement in town, the page should name that town, explain where installs happen and offer a replacement quote. A driver shouldn’t have to choose between chip repair, door glass and replacement a second time." },
+      { type: "h2", text: "Describe how your shop handles calibration" },
+      { type: "p", text: "Spell out advanced driver assistance systems (ADAS) once. Then use the words callers use, like “camera behind the mirror.” Say which work your shop handles and which work a partner handles. If you only accept calibration referrals from other shops, give those shops a separate contact path." },
+      { type: "quote", text: "Example for a shop that coordinates with a partner — “Tell us the year, make and model. We’ll check what your vehicle needs and confirm where each part of the appointment takes place before you book.”" },
+      { type: "h2", text: "Make the first reply useful" },
+      { type: "ul", items: [
+        "Ask for the vehicle, ZIP code and preferred way to reply. Let the driver say they’re unsure about the camera.",
+        "Assign one person to check the glass options and coordinate availability with the partner.",
+        "Reply with the proposed location, what the quote includes and what still needs confirmation. Offer a time once availability is clear."
+      ] },
+      { type: "h2", text: "Review the last ten replacement requests" },
+      { type: "p", text: "Mark each request as outside your service, awaiting details, quoted, booked or completed. If three suitable drivers are waiting for a partner appointment, agree on a callback process before paying for more clicks. If the calls are mostly for repair kits, check the search terms and page headline first." },
+    ],
+  },
+  {
+    slug: "mobile-auto-glass-marketing",
+    title: "Mobile auto glass marketing that keeps jobs closer together",
+    category: "Local SEO",
+    date: "2027-01-01",
+    readingTime: "2 min read",
+    image: "/guide-route.svg",
+    excerpt: "Use travel time, job type and open route slots to decide which towns to advertise in and what to put on your service pages.",
+    relatedService: { slug: "local-seo", anchor: "Plan local pages for the towns you serve" },
+    relatedGuide: { href: "/tools/shop-checkup", anchor: "Check your mobile quote process" },
+    body: [
+      { type: "p", text: "A repair ten miles away can be a good stop on Thursday and a poor one on Monday. Before adding another town to your marketing, check when the van will already be nearby." },
+      { type: "h2", text: "Draw your service area from the last four weeks" },
+      { type: "p", text: "Group completed stops by town, weekday and job type. Keep customer names and street addresses out of the worksheet. For each group, write down drive time between jobs, time on site and how often a trip ended without a completed job." },
+      { type: "ul", items: [
+        "Core towns have regular stops and room for another booking. Make the mobile quote option easy to find here.",
+        "Route towns work on certain days. Explain when you visit and ask for a preferred day.",
+        "For places you can’t serve by van, explain any in-shop option before the driver fills out a mobile request."
+      ] },
+      { type: "h2", text: "Show what a visit looks like" },
+      { type: "quote", text: "Example — “Our van visits the industrial park on Thursdays. Send the ZIP code, vehicle and a photo of the damage. We’ll confirm whether we can do the work at your parking spot and offer a time.”" },
+      { type: "p", text: "Publish a route day only if dispatch can honor it. Use one service area page when neighboring towns have the same offer. A separate town page earns its place when it explains a real difference such as visit days, parking access or where a driver can drop off the vehicle." },
+      { type: "h2", text: "Compare the next stop with the next trip" },
+      { type: "p", text: "Suppose a repair leaves $60 after materials and on-site labor. At an assumed $36 an hour for van and travel time, an extra 50 minutes costs $30. A ten-minute detour costs $6. That leaves $30 or $54 before advertising and overhead. Use extra travel time for the whole trip, including the return." },
+    ],
+  },
+  {
+    slug: "auto-glass-ad-budget",
+    title: "How much should an auto glass shop spend on advertising?",
+    category: "Google Ads",
+    date: "2027-01-01",
+    readingTime: "2 min read",
+    image: "/guide-budget.svg",
+    excerpt: "Work backward from completed jobs to a cost per qualified lead your shop can afford. Include cancellations, fees and open slots.",
+    relatedService: { slug: "google-ads", anchor: "Discuss Google Ads for your shop" },
+    relatedGuide: { href: "/blog/measure-auto-glass-marketing", anchor: "Review your monthly results" },
+    body: [
+      { type: "p", text: "Start with the jobs you have room to finish. A shop with six open replacement slots and a full repair route needs a different budget from a shop trying to fill a second van." },
+      { type: "h2", text: "Set a ceiling per completed job" },
+      { type: "p", text: "Here’s a fictional replacement campaign. After glass, labor, travel and partner costs, each completed install leaves $220. The owner needs $140 for overhead and profit. That leaves up to $80 for all marketing costs per completed install." },
+      { type: "h2", text: "Allow for cancellations and fees" },
+      { type: "ul", items: [
+        "Last month 20 unique, qualified drivers asked for quotes. Eight booked and six completed the work.",
+        "Six completed installs at $80 each allow $480 in total marketing costs. Subtract $120 in example fees allocated to this campaign. The remaining media budget is $360.",
+        "Divide $360 by 20 qualified leads for an $18 ad cost ceiling per qualified lead. Divide by eight bookings for $45 per booking, or by six completions for $60 per completed job."
+      ] },
+      { type: "p", text: "These are example limits, not market rates. If setup costs apply, allocate them over the months you expect to use the work. Keep repair and replacement figures separate. A form and a call about the same job count as one inquiry." },
+      { type: "h2", text: "Decide what to change next" },
+      { type: "p", text: "If you paid $360 and only four installs went ahead, the same $120 fee brings the total to $120 per completed job. Check why the other bookings fell through. A parts delay calls for a different fix than calls from outside your service area." },
+      { type: "p", text: "Use leads from one month and follow them through to completion, even if the work happens later. Recheck several months before relying on a small sample. A spending ceiling tells you when to pause and review, without predicting how many calls a budget will buy." },
+    ],
+  },
   {
     slug: "measure-auto-glass-marketing",
     title: "How to measure auto glass marketing from search to booked job",

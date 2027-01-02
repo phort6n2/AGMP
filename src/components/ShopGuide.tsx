@@ -5,7 +5,7 @@ import { MyWebAuditWidget } from "./MyWebAuditWidget";
 import { IconCheck } from "./Icons";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { site } from "@/lib/site";
+import { topicSms } from "@/lib/site";
 import { directoryLink, engine, paths } from "@/lib/shop-paths";
 import "./shop-guide.css";
 
@@ -25,6 +25,7 @@ export function GuideHero({
   example,
   outcomes,
   service = false,
+  topic,
 }: {
   scene?: "shop" | "map" | "job" | "rankings" | "repair" | "mobile";
   label: string;
@@ -39,6 +40,7 @@ export function GuideHero({
   example?: ReactNode;
   outcomes?: readonly string[];
   service?: boolean;
+  topic?: string;
 }) {
   return (
     <section className={`${scene === "rankings" ? "shop-guide sg-hero sg-rankings" : "shop-guide sg-hero sg-photo"}${service ? " sg-service-hero" : ""}${panel ? " sg-form-hero" : ""}`}>
@@ -53,6 +55,7 @@ export function GuideHero({
               {cta} →
             </Link>
             <Link href={href}>{secondary}</Link>
+            {topic && <a href={topicSms(topic)}>Text Matt about {topic}</a>}
           </div>
           {service && outcomes && (
             <nav aria-label="On this service page" className="mt-4 flex flex-wrap gap-x-5 border-t border-rule text-sm font-semibold text-rust underline underline-offset-4">
@@ -113,7 +116,8 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
         title={item.title}
         copy={ai ? "When drivers ask ChatGPT or Google’s AI answers which auto glass shop to call, does your name come up? Check your visibility for free, then see how we help you improve it." : item.intro}
         primary={ai ? "#ai-audit" : "/audit"}
-        cta={ai ? "Check my AI visibility" : "Get my free audit"}
+        cta={ai ? "Check my AI visibility" : "Get my free Maps audit"}
+        topic={item.slug === "directory" ? "a directory listing" : item.name}
         panel={ai ? (
           <div id="ai-audit" className="sg-audit-panel" data-clarity-mask="true">
             <MyWebAuditWidget widgetKey="9ac9e4" badge="Free check" loadingLabel="Loading your AI visibility check…" minHeight={300} compact />
@@ -143,8 +147,9 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
                 </>
               )}
               {item.slug === "google-ads" && <Link href="/tools/auto-glass-lead-calculator#budget">Plan a budget by job type</Link>}
+              {(item.slug === "google-ads" || item.slug === "web-design") && <Link href="/blog/windshield-replacement-leads">Turn replacement searches into quotes</Link>}
+              {item.slug === "local-seo" && <Link href="/blog/mobile-auto-glass-marketing">Market your mobile route</Link>}
               <Link href={engine}>See the Auto Glass Leads Engine</Link>
-              <a href={site.smsHref}>Text Matt about {item.name}</a>
             </div>
           )}
         </div>

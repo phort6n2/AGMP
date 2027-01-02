@@ -52,7 +52,8 @@
 .shopHome .wrap.faqs{max-width:860px}
 .shopHome .jobPicker{scroll-margin-top:64px;align-items:start}
 .shopHome a,.shopHome summary{scroll-margin-block:88px}
-.shopHome .jobList a:not(.primary){margin-bottom:20px;color:#983a0f;min-height:44px}
+.shopHome .jobList a:not(.primary){display:flex;align-items:center;width:fit-content;margin-bottom:4px;color:#983a0f;min-height:44px}
+.shopHome .jobList a:last-child{margin-bottom:16px}
 .shopHome .jobList a:hover{text-decoration-thickness:2px}
 .shopHome .paper h3{margin-top:22px}
 .shopHome .guides{border-block:1px solid #cfd6de;background:#fff}

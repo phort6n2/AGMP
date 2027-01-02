@@ -131,8 +131,10 @@ export default function Home() {
             <details key={key}>
               <summary>{label}</summary>
               <p>{plan}</p>
-              <Link href={"/audit?job=" + key} aria-label={"Get my free audit for " + label}>
-                Get my free audit →
+              {key === "windshield-adas" && <Link href="/blog/windshield-replacement-leads">How to handle calibration inquiries →</Link>}
+              {key === "mobile-repair" && <Link href="/blog/mobile-auto-glass-marketing">Plan a tighter route →</Link>}
+              <Link href={"/audit?job=" + key} aria-label={"Get my free Maps audit for " + label}>
+                Get my free Maps audit →
               </Link>
             </details>
           ))}
@@ -168,7 +170,7 @@ export default function Home() {
             <p>Your portal puts calls and quote requests in one place. Mark the jobs you book and enter their value to see monthly totals for bookings and revenue.</p>
             <div className="actions">
               <Link href="/reviews">See a sample audit</Link>
-              <Link href="/framework">Our ClearPath Framework</Link>
+              <Link href="/framework">Our Auto Glass Marketing Framework</Link>
             </div>
           </div>
         </div>
