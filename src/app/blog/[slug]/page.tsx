@@ -62,6 +62,17 @@ export async function generateMetadata({
   };
 }
 
+const consultations = new Map<string, [string, string, string]>([
+  ["auto-glass-ad-budget", ["What can you spend per booking?", "Tell Matt which jobs you want more of and how many openings you have next month. Talk through a starting budget for your shop.", "Discuss my ad budget"]],
+  ["google-ads-mistakes-auto-glass-shops", ["Paying for calls outside your route?", "Bring a few search terms that led to the wrong calls. Ask Matt which searches and towns to keep in your campaign.", "Review my Google Ads"]],
+  ["auto-glass-website-that-books-jobs", ["Where do drivers give up on a quote?", "Walk Matt through your quote form on a phone. Check which details your team needs now and which can wait for a callback.", "Talk through my quote form"]],
+  ["invisible-to-fully-booked-framework", ["Which step is costing you jobs?", "Tell Matt how drivers find your shop and what happens after they call. Pick one step to improve first.", "Find my next step"]],
+  ["windshield-replacement-leads", ["Getting quotes but few replacements?", "Bring your weekly counts for replacement inquiries and booked installs. Talk through what happens between the first call and a confirmed appointment.", "Discuss my replacement leads"]],
+  ["mobile-auto-glass-marketing", ["Which towns fit your van route?", "Tell Matt where you already drive and which days have room for another stop. Discuss where to focus your next campaign.", "Discuss my service area"]],
+  ["measure-auto-glass-marketing", ["Can you trace a booking back to an ad?", "Bring one month of ad spend, qualified calls and bookings. Ask Matt how to compare campaigns without counting repeat callers twice.", "Review my booking numbers"]],
+  ["rank-in-google-map-pack-auto-glass", ["Hard to find beyond your shop address?", "Tell Matt which service drivers search for and where your shop disappears from the map. Compare the towns that matter to your business.", "Discuss my Maps rankings"]],
+]);
+
 export default async function PostPage({
   params,
 }: {
@@ -71,6 +82,7 @@ export default async function PostPage({
   const post = await getArticle(slug);
   if (!post) notFound();
 
+  const offer = consultations.get(post.slug);
   const related = getRelatedArticles(post, await getArticles());
 
   const schema = {
@@ -291,15 +303,14 @@ export default async function PostPage({
               {/* Inline CTA */}
               <div className="mt-8 rounded-xl border border-rule bg-[#ffebdc] p-7 text-center">
                 <h3 className="font-display text-xl font-bold text-shop">
-                  Want this handled for your shop?
+                  {offer?.[0] ?? "Want this handled for your shop?"}
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-copy">
-                  Get a free audit of your Google Business Profile and see
-                  where your shop ranks on Google Maps.
+                  {offer?.[1] ?? "Get a free audit of your Google Business Profile and see where your shop ranks on Google Maps."}
                 </p>
                 <div className="mt-5">
-                  <Button href="/audit" size="lg" withArrow>
-                    Get Your Free Audit
+                  <Button href={offer ? "/contact-us#request-call" : "/audit"} size="lg" withArrow>
+                    {offer?.[2] ?? "Get Your Free Audit"}
                   </Button>
                 </div>
               </div>
@@ -356,7 +367,7 @@ const examples = {
   "invisible-to-fully-booked-framework": ["Pick one stage to work on", "Invisible → Visible → Growing → Dominant. If the phone rings but the bay stays empty, check missed calls and follow-up before adding an advertising campaign.", "/framework", "See the four illustrated stages"],
   "windshield-replacement-leads": ["A quote worth following up", "A driver sends a form for a 2022 SUV, calls about the camera and confirms a bay visit. That’s one qualified inquiry and one booking. Record completion after the visit.", "/audit?job=windshield-adas", "Check my Maps visibility for replacements"],
   "mobile-auto-glass-marketing": ["Try a route review", "Compare two towns for the same mobile search. Where can you take another stop this week, and can a driver there see when you visit?", "/audit?job=mobile-repair", "Check where drivers find my shop"],
-  "auto-glass-ad-budget": ["Try the example", "Enter $360 in ad spend, 20 qualified leads and eight bookings. The calculator shows media costs only. Add fees and check completed work separately.", "/tools/auto-glass-lead-calculator", "Calculate my cost per booking"],
+  "auto-glass-ad-budget": ["Try the example", "With $360 in ad spend, 20 qualified leads and eight bookings, you pay $18 per lead and $45 per booking. The calculator shows media costs only. Add fees and check completed work separately.", "/tools/auto-glass-lead-calculator?example=ad-budget", "Calculate my cost per booking"],
   "measure-auto-glass-marketing": ["Example monthly report", "In a sample month, 20 calls include four repeat callers. Of 16 unique inquiries, 12 fit the service area and six schedule work. At $600 in ads, that is $100 per booking. Record completed jobs separately.", "/tools/auto-glass-lead-calculator", "Check your own costs"],
 } as const;
 

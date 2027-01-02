@@ -45,7 +45,7 @@ export default function Page() {
         copy="A driver with a cracked windshield needs a shop nearby. An independent shop needs that driver to reach the right desk. We built and operate Windshield Repair HQ to connect the two."
         scene="map"
         query="windshield repair shops near me"
-        primary={directoryLink("/directory")}
+        primary={directoryLink("/directory", "case-study-hero")}
         cta="Explore the directory"
         href="/services/directory"
         secondary="Partner listings"
@@ -95,7 +95,7 @@ export default function Page() {
               <Link href="/reviews">See how we measure results</Link>.
             </p>
           </div>
-          <DirectoryLinks />
+          <DirectoryLinks placement="case-study-body" />
         </div>
       </section>
     </>
