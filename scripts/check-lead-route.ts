@@ -14,13 +14,14 @@ const WEBHOOK = "https://nurture.example.test/hook";
 let calls: string[] = [];
 let sent: Record<string, unknown>[] = [];
 let status: Record<string, number | "throw"> = {};
+let receipt: () => unknown = () => ({ ok: true, id: "stored" });
 globalThis.fetch = (async (url: string, init?: RequestInit) => {
   const host = new URL(url).host;
   calls.push(host);
   if (host === "glassleads.example.test") sent.push(JSON.parse(String(init?.body)));
   const s = status[host] ?? 200;
   if (s === "throw") throw new TypeError("network down");
-  return new Response("{}", { status: s });
+  return Response.json(host === "glassleads.example.test" ? receipt() : {}, { status: s });
 }) as unknown as typeof fetch;
 
 const logs: string[] = [];
@@ -33,6 +34,7 @@ async function check(name: string, fn: () => Promise<void>, env: { webhook?: boo
   calls = [];
   sent = [];
   status = {};
+  receipt = () => ({ ok: true, id: "stored" });
   logs.length = 0;
   if (env.webhook === false) delete process.env.LEAD_WEBHOOK_URL;
   else process.env.LEAD_WEBHOOK_URL = WEBHOOK;
@@ -58,6 +60,47 @@ async function main() {
   const contact = { email: "synthetic-person@example.test", phone: "5550000000" };
 
   // ---- nurture: real audits only ----
+  const audit = { kind: "audit", eventId: "browser_12345678" };
+  await check("a timestamped retry without a browser ID stays stable across requests", async () => {
+    const legacy = { event: "audit_submitted", submittedAt: "2027-01-01T00:00:00.001Z" };
+    await post(legacy);
+    await post(legacy);
+    await post({ ...legacy, submittedAt: "2027-01-01T00:00:00.002Z" });
+    assert.equal(sent[0].eventId, sent[1].eventId);
+    assert.notEqual(sent[0].eventId, sent[2].eventId);
+  });
+  await check("concurrent and later replays produce one webhook and one new audit log", async () => {
+    let first = true;
+    receipt = () => {
+      if (!first) return { ok: true, duplicate: true };
+      first = false;
+      return { ok: true, id: "new" };
+    };
+    const results = await Promise.all([post(audit), post(audit)]);
+    results.push(await post(audit));
+    assert.equal(results.filter(r => r.body.forwarded).length, 1);
+    assert.equal(calls.filter(h => h === NURTURE).length, 1);
+    assert.equal(logs.filter(l => l.includes("GlassLeads 200 for audit")).length, 1);
+    assert.deepEqual(sent.map(e => e.eventId), Array(3).fill(audit.eventId));
+  });
+  await check("missing, malformed and unavailable storage never start follow-up", async () => {
+    for (const value of [{}, { ok: true }, { ok: true, id: " " }, { ok: true, id: 7 },
+      { ok: true, id: "row", duplicate: "true" }, { ok: false, id: "row" }]) {
+      receipt = () => value;
+      assert.equal((await post(audit)).body.forwarded, false);
+    }
+    status[GLASS] = "throw";
+    assert.equal((await post(audit)).body.forwarded, false);
+    assert.ok(!calls.includes(NURTURE));
+    assert.ok(logs.every(l => l.includes("GlassLeads forward failed for audit")));
+  });
+  await check("a failed webhook is not repeated on a duplicate receipt", async () => {
+    status[NURTURE] = "throw";
+    assert.equal((await post(audit)).body.forwarded, false);
+    receipt = () => ({ ok: true, duplicate: true });
+    assert.equal((await post(audit)).body.forwarded, false);
+    assert.deepEqual(calls, [GLASS, NURTURE, GLASS]);
+  });
   await check("today's audit payload: nurture and GlassLeads, answer unchanged", async () => {
     const r = await post({ event: "audit_submitted", widgetKey: "home", page: "/" });
     assert.deepEqual(r, { status: 200, body: { ok: true, forwarded: true } });
@@ -91,6 +134,7 @@ async function main() {
     await post({ kind: "audit", eventId: "brw_test_123", isTest: true });
     await post({ event: "audit_submitted", isTest: true });
     assert.deepEqual(calls, [GLASS, GLASS]);
+    assert.ok(!logs.some(l => l.includes("GlassLeads 200 for audit")));
   });
 
   await check("forwarded is the webhook's own answer, not merely that it was called", async () => {
