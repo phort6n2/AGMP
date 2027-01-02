@@ -9,7 +9,7 @@ import "./checkup.css";
 
 const title = "Auto Glass Marketing Self-Check";
 const description =
-  "Check six places a driver could drop out between searching for auto glass and booking a job. Get a practical list of fixes for your shop.";
+  "Check seven places a driver could drop out between searching for auto glass and booking a job. Get a practical list of fixes for your shop.";
 export const metadata = {
   title,
   description,

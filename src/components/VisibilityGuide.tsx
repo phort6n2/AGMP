@@ -139,7 +139,7 @@ export function VisibilityGuide({ slug }: { slug: Topic }) {
             <div>
               <p className="shop-label">Shop worksheet</p>
               <h2 id="answer-title" className="mt-3 font-display text-4xl font-bold text-shop">Would the answer send a driver to the right place?</h2>
-              <p className="mt-4 leading-relaxed text-copy">Pick one job and one town. Ask the same question each month. Save the answer and open any pages it cites. Compare the details with what your dispatcher would tell the driver.</p>
+              <p className="mt-4 leading-relaxed text-copy">Pick a job and town. First ask which shops offer mobile chip repair there. Does yours come up without naming it? In a fresh chat, ask whether your shop visits that town. Check the answer and its sources against your dispatch schedule. Repeat both questions monthly.</p>
               <p className="mt-3 leading-relaxed text-copy">A mention, a link, a visit and a booking are different things. Record each separately. Answers can vary even when you repeat the question.</p>
               <a href="/ai-answer-check.txt" download className="mt-5 inline-flex min-h-12 items-center rounded-md bg-action px-5 py-3 font-bold text-shop">Download the worksheet (TXT)</a>
             </div>

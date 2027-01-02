@@ -1,3 +1,4 @@
+import { callHref } from "@/lib/call-topics";
 import { DriverExample } from "./DriverExample";
 import { ServiceScene, stories } from "./ServiceScene";
 import { ShopExample } from "@/components/ShopScenes";
@@ -89,7 +90,7 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
           <h1>{story.hook} <span>{story.accent}</span></h1>
           <p>{item.intro}</p>
           <div className="sg-actions">
-            <Link className="sg-button" href={ai ? "#ai-audit" : audit ? "/audit" : "/contact-us#request-call"}>
+            <Link className="sg-button" href={ai ? "#ai-audit" : audit ? "/audit" : callHref(item.slug)}>
               {audit ? "Get my free Maps audit" : story.action} →
             </Link>
             <Link href={item.tool}>{item.action}</Link>
@@ -152,7 +153,7 @@ export function ServiceOffer({ item }: { item: Path }) {
           <p>{story.next}</p>
         </div>
         <div className="sg-actions">
-          <Link className="sg-button" href={item.slug === "ai-search" ? "#ai-audit" : item.slug === "google-maps" ? "/audit" : "/contact-us#request-call"}>
+          <Link className="sg-button" href={item.slug === "ai-search" ? "#ai-audit" : item.slug === "google-maps" ? "/audit" : callHref(item.slug)}>
             {story.action} →
           </Link>
             {topic && (

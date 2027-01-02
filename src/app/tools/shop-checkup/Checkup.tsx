@@ -13,6 +13,12 @@ const checks = [
     "Check the mobile website",
   ],
   [
+    "Can a driver send a photo, vehicle details and ZIP code from a phone?",
+    "On your phone, open the quote form for a broken passenger window. Look for year, make, model, which door, ZIP code and an optional photo. Stop before uploading or sending anything. Add any missing prompts and keep the phone number visible.",
+    "/blog/auto-glass-website-that-books-jobs#quote-test",
+    "Walk through a passenger window quote",
+  ],
+  [
     "Does each quote request have someone responsible for calling back?",
     "Choose one person per shift to check missed calls and quote forms. Have them record the outcome before handing off.",
     "/platform",

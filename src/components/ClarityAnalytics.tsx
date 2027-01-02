@@ -56,7 +56,7 @@ export function ClarityAnalytics() {
       if (!link || !href) return;
       const tap = tapKind(href, site.phone);
       if (tap) record(tap);
-      if (href === "/contact-us#request-call") record("consultation_link");
+      if (/^\/contact-us(?:\?topic=[a-z-]+)?#request-call$/.test(href)) record("consultation_link");
       if (link.closest("#request-call")) {
         if (tap === "text_tap") record("consultation_text_draft");
         if (href.startsWith("mailto:")) record("consultation_email_draft");

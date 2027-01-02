@@ -127,9 +127,11 @@ test("the lead mapper accepts each supplied homepage job separately from attribu
   assert.deepEqual(map({ job: "unsupported" }), baseline);
 });
 
-test("each shop guide links to a distinct published article", () => {
-  const slugs = [...home.matchAll(/href="\/blog\/([^"]+)"/g)].map(m => m[1]);
+test("five distinct guides and the passenger window walkthrough are published", () => {
+  const targets = [...home.matchAll(/href="\/blog\/([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(targets.filter(t => t.includes("#")), ["auto-glass-website-that-books-jobs#quote-test"]);
+  const slugs = targets.filter(t => !t.includes("#"));
   assert.equal(slugs.length, 5);
   assert.equal(new Set(slugs).size, slugs.length);
-  for (const slug of slugs) assert.ok(getPost(slug), slug);
+  for (const target of targets) assert.ok(getPost(target.split("#")[0]), target);
 });

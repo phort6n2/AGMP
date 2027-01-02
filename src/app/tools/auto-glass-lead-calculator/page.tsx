@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { breadcrumbs, jsonLdScript, orgRef, websiteRef } from "@/lib/schema";
 import { site, topicSms } from "@/lib/site";
+import { Planner } from "./Planner";
 import Calculator from "./Calculator";
 import "./calculator.css";
 
@@ -84,6 +85,8 @@ export default function LeadCalculatorPage() {
           Enable JavaScript to edit the example. The formulas below work with any calculator.
         </noscript>
         <Calculator />
+        <a className="mt-6 inline-block font-bold text-rust underline" href="#plan">No past ad spend? Plan a first campaign ↓</a>
+        <Planner />
         <section className="jobGuide">
           <h2>Which leads should you count?</h2>
           <p>
@@ -91,7 +94,7 @@ export default function LeadCalculatorPage() {
             driver calls after filling out a quote form, that’s one lead. Count a booking when that
             lead schedules the work. Keep late bookings with the month the lead first came in.
           </p>
-          <h2>Compare a chip repair with a replacement</h2>
+          <h2 id="job-mix" className="scroll-mt-24">Compare a chip repair with a replacement</h2>
           <p>
             Run the numbers separately for mobile chip repairs and windshield replacements when you
             can split the ad spend. Compare each result with what’s left after glass, labor, travel

@@ -1,3 +1,4 @@
+import { callHref } from "@/lib/call-topics";
 import { brandImage } from "@/lib/brand";
 import { orgRef, websiteRef } from "@/lib/schema";
 import Link from "next/link";
@@ -309,7 +310,7 @@ export default async function PostPage({
                   {offer?.[1] ?? "Get a free audit of your Google Business Profile and see where your shop ranks on Google Maps."}
                 </p>
                 <div className="mt-5">
-                  <Button href={offer ? "/contact-us#request-call" : "/audit"} size="lg" withArrow>
+                  <Button href={offer ? callHref(post.slug) : "/audit"} size="lg" withArrow>
                     {offer?.[2] ?? "Get Your Free Audit"}
                   </Button>
                 </div>
@@ -375,10 +376,11 @@ function FieldExample({ slug }: { slug: string }) {
   if (!Object.hasOwn(examples, slug)) return null;
   const [title, copy, href, link] = examples[slug as keyof typeof examples];
   return (
-    <aside className="my-8 border-l-4 border-action bg-wash p-6">
+    <aside id={slug === "auto-glass-website-that-books-jobs" ? "quote-test" : undefined} className="my-8 scroll-mt-24 border-l-4 border-action bg-wash p-6">
       <h2 className="font-display text-xl font-bold text-shop">{title}</h2>
       <p className="my-3 leading-relaxed text-copy">{copy}</p>
       <Link className="font-semibold text-rust underline" href={href}>{link} →</Link>
+      {slug === "auto-glass-ad-budget" && <Link className="mt-3 block font-semibold text-rust underline" href="/tools/auto-glass-lead-calculator#plan">Plan a budget before you run ads →</Link>}
     </aside>
   );
 }

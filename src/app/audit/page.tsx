@@ -1,3 +1,4 @@
+import { callHref } from "@/lib/call-topics";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuditEmail, AuditPriority } from "@/components/AuditPriority";
@@ -159,7 +160,7 @@ export default function AuditPage() {
                 <p className="mt-3 text-sm leading-relaxed text-[#435166]">
                   {s.body}
                 </p>
-                {s.n === "02" && <Link href="/contact-us#request-call" className="mt-3 inline-flex min-h-11 items-center font-semibold text-rust underline underline-offset-4">Request a 30-minute call →</Link>}
+                {s.n === "02" && <Link href={callHref("audit")} className="mt-3 inline-flex min-h-11 items-center font-semibold text-rust underline underline-offset-4">Request a 30-minute call →</Link>}
               </div>
             ))}
           </div>

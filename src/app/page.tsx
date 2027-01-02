@@ -133,6 +133,9 @@ export default function Home() {
               <p>{plan}</p>
               {key === "windshield-adas" && <Link href="/blog/windshield-replacement-leads">How to handle calibration inquiries →</Link>}
               {key === "mobile-repair" && <Link href="/blog/mobile-auto-glass-marketing">Plan a tighter route →</Link>}
+              {key === "insurance-replacement" && <Link href="/framework#insurance-answer">Explain your insurance process →</Link>}
+              {key === "door-back-glass" && <Link href="/blog/auto-glass-website-that-books-jobs#quote-test">Try a passenger window quote →</Link>}
+              {key === "job-mix" && <Link href="/tools/auto-glass-lead-calculator#job-mix">Compare repair and replacement costs →</Link>}
               <Link href={"/audit?job=" + key} aria-label={"Get my free Maps audit for " + label}>
                 Get my free Maps audit →
               </Link>

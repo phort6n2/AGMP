@@ -31,7 +31,7 @@ for (const required of [
   '{date && <time dateTime={date}>{formatDate(date)}</time>}',
   '<ArticleTiming date={post.date} readingTime={post.readingTime} />',
   '<ArticleTiming date={p.date} readingTime={p.readingTime} />',
-  'href={offer ? "/contact-us#request-call" : "/audit"}',
+  'href={offer ? callHref(post.slug) : "/audit"}',
   '<CtaBand />',
   '/tools/auto-glass-lead-calculator?example=ad-budget',
   'Published by {site.name} for independent auto glass shops.',

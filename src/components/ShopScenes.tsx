@@ -149,7 +149,7 @@ const examples = {
   directory: [listing, "What the driver compares", "Check your hours, services and coverage. Claim your listing to manage your details. A Partner listing lets drivers request a quote."],
   walkthrough: [walkthrough, "From a city to a shop", "Choose a city, open a shop profile and look for a way to reach the shop. Follow the live example below without sending a request."],
   check: [check, "Could you quote this request?", "Check whether a driver can send a photo, describe the damage and reach your team from a phone."],
-  tools: [tools, "What did the booking cost?", "The calculator compares spend with scheduled work. The six-question check shows where a driver might give up."],
+  tools: [tools, "What did the booking cost?", "The calculator compares spend with scheduled work. The seven-question check shows where a driver might give up."],
   ai: [ai, "“Can someone fix this chip at my office?”", "Suppose an AI answer only mentions in-shop service. Check whether your website and business listing both describe mobile repair and the towns you cover."],
 } as const;
 

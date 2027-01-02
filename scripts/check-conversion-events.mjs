@@ -70,3 +70,9 @@ test("count draft opens and agency taps, never draft text or completed bookings"
     "consultation_text_draft", "call_tap", "email_tap"]);
   fixture(true).fire("click", email);
 });
+
+test("topic links record a generic consultation event only", () => {
+  const f = fixture();
+  f.fire("click", new Element("", "/contact-us?topic=web-design#request-call"));
+  assert.deepEqual(f.events, ["consultation_link"]);
+});
