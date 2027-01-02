@@ -147,6 +147,8 @@ export function ChannelIntro({ item, outcomes }: { item: Path; outcomes?: readon
                 </>
               )}
               {item.slug === "google-ads" && <Link href="/tools/auto-glass-lead-calculator#budget">Plan a budget by job type</Link>}
+              {(item.slug === "google-ads" || item.slug === "web-design") && <Link href="/blog/windshield-replacement-leads">Turn replacement searches into quotes</Link>}
+              {item.slug === "local-seo" && <Link href="/blog/mobile-auto-glass-marketing">Market your mobile route</Link>}
               <Link href={engine}>See the Auto Glass Leads Engine</Link>
             </div>
           )}

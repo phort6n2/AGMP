@@ -131,8 +131,10 @@ export default function Home() {
             <details key={key}>
               <summary>{label}</summary>
               <p>{plan}</p>
-              <Link href={"/audit?job=" + key} aria-label={"Get my free audit for " + label}>
-                Get my free audit →
+              {key === "windshield-adas" && <Link href="/blog/windshield-replacement-leads">How to handle calibration inquiries →</Link>}
+              {key === "mobile-repair" && <Link href="/blog/mobile-auto-glass-marketing">Plan a tighter route →</Link>}
+              <Link href={"/audit?job=" + key} aria-label={"Get my free Maps audit for " + label}>
+                Get my free Maps audit →
               </Link>
             </details>
           ))}

@@ -120,7 +120,7 @@ export default function LeadCalculatorPage() {
           <div className="jobNext">
             <h2>What would make your next booking pay?</h2>
             <p>
-              Start with the{" "}
+              <Link href="/blog/auto-glass-ad-budget">Set a spending limit from completed jobs</Link>. Review the{" "}
               <Link href="/blog/google-ads-mistakes-auto-glass-shops">
                 five Google Ads mistakes
               </Link>{" "}
@@ -129,7 +129,7 @@ export default function LeadCalculatorPage() {
             <p>
               Want to talk through a campaign?{" "}
               <a className="inline-flex min-h-11 items-center" href={topicSms("my Google Ads budget")}>Text Matt about your budget</a>.
-              Your numbers stay on this page.
+              The text draft leaves out your numbers.
             </p>
             <Link className="jobAudit" href="/audit">
               Get my free Maps audit →
