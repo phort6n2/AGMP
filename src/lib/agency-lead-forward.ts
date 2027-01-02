@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 
 /**
  * Forwards every lead event this site receives to GlassLeads, which keeps the
@@ -93,7 +93,7 @@ function text(v: unknown, max: number): string | undefined {
 export function agencyLeadEvent(
   data: Record<string, unknown>,
   now: Date,
-  makeId: () => string = () => `srv-${randomUUID()}`,
+  makeId?: () => string,
 ): AgencyLeadEvent | null {
   // A `kind` that is present decides on its own: an unknown one is refused,
   // never rescued by a legacy `event` field riding beside it. Only a payload
@@ -112,10 +112,17 @@ export function agencyLeadEvent(
   if (!kind) return null;
 
   const claimedId = typeof data.eventId === "string" ? data.eventId : "";
-  const eventId = EVENT_ID.test(claimedId) ? claimedId : makeId();
-
   const when = text(data.occurredAt, 40) ?? text(data.submittedAt, 40);
   const parsed = when ? new Date(when) : null;
+  // Restricted webviews can send timestamped audits without a browser UUID.
+  // Give identical retries the same ID. Never collapse undated conversions.
+  function fallbackId() {
+    if (kind === "audit" && parsed && Number.isFinite(parsed.getTime())) {
+      return "srv-" + createHash("sha256").update(JSON.stringify(data)).digest("hex");
+    }
+    return `srv-${randomUUID()}`;
+  }
+  const eventId = EVENT_ID.test(claimedId) ? claimedId : (makeId ?? fallbackId)();
   const occurredAt =
     parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : now.toISOString();
 
@@ -178,7 +185,9 @@ export async function forwardAgencyLead(
     });
     if (requireReceipt && res.ok) {
       const receipt = await res.json();
-      if (receipt?.ok !== true || (!receipt.id && receipt.duplicate !== true)) {
+      const stored = typeof receipt?.id === "string" && receipt.id.trim().length > 0;
+      if (receipt?.ok !== true || (!stored && receipt.duplicate !== true) ||
+          (receipt.duplicate !== undefined && typeof receipt.duplicate !== "boolean")) {
         return { forwarded: false, reason: "Missing storage receipt" };
       }
       return { forwarded: true, status: res.status, duplicate: receipt.duplicate === true };

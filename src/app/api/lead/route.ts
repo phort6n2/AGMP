@@ -15,7 +15,7 @@ import { formPage } from "@/lib/lead-form-page";
  *  - GlassLeads gets a signed copy of every known event, so the agency keeps
  *    its own record of its leads (lib/agency-lead-forward.ts).
  *  - LEAD_WEBHOOK_URL, the post-audit nurture sequence (a Zapier/Make hook or a
- *    CRM), gets REAL AUDITS ONLY, exactly as before. A tap carries no contact
+ *    CRM), gets only newly recorded non-test audits. A tap carries no contact
  *    and must never enrol anybody; a test audit must not either; whether a
  *    fallback-form lead should is a separate decision. The kind is the
  *    normalised one, so a tap that also carries the legacy
@@ -99,8 +99,6 @@ export async function POST(request: Request) {
   }
 
   const event = agencyLeadEvent(data as Record<string, unknown>, new Date());
-  const nurture = event?.kind === "audit" && event.isTest !== true;
-
   // The no-script form is the AUDIT form: its confirmation says we have the
   // shop name and the email and will send the audit there, so both must be
   // here and the email must look like one. A phone alone is fine for the JSON
@@ -120,12 +118,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "An email or phone number is needed." }, { status: 422 });
   }
 
-  const [forwarded, glass] = await Promise.all([
-    nurture ? forwardToWebhook(data, event!) : Promise.resolve(false),
-    forwardToGlassLeads(event),
-  ]);
-
-  if (!event || event.kind === "audit") return NextResponse.json({ ok: true, forwarded });
+  // The unique event ID in GlassLeads arbitrates retries across server instances.
+  // A timeout may mean the write succeeded. Never guess or re-enrol a duplicate.
+  const glass = await forwardToGlassLeads(event);
+  if (!event || event.kind === "audit") {
+    const forwarded = event && !event.isTest && glass?.forwarded && glass.duplicate === false
+      ? await forwardToWebhook(data, event)
+      : false;
+    return NextResponse.json({ ok: true, forwarded });
+  }
 
   const outcome = glass?.forwarded
     ? "accepted"
@@ -151,8 +152,11 @@ async function forwardToWebhook(data: object, event: AgencyLeadEvent): Promise<b
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
     });
-    if (!res.ok) console.error(`[lead] nurture webhook answered HTTP ${res.status} for ${event.eventId}`);
+    if (res.ok) console.log("[lead] nurture webhook accepted new audit");
+    else console.error(`[lead] nurture webhook answered HTTP ${res.status} for ${event.eventId}`);
     return res.ok;
   } catch (error) {
     // Swallow: a broken automation must never surface to the visitor, who has
@@ -167,8 +171,13 @@ async function forwardToGlassLeads(event: AgencyLeadEvent | null): Promise<Forwa
     console.log("[lead] not forwarded to GlassLeads: not a known event kind");
     return null;
   }
-  const result = await forwardAgencyLead(event);
-  if (result.forwarded) console.log(`[lead] GlassLeads ${result.status} for ${event.kind} ${event.eventId}`);
+  const result = await forwardAgencyLead(event, undefined, undefined, event.kind === "audit");
+  // Reserve the monitored audit success line for a new non-test storage receipt.
+  if (event.kind === "audit" && event.isTest) {
+    console.log(`[lead] GlassLeads test audit ${result.forwarded ? "accepted" : "failed"}`);
+  } else if (result.forwarded && result.duplicate) {
+    console.log("[lead] GlassLeads duplicate audit suppressed");
+  } else if (result.forwarded) console.log(`[lead] GlassLeads ${result.status} for ${event.kind} ${event.eventId}`);
   else console.error(`[lead] GlassLeads forward failed for ${event.kind} ${event.eventId}: ${result.reason}`);
   return result;
 }

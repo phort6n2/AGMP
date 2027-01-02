@@ -189,9 +189,17 @@ it (`src/components/AuditConversion.tsx`), enriches the lead with attribution My
 never sees — `utm_source`, `rank`, `city`, and which audit was submitted — and POSTs it to
 `/api/lead`.
 
-`/api/lead` forwards to whatever `LEAD_WEBHOOK_URL` is set to (Zapier, Make, or a CRM
-inbound hook), which is what actually runs the sequence above. Without that env var the
-route just logs, so nothing breaks while it's unset.
+AGMP waits for GlassLeads to confirm a new non-test audit before calling
+`LEAD_WEBHOOK_URL` once, if configured. Replays with the same event ID skip the hook.
+For browsers without an ID, identical timestamped audit payloads share a fallback ID.
+Undated requests without IDs cannot be reliably matched.
+
+A missing receipt or timeout skips automatic follow-up. A failed webhook after storage
+needs separate reconciliation because replaying the event will return a duplicate.
+Check aggregate production logs for `GlassLeads 200 for audit` and
+`GlassLeads forward failed for audit`. Check `nurture webhook accepted new audit`
+separately. A webhook acknowledgment does not confirm an email or SMS was delivered.
+The browser event carries attribution. MyWebAudit handles the contact separately.
 
 **Why this matters:** MyWebAudit captures name, email and website. It does *not* capture
 that the lead came from Windshield Repair HQ at #7 in Denver — which is the entire wedge
