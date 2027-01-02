@@ -142,6 +142,7 @@ export default function AboutPage() {
                   call. If you share details or give us access where needed, we
                   can also review your website, ads and follow-up.
                 </p>
+                <Link href="/contact-us#request-call" className="mt-3 inline-flex min-h-11 items-center font-semibold text-rust underline underline-offset-4">Request a 30-minute call →</Link>
                 <p>
                   You will see what is working, what is unverified and which next
                   step would remove the most friction. If you prefer text, your

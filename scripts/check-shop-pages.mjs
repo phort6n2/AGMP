@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { posts } from "../src/lib/posts.ts";
 import { site } from "../src/lib/site.ts";
 
 const build = new URL("../.next/server/app/", import.meta.url);
@@ -120,4 +121,32 @@ test("service texts identify the topic without forwarding user inputs", () => {
     assert.equal(draft.pathname, new URL(site.smsHref).pathname);
     assert.equal(draft.searchParams.get("body"), "Hi Matt, I’d like help with " + topics[index] + ". My shop and city are ");
   }
+});
+
+test("guide artwork, sources and complete reading links survive rendering", () => {
+  for (const post of posts) {
+    const doc = html("/blog/" + post.slug);
+    const main = doc.split("<main")[1].split("</main>")[0];
+    assert.ok(post.image && main.includes('src="' + post.image + '"'), post.slug);
+    const graph = [...doc.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)]
+      .flatMap(([, value]) => JSON.parse(value)["@graph"] ?? []);
+    assert.equal(graph.find(n => n["@type"] === "BlogPosting")?.image, site.url + post.image);
+    for (const item of [post.relatedGuide, post.relatedService].filter(Boolean)) {
+      assert.ok(main.includes(">" + item.anchor + "</a>"), post.slug + " / " + item.anchor);
+    }
+    for (const block of post.body.filter(b => b.type === "source")) {
+      assert.ok(block.href.startsWith("https://") && links(main).includes(block.href), block.href);
+    }
+  }
+});
+
+test("call requests offer editable drafts and no booking promise", () => {
+  for (const path of ["/about", "/audit", "/platform"]) {
+    assert.ok(links(html(path)).includes("/contact-us#request-call"));
+  }
+  const section = html("/contact-us").split('id="request-call"')[1].split("</section>")[0];
+  const drafts = links(section).map(href => new URL(href));
+  assert.deepEqual(drafts.map(d => d.protocol), ["mailto:", "sms:"]);
+  assert.ok(drafts.every(d => d.searchParams.get("body")?.includes("Preferred time and time zone")));
+  assert.ok(section.includes("once you and Matt agree on a time"));
 });

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 480 270">
+  <rect width="480" height="270" fill="#fcfaf5"/>
+  <path d="M0 186L480 79V270H0Z" fill="#e2edf2"/>
+  <g stroke="#101f36" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M54 32L67 45M82 20L86 39M37 57L56 62M407 226L420 239M433 209L450 213" stroke="#ff783b"/>
+    <g transform="rotate(-5 195 130)">
+    <rect x="70" y="58" width="267" height="153" rx="10" fill="white"/>
+    <path fill="#b7dfec" d="M70 90V58H337V90Z"/>
+    <path stroke-width="6" d="M83 74H84M96 74H97M109 74H110"/>
+    <rect x="94" y="107" width="207" height="38" rx="19" fill="#fcfaf5"/>
+    <circle cx="116" cy="124" r="7"/>
+    <path d="M121 129L127 135M145 126H244M98 167H201M98 185H158"/>
+    <rect x="220" y="158" width="91" height="32" rx="6" fill="#ff783b"/>
+    </g>
+    <g transform="translate(287 96) rotate(9)">
+    <rect width="113" height="137" rx="17" fill="#101f36"/>
+    <rect x="6" y="6" width="101" height="125" rx="13" fill="white"/>
+    <path d="M45 15H69M46 122H67"/>
+    </g>
+    <path fill="#ff783b" d="M307 135L325 129L336 149L328 158Q332 170 346 175L355 165L376 178L369 196Q320 195 307 135Z"/>
+  </g>
+</svg>

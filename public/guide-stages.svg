@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 480 270">
+  <rect width="480" height="270" fill="#fcfaf5"/>
+  <path d="M0 186L480 79V270H0Z" fill="#e2edf2"/>
+  <g stroke="#101f36" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M54 32L67 45M82 20L86 39M37 57L56 62M407 226L420 239M433 209L450 213" stroke="#ff783b"/>
+    <path fill="white" d="M53 226V194H145V155H236V116H328V77H419V226Z"/>
+    <path stroke="#91afc2" stroke-width="3" d="M145 164V220M236 124V220M328 85V220"/>
+    <g transform="translate(61 129) scale(.78)">
+    <path fill="#ff783b" d="M0 59V34L20 30L37 4H132V59Z"/>
+    <path fill="#101f36" d="M32 30L44 12H62V30Z"/>
+    <path d="M72 10V51M85 34L94 21H114L123 34Z"/>
+    <circle cx="28" cy="58" r="11" fill="#fcfaf5"/>
+    <circle cx="107" cy="58" r="11" fill="#fcfaf5"/>
+    </g>
+    <path stroke="#ff783b" stroke-dasharray="6 11" d="M153 114Q170 58 216 72T306 55"/>
+    <path stroke="#ff783b" d="M286 46L311 51L303 75"/>
+    <g transform="translate(373 42) scale(.8)">
+    <path fill="#ff783b" d="M0 41Q-29 8-27-6A27 27 0 1 1 27-6Q29 8 0 41Z"/>
+    <circle cy="-6" r="10" fill="#fcfaf5"/>
+    </g>
+  </g>
+</svg>

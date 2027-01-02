@@ -31,7 +31,7 @@ export const posts: Post[] = [
     readingTime: "2 min read",
     image: "/guide-replacement.svg",
     excerpt: "Show drivers who handles calibration, collect enough detail to quote and find out where replacement inquiries stall.",
-    relatedService: { slug: "web-design", anchor: "Build a replacement quote page" },
+    relatedService: { slug: "web-design", anchor: "See how we build replacement quote pages" },
     relatedGuide: { href: "/blog/auto-glass-ad-budget", anchor: "Set a budget for replacement jobs" },
     body: [
       { type: "p", text: "“Can you replace my windshield at work and handle the camera too?” A driver asking that question needs to know whether to arrange a ride, make two appointments or wait for a call. Answer that before asking for a phone number." },
@@ -58,7 +58,7 @@ export const posts: Post[] = [
     readingTime: "2 min read",
     image: "/guide-route.svg",
     excerpt: "Use travel time, job type and open route slots to decide which towns to advertise in and what to put on your service pages.",
-    relatedService: { slug: "local-seo", anchor: "Plan local pages for the towns you serve" },
+    relatedService: { slug: "local-seo", anchor: "See how we plan local pages" },
     relatedGuide: { href: "/tools/shop-checkup", anchor: "Check your mobile quote process" },
     body: [
       { type: "p", text: "A repair ten miles away can be a good stop on Thursday and a poor one on Monday. Before adding another town to your marketing, check when the van will already be nearby." },
@@ -69,6 +69,7 @@ export const posts: Post[] = [
         "Route towns work on certain days. Explain when you visit and ask for a preferred day.",
         "For places you can’t serve by van, explain any in-shop option before the driver fills out a mobile request."
       ] },
+      { type: "source", href: "https://support.google.com/business/answer/3038177?hl=en", text: "Check Google’s rules for service area businesses" },
       { type: "h2", text: "Show what a visit looks like" },
       { type: "quote", text: "Example — “Our van visits the industrial park on Thursdays. Send the ZIP code, vehicle and a photo of the damage. We’ll confirm whether we can do the work at your parking spot and offer a time.”" },
       { type: "p", text: "Publish a route day only if dispatch can honor it. Use one service area page when neighboring towns have the same offer. A separate town page earns its place when it explains a real difference such as visit days, parking access or where a driver can drop off the vehicle." },
@@ -84,7 +85,7 @@ export const posts: Post[] = [
     readingTime: "2 min read",
     image: "/guide-budget.svg",
     excerpt: "Work backward from completed jobs to a cost per qualified lead your shop can afford. Include cancellations, fees and open slots.",
-    relatedService: { slug: "google-ads", anchor: "Discuss Google Ads for your shop" },
+    relatedService: { slug: "google-ads", anchor: "See Google Ads management" },
     relatedGuide: { href: "/blog/measure-auto-glass-marketing", anchor: "Review your monthly results" },
     body: [
       { type: "p", text: "Start with the jobs you have room to finish. A shop with six open replacement slots and a full repair route needs a different budget from a shop trying to fill a second van." },
@@ -104,6 +105,7 @@ export const posts: Post[] = [
   },
   {
     slug: "measure-auto-glass-marketing",
+    image: "/guide-report.svg",
     title: "How to measure auto glass marketing from search to booked job",
     category: "Shop reporting",
     date: "2026-12-22",
@@ -122,6 +124,7 @@ export const posts: Post[] = [
         "Inquiries — count unique drivers asking for work you perform in your area. A call and form from the same person about the same job count once. Keep unanswered calls in a list to check.",
         "Bookings — count the inquiries that became appointments. Attach late bookings to the original inquiry month and give both months the same follow-up time.",
       ] },
+      { type: "source", href: "https://support.google.com/business/answer/9918094?hl=en", text: "How Google counts Business Profile interactions" },
       { type: "h2", text: "Find the first number that changed" },
       { type: "p", text: "If visibility dropped, check the old page address and whether the new one can be found. If visits held steady but requests fell, try the phone and quote paths on a small screen. If requests held steady, check callback times and the reasons drivers declined." },
       { type: "h2", text: "Compare a real cost with a real outcome" },
@@ -133,6 +136,7 @@ export const posts: Post[] = [
   },
   {
     slug: "rank-in-google-map-pack-auto-glass",
+    image: "/guide-maps.svg",
     title: "How Auto Glass Shops Can Rank in the Google Map Pack",
     excerpt:
       "Check your Google Business Profile, ask for honest reviews and compare results where your drivers actually search.",
@@ -165,33 +169,35 @@ export const posts: Post[] = [
   },
   {
     slug: "google-ads-mistakes-auto-glass-shops",
+    image: "/guide-ads.svg",
     title: "5 Google Ads Mistakes Draining Your Auto Glass Budget",
     excerpt:
-      "Paid search can bring in real calls, or quietly burn your budget. These five mistakes are the most common ways auto glass shops waste ad spend.",
+      "Use your search terms, calls and booking records to spot five ways an auto glass campaign can waste money.",
     category: "Google Ads",
     date: "2026-05-30",
     updated: "2027-01-01",
-    readingTime: "5 min read",
-    relatedService: { slug: "google-ads", anchor: "auto glass Google Ads management" },
+    readingTime: "2 min read",
+    relatedService: { slug: "google-ads", anchor: "See how we manage Google Ads" },
     body: [
       {
         type: "p",
-        text: "Google Ads can get the phone ringing when it's set up right. When it's not, it's an easy way to watch a budget disappear. Here are the five mistakes we see most often in auto glass accounts.",
+        text: "Start with your last full month of ad spend. Pull the search terms report, your call log and the shop calendar. Look for the first place a suitable driver falls out of the process.",
       },
       { type: "h2", text: "1. Bidding on broad, low-intent keywords" },
       {
         type: "p",
-        text: "Broad match on terms like 'auto glass' will show your ad for 'auto glass manufacturing jobs' and 'how is auto glass made.' Tighten your keywords to high-intent, ready-to-book searches and let negative keywords filter out the noise.",
+        text: "Check the search terms report for patterns. A driver searching for a replacement at work may be a good fit. Someone searching for manufacturing jobs probably wants employment. Review related searches before adding a negative keyword.",
       },
+      { type: "source", href: "https://support.google.com/google-ads/answer/2472708?hl=en", text: "Google Ads guide to the search terms report" },
       { type: "h2", text: "2. Sending clicks to your homepage" },
       {
         type: "p",
-        text: "Your homepage asks visitors to make decisions. A landing page built for the ad gives them one obvious action: call now or request a quote. That single change can dramatically lift the number of clicks that turn into jobs.",
+        text: "If the ad promises a mobile chip repair, the landing page should explain where the van goes and how to get a quote. Compare qualified requests per visit before and after you change the page.",
       },
       { type: "h2", text: "3. No call tracking" },
       {
         type: "p",
-        text: "If you can't see which keywords produce actual phone calls, you're optimizing blind. Call tracking ties every booked job back to the search that created it, so budget flows to what works.",
+        text: "Call tracking can connect some calls to an ad. Check each matched inquiry against your calendar. For example, if six drivers book and four bookings match the campaign, count four for that campaign. Keep the other two unassigned until you can verify the source.",
       },
       {
         type: "ul",
@@ -201,28 +207,30 @@ export const posts: Post[] = [
           "Shift budget toward the campaigns booking real work.",
         ],
       },
+      { type: "source", href: "https://support.google.com/google-ads/answer/6100664?hl=en", text: "What Google Ads phone call conversions measure" },
       { type: "h2", text: "4. Ignoring geography and hours" },
       {
         type: "p",
-        text: "Paying for clicks outside your service area, or at 3am when no one answers, is pure waste. Tight geo-targeting and ad scheduling keep spend where you can actually take the job.",
+        text: "Compare bookings by service area and time of inquiry. If overnight requests convert after a morning callback, include those bookings before cutting overnight spend. Check who follows up when the team is out on an install.",
       },
       { type: "h2", text: "5. Set-and-forget management" },
       {
         type: "p",
-        text: "Auto glass demand is seasonal and weather-driven: the first hard freeze turns every chip into a run-across crack, gravel season and temperature swings spike your call volume, then it goes quiet. Your ad budget has to flex with that, not sit flat. If you'd rather focus on the glass than the dashboard, that's what our Google Ads management handles for you.",
+        text: "Weather and local road work can change demand. Compare completed work, open slots and cost per booking with the same period last year. A week of extra calls won’t help if the van is already full.",
       },
     ],
   },
   {
     slug: "auto-glass-website-that-books-jobs",
+    image: "/guide-quote.svg",
     title: "What Makes an Auto Glass Website Actually Book Jobs",
     excerpt:
       "A good-looking website isn't the goal. A booked bay is. Here's what separates a site that converts drivers from an expensive online brochure.",
     category: "Web Design",
     date: "2026-05-12",
     updated: "2027-01-01",
-    readingTime: "5 min read",
-    relatedService: { slug: "web-design", anchor: "auto glass web design service" },
+    readingTime: "2 min read",
+    relatedService: { slug: "web-design", anchor: "Explore auto glass web design" },
     body: [
       {
         type: "p",
@@ -231,8 +239,9 @@ export const posts: Post[] = [
       { type: "h2", text: "Speed and mobile come first" },
       {
         type: "p",
-        text: "The overwhelming majority of glass searches happen on a phone, often from the roadside. If your site takes more than a couple of seconds to load or is awkward to use on mobile, drivers bounce and call the next shop.",
+        text: "Open the site on a phone over a mobile connection. Can you find the service area and request a quote while the photos load? Check how quickly the main content appears, whether the controls respond and whether the page shifts when you tap.",
       },
+      { type: "source", href: "https://web.dev/articles/vitals", text: "Google’s guide to measuring page experience" },
       { type: "h2", text: "Make contacting you effortless" },
       {
         type: "ul",
@@ -250,33 +259,34 @@ export const posts: Post[] = [
       },
       {
         type: "quote",
-        text: "Every extra second of load time and every extra click between a driver and your phone number costs you jobs.",
+        text: "Try this with a teammate. Ask them to find out whether you replace a passenger window at their workplace. Watch where they hesitate.",
       },
       { type: "h2", text: "Built to grow" },
       {
         type: "p",
-        text: "A great site is also the foundation for SEO and ads. When it's structured well from the start, every marketing dollar you spend afterward works harder. That's how we build every site.",
+        text: "Give each service a clear destination. Link the relevant ad and service area pages to it. Track how many visitors request a quote and how many qualified requests become appointments.",
       },
     ],
   },
   {
     slug: "invisible-to-fully-booked-framework",
+    image: "/guide-stages.svg",
     title: "From Invisible to Dominant: The 4 Stages of Auto Glass Growth",
     excerpt:
-      "Every auto glass shop sits somewhere on a four-stage path. Knowing your stage is the first step to reaching the next one.",
+      "Use four stages to decide what to check next. Your shop may be easy to find for repairs and hard to find for replacements.",
     category: "Strategy",
     date: "2026-04-22",
     updated: "2027-01-01",
-    readingTime: "4 min read",
-    relatedService: { slug: "local-seo", anchor: "auto glass Local SEO service" },
+    readingTime: "2 min read",
+    relatedService: { slug: "local-seo", anchor: "Explore Local SEO for auto glass shops" },
     relatedGuide: {
       href: "/framework",
-      anchor: "the full Auto Glass Marketing Framework",
+      anchor: "Explore the full Auto Glass Marketing Framework",
     },
     body: [
       {
         type: "p",
-        text: "Marketing feels overwhelming when it's a pile of disconnected tactics. It gets simple when you see it as a path. Our Auto Glass Marketing Framework™ breaks growth into four clear stages, and the whole job is working toward the next one.",
+        text: "Pick one job type and a town. Walk through the Auto Glass Marketing Framework™ for that combination. Then repeat it for a second service. The same shop can be at different stages for each.",
       },
       { type: "h2", text: "Stage 1: Invisible" },
       {
@@ -291,12 +301,12 @@ export const posts: Post[] = [
       { type: "h2", text: "Stage 3: Growing" },
       {
         type: "p",
-        text: "Strong, steady call volume and a website that converts. Your calendar is filling itself and you're optimizing for the best, most profitable jobs.",
+        text: "Your team handles a steady flow of inquiries. Compare booked work with completed jobs, then check which services leave enough margin after travel and materials.",
       },
       { type: "h2", text: "Stage 4: Dominant" },
       {
         type: "p",
-        text: "You're the shop drivers find first across search, maps, ads, and AI. Consistent, high-quality jobs on repeat, and a brand competitors chase.",
+        text: "You have several reliable sources of work. Check whether you could still fill the schedule if one channel slowed down. Monitor response times as the team grows.",
       },
       {
         type: "quote",
@@ -304,7 +314,7 @@ export const posts: Post[] = [
       },
       {
         type: "p",
-        text: "Want to know which stage your shop is in, and exactly what the next step looks like? That's what the free audit is for.",
+        text: "The free audit checks your Google Business Profile and Maps positions. To judge the next stage, compare those findings with your own qualified inquiries, booked appointments and completed jobs.",
       },
     ],
   },
